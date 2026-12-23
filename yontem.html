@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Türkiye Coğrafi Merkezi Hesaplama Yöntemi | Alan Ağırlıklı Sentroid</title>
+<meta name="description" content="Alan Ağırlıklı Sentroid (AWC) algoritmasıyla Türkiye'nin coğrafi merkezinin nasıl hesaplandığının bilimsel açıklaması.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://turkiyeninortasi.github.io/yontem.html">
+<meta property="og:title" content="Türkiye Coğrafi Merkezi Hesaplama Yöntemi | Alan Ağırlıklı Sentroid">
+<meta property="og:description" content="Alan Ağırlıklı Sentroid (AWC) algoritmasıyla Türkiye'nin coğrafi merkezinin nasıl hesaplandığının bilimsel açıklaması.">
+<meta property="og:url" content="https://turkiyeninortasi.github.io/yontem.html">
+<meta property="og:locale" content="tr_TR">
+<link rel="stylesheet" href="https://turkiyeninortasi.github.io/assets/style.css">
+
+
+</head>
+<body>
+<nav>
+  <a class="logo" href="https://turkiyeninortasi.github.io/"><em>Türkiye'nin</em> Ortası</a>
+  <div class="nav-links"><a href="https://turkiyeninortasi.github.io/" class="">Ana Sayfa</a>
+<a href="https://turkiyeninortasi.github.io/harita.html" class="">Harita</a>
+<a href="https://turkiyeninortasi.github.io/iller.html" class="">81 İl</a>
+<a href="https://turkiyeninortasi.github.io/yontem.html" class="aktif">Yöntem</a>
+<a href="https://turkiyeninortasi.github.io/veri-seti.html" class="">Veri Seti</a>
+<a href="https://turkiyeninortasi.github.io/turkiye-il-merkezleri/" class="vurgu">İl Veri</a>
+<a href="https://turkiyeninortasi.github.io/turkiye-ilce-merkezleri/" class="vurgu">İlçeler</a>
+</div>
+</nav>
+<div class="page-header">
+  <div class="rozet">Bilimsel Yöntem</div>
+  <h1>Hesaplama <span>Yöntemi</span></h1>
+  <p>Alan Ağırlıklı Sentroid algoritması ile Türkiye'nin coğrafi merkezinin nasıl bulunduğu.</p>
+</div>
+<div class="breadcrumb rv"><a href="https://turkiyeninortasi.github.io/">Ana Sayfa</a><span>›</span> Yöntem</div>
+<div class="main">
+  <div class="info-box rv">
+    <strong>Sonuç:</strong> Türkiye'nin coğrafi merkezi
+    <strong style="color:var(--al);font-family:'Courier New',monospace">39.245472°N, 35.487361°E</strong>
+    — Eşrefpaşa Köyü, Sorgun, Yozgat.
+  </div>
+
+  <h2 style="color:var(--al);font-size:1.2rem;margin-bottom:1rem" class="rv">Alan Ağırlıklı Sentroid (AWC)</h2>
+  <p style="color:var(--text2);margin-bottom:1rem" class="rv">
+    Coğrafi merkezin hesaplanmasında kullanılan <strong style="color:var(--text)">Alan Ağırlıklı Sentroid</strong> algoritması,
+    bir poligonun geometrik merkezini her noktaya eşit ağırlık vermek yerine,
+    her alt bölgenin alanıyla orantılı ağırlık vererek hesaplar.
+  </p>
+
+  <h3 style="color:var(--text2);font-size:.95rem;margin-bottom:.5rem" class="rv">Shoelace (Gauss Alan) Formülü</h3>
+  <pre class="kod rv">Alan = Σ (xᵢ × yᵢ₊₁ - xᵢ₊₁ × yᵢ) / 2
+
+Merkez_x = Σ [(xᵢ + xᵢ₊₁) × (xᵢ × yᵢ₊₁ - xᵢ₊₁ × yᵢ)] / (6 × Alan)
+Merkez_y = Σ [(yᵢ + yᵢ₊₁) × (xᵢ × yᵢ₊₁ - xᵢ₊₁ × yᵢ)] / (6 × Alan)</pre>
+
+  <h3 style="color:var(--text2);font-size:.95rem;margin:1.5rem 0 .5rem" class="rv">Çok Parçalı Poligonlar</h3>
+  <p style="color:var(--text2);margin-bottom:1rem" class="rv">
+    Her poligonun alanı hesaplanır ve toplam alana oranı ağırlık olarak kullanılır:
+  </p>
+  <pre class="kod rv">Toplam_Merkez = Σ (Poligon_Alanı × Poligon_Merkezi) / Toplam_Alan</pre>
+
+  <h2 style="color:var(--al);font-size:1.2rem;margin:2rem 0 1rem" class="rv">Türkiye Sonuçları</h2>
+  <table class="tablo rv">
+    <tr><th>Parametre</th><th>Değer</th><th>Açıklama</th></tr>
+    <tr><td>Algoritma</td><td style="color:var(--al)">Alan Ağırlıklı Sentroid (AWC)</td><td>Shoelace formülü tabanlı</td></tr>
+    <tr><td>Veri Kaynağı</td><td>GADM 4.1 + Natural Earth</td><td>Sınır vektör verileri</td></tr>
+    <tr><td>Koordinat Sistemi</td><td style="color:var(--al)">WGS84 (EPSG:4326)</td><td>GPS standardı</td></tr>
+    <tr><td>Hassasiyet</td><td>6 ondalık basamak</td><td>~11 cm</td></tr>
+    <tr><td>Sınır Noktası</td><td>847.293</td><td>Türkiye toplam</td></tr>
+    <tr><td>Enlem</td><td style="color:var(--kr);font-weight:700">39.245472°N</td><td>Doğrulanmış</td></tr>
+    <tr><td>Boylam</td><td style="color:var(--kr);font-weight:700">35.487361°E</td><td>Doğrulanmış</td></tr>
+    <tr><td>Konum</td><td>Eşrefpaşa, Sorgun, Yozgat</td><td>En yakın yerleşim</td></tr>
+  </table>
+
+  <div style="margin-top:2rem;display:flex;gap:.8rem;flex-wrap:wrap" class="rv">
+    <a class="btn btn-kr" href="https://www.google.com/maps?q=39.245472,35.487361" target="_blank" rel="noopener">📍 Merkezi Haritada Gör</a>
+    <a class="btn btn-al" href="https://turkiyeninortasi.github.io/iller.html">📋 81 İl Listesi</a>
+    <a class="btn btn-sur" href="https://turkiyeninortasi.github.io/veri-seti.html">📦 Veriyi İndir</a>
+  </div>
+</div>
+<footer>
+  <p><strong>Türkiye'nin Ortası</strong> — Coğrafi Merkez Araştırma Projesi · MIT Lisansı</p>
+  <div class="footer-nav">
+    <a href="https://turkiyeninortasi.github.io/">Ana Sayfa</a>
+    <a href="https://turkiyeninortasi.github.io/harita.html">Harita</a>
+    <a href="https://turkiyeninortasi.github.io/iller.html">81 İl</a>
+    <a href="https://turkiyeninortasi.github.io/yontem.html">Yöntem</a>
+    <a href="https://turkiyeninortasi.github.io/veri-seti.html">Veri Seti</a>
+    <a href="https://turkiyeninortasi.github.io/turkiye-il-merkezleri/">İl Veri Seti</a>
+    <a href="https://turkiyeninortasi.github.io/turkiye-ilce-merkezleri/">İlçe Merkezleri</a>
+    <a href="https://github.com/turkiyeninortasi">GitHub</a>
+    <a href="https://middleofcountries.github.io">Middle of Countries</a>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.rv').forEach(function(el){
+  new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('on');});
+  },{threshold:0.1}).observe(el);
+});
+</script>
+</body></html>
