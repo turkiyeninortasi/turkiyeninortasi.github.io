@@ -1,0 +1,8 @@
+# Türkiye'nin Ortası
+
+Türkiye'nin coğrafi merkezi: 39.245472°N, 35.487361°E (Eşrefpaşa, Yozgat)
+Yöntem: Alan Ağırlıklı Sentroid (AWC), WGS84 elipsoid, GADM 4.1
+81 il merkezi de hesaplanmıştır.
+
+Ana proje: https://middleofcountries.github.io
+GitHub: https://github.com/turkiyeninortasi
