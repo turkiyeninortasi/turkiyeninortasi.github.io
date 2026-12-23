@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veri Seti & API | JSON CSV İndirme | Türkiye'nin Ortası</title>
+<meta name="description" content="Türkiye il ve ilçe koordinatlarını JSON/CSV olarak indirin. GitHub raw URL ile API erişimi.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://turkiyeninortasi.github.io/veri.html">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --k:#DC143C;--a:#FFD700;--bg:#0d0505;--surf:#160808;
+  --yazi:#f0ebe0;--soluk:#a09080;--bord:#2a1010;
+  --radius:10px
+}
+body{font-family:Georgia,serif;background:var(--bg);color:var(--yazi);
+     overflow-x:hidden;line-height:1.75;min-height:100vh}
+
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:300;
+    background:rgba(13,5,5,.97);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--bord);
+    padding:.65rem 2rem;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:1.05rem;font-weight:700;color:var(--a);text-decoration:none;white-space:nowrap}
+.logo span{color:var(--k)}
+.nav-links{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.nav-links a{color:var(--soluk);text-decoration:none;padding:.35rem .75rem;
+             font-size:.82rem;border-radius:6px;transition:all .18s;white-space:nowrap}
+.nav-links a:hover,.nav-links a.aktif{color:var(--a);background:rgba(255,215,0,.08)}
+
+/* ── HERO ── */
+.hero{position:relative;min-height:calc(100vh - 50px);
+      display:flex;align-items:center;justify-content:center;
+      overflow:hidden;padding:4rem 2rem 3rem;
+      background:radial-gradient(ellipse 60% 55% at 50% 42%,rgba(220,20,60,.12),transparent),var(--bg)}
+#cvs{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.hero-ic{position:relative;z-index:2;text-align:center;max-width:680px}
+.badge{display:inline-block;background:rgba(220,20,60,.18);border:1px solid rgba(220,20,60,.45);
+       border-radius:20px;padding:.22rem .8rem;font-size:.68rem;letter-spacing:1.5px;
+       text-transform:uppercase;color:var(--k);margin-bottom:1.3rem}
+h1{font-size:clamp(1.8rem,4.5vw,2.9rem);line-height:1.2;margin-bottom:.85rem}
+h1 em{color:var(--a);font-style:normal}
+.desc{color:var(--soluk);font-size:.93rem;max-width:520px;margin:0 auto 1.7rem}
+.coord-box{display:inline-flex;gap:2.5rem;flex-wrap:wrap;justify-content:center;
+           background:rgba(255,215,0,.07);border:1px solid rgba(255,215,0,.22);
+           border-radius:12px;padding:.9rem 2rem;margin-bottom:1.7rem}
+.ci .lbl{font-size:.64rem;color:var(--soluk);text-transform:uppercase;letter-spacing:1px}
+.ci .val{font-size:1.45rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace}
+
+/* ── BUTTONS ── */
+.btns{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.62rem 1.4rem;
+     border-radius:7px;font-weight:600;font-size:.84rem;text-decoration:none;transition:all .18s}
+.btn-r{background:var(--k);color:#fff}.btn-r:hover{background:#b01030;transform:translateY(-1px)}
+.btn-g{background:rgba(255,215,0,.12);color:var(--a);border:1px solid rgba(255,215,0,.3)}
+.btn-g:hover{background:rgba(255,215,0,.2);transform:translateY(-1px)}
+
+/* ── STATS ── */
+.stats{background:var(--surf);border-top:1px solid var(--bord);border-bottom:1px solid var(--bord);padding:1.8rem}
+.stats-g{max-width:900px;margin:0 auto;display:grid;
+         grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.9rem;text-align:center}
+.sn{font-size:1.6rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace}
+.sl{font-size:.67rem;color:var(--soluk);text-transform:uppercase;letter-spacing:.5px;margin-top:.18rem}
+
+/* ── SAYFA BAŞLIĞI ── */
+.page-header{padding:3rem 2rem 1.5rem;text-align:center;
+             background:linear-gradient(180deg,rgba(220,20,60,.06),transparent)}
+.page-header .stag{font-size:.67rem;text-transform:uppercase;letter-spacing:2px;color:var(--k);margin-bottom:.45rem}
+.page-header h1{font-size:clamp(1.5rem,3.5vw,2.3rem);margin-bottom:.5rem}
+.page-header p{color:var(--soluk);font-size:.88rem;max-width:560px;margin:0 auto}
+
+/* ── HARİTA ── */
+.map-wrap{padding:0 2rem 2rem;max-width:1100px;margin:0 auto}
+#map{height:500px;border-radius:var(--radius);border:1px solid var(--bord)}
+
+/* ── FILTER ROW ── */
+.filter-row{padding:1.5rem 2rem .8rem;max-width:1100px;margin:0 auto;
+            display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}
+.filter-row input,.filter-row select{background:var(--surf);border:1px solid var(--bord);
+  border-radius:7px;padding:.55rem 1rem;color:var(--yazi);font-size:.84rem;outline:none}
+.filter-row input{flex:1;min-width:200px}.filter-row input:focus{border-color:var(--k)}
+.filter-row input::placeholder{color:#555}
+.filter-row select option{background:#1a0808}
+.count-label{color:var(--soluk);font-size:.78rem;white-space:nowrap}
+
+/* ── GRID ── */
+.grid-wrap{padding:.5rem 2rem 3rem;max-width:1100px;margin:0 auto}
+.il-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.7rem}
+.ilk{background:var(--surf);border:1px solid var(--bord);border-radius:var(--radius);
+     padding:.9rem 1rem;transition:border-color .18s,transform .18s;cursor:pointer}
+.ilk:hover{border-color:var(--k);transform:translateY(-2px)}
+.ilk-adi{font-size:.9rem;font-weight:700;margin-bottom:.2rem}
+.ilk-koord{font-size:.73rem;font-family:'Courier New',monospace;color:var(--a)}
+.ilk-meta{display:flex;gap:.6rem;margin-top:.35rem;align-items:center}
+.ilk-link{color:var(--soluk);font-size:.7rem;text-decoration:none;transition:color .15s}
+.ilk-link:hover{color:var(--k)}
+.ilk-badge{font-size:.62rem;background:rgba(220,20,60,.15);color:var(--k);
+           border-radius:4px;padding:.1rem .4rem;border:1px solid rgba(220,20,60,.25)}
+
+/* ── TABLO ── */
+.tbl-wrap{padding:0 2rem 3rem;max-width:1100px;margin:0 auto;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th{background:rgba(220,20,60,.18);color:var(--a);padding:.5rem .8rem;
+   text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px}
+td{padding:.45rem .8rem;border-bottom:1px solid var(--bord);color:var(--soluk)}
+tr:hover td{background:rgba(255,215,0,.03)}
+td a{color:var(--k);text-decoration:none;font-size:.75rem}
+td a:hover{color:var(--a)}
+
+/* ── CONTENT BÖLÜMÜ ── */
+.content{max-width:860px;margin:0 auto;padding:2rem 2rem 3rem}
+.content h2{font-size:1.3rem;color:var(--k);margin:1.8rem 0 .6rem;
+            border-bottom:1px solid var(--bord);padding-bottom:.4rem}
+.content p{color:var(--soluk);font-size:.88rem;margin-bottom:.8rem}
+.content pre{background:#0a0303;border:1px solid var(--bord);border-radius:8px;
+             padding:1rem;overflow-x:auto;font-size:.78rem;color:var(--a);margin:.7rem 0}
+
+/* ── FOOTER ── */
+footer{background:var(--surf);border-top:1px solid var(--bord);
+       padding:1.4rem 2rem;text-align:center;font-size:.75rem;color:var(--soluk)}
+footer a{color:var(--k);text-decoration:none}footer a:hover{color:var(--a)}
+footer .fl{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-bottom:.5rem}
+
+/* ── CANVAS LOADER ── */
+.map-loading{height:500px;border-radius:var(--radius);border:1px solid var(--bord);
+             display:flex;align-items:center;justify-content:center;
+             background:var(--surf);color:var(--soluk);font-size:.85rem}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="index.html">Türkiye'nin <span>Ortası</span></a>
+  <div class="nav-links"><a href="index.html">Ana Sayfa</a><a href="iller.html">81 İl</a><a href="ilceler.html">İlçeler</a><a href="yontem.html">Yöntem</a><a href="veri.html" class="aktif">Veri & API</a></div>
+</nav>
+
+<div class="page-header">
+  <div class="stag">Açık Veri</div>
+  <h1>Veri Seti & API</h1>
+  <p>JSON/CSV formatında indirme, raw GitHub URL ile API erişimi.</p>
+</div>
+<div class="content">
+  <h2>Veri Dosyaları</h2>
+  <table>
+    <tr><th>Dosya</th><th>Format</th><th>İçerik</th><th>İndir</th></tr>
+    <tr>
+      <td>turkiye_iller_gadm.json</td><td>JSON</td><td>81 il GADM centroid</td>
+      <td><a href="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller_gadm.json" target="_blank">⬇ JSON</a></td>
+    </tr>
+    <tr>
+      <td>turkiye_ilceler_gadm.json</td><td>JSON</td><td>929 ilçe GADM centroid</td>
+      <td><a href="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_ilceler_gadm.json" target="_blank">⬇ JSON</a></td>
+    </tr>
+    <tr>
+      <td>turkiye_iller.csv</td><td>CSV</td><td>81 il tablo formatı</td>
+      <td><a href="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller.csv" target="_blank">⬇ CSV</a></td>
+    </tr>
+  </table>
+
+  <h2>JavaScript ile Kullanım</h2>
+  <pre>fetch('https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller_gadm.json')
+  .then(r => r.json())
+  .then(data => {
+    const ankara = data.iller.find(il => il.il === 'Ankara');
+    console.log(ankara.latitude, ankara.longitude);
+    // → 39.795762  32.616986
+  });</pre>
+
+  <h2>Python ile Kullanım</h2>
+  <pre>import urllib.request, json
+
+url = 'https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller_gadm.json'
+with urllib.request.urlopen(url) as r:
+    data = json.loads(r.read())
+
+for il in data['iller']:
+    print(il['il'], il['latitude'], il['longitude'])</pre>
+
+  <h2>GitHub Depoları</h2>
+  <table>
+    <tr><th>Depo</th><th>İçerik</th></tr>
+    <tr><td><a href="https://github.com/turkiyeninortasi/turkiyeninortasi.github.io" target="_blank">turkiyeninortasi.github.io</a></td><td>Bu site</td></tr>
+    <tr><td><a href="https://github.com/turkiyeninortasi/turkiye-il-merkezleri" target="_blank">turkiye-il-merkezleri</a></td><td>İl & ilçe veri dosyaları</td></tr>
+    <tr><td><a href="https://github.com/turkiyeninortasi/cografi-merkez-metodoloji" target="_blank">cografi-merkez-metodoloji</a></td><td>Hesaplama kodu & akademik açıklama</td></tr>
+  </table>
+
+  <h2>Lisans</h2>
+  <p>MIT Lisansı — Kaynak göstererek serbestçe kullanılabilir. Veri kaynağı: GADM 4.1 (gadm.org)</p>
+</div>
+
+<footer>
+  <div class="fl">
+    <a href="https://github.com/turkiyeninortasi">GitHub</a>
+    <a href="iller.html">81 İl</a>
+    <a href="ilceler.html">İlçeler</a>
+    <a href="yontem.html">Yöntem</a>
+    <a href="veri.html">Veri & API</a>
+    <a href="https://middleofcountries.github.io" target="_blank">Middle of Countries</a>
+  </div>
+  <p>Türkiye'nin Ortası Projesi · Veri: GADM 4.1 · MIT Lisansı</p>
+</footer>
+</body>
+</html>
