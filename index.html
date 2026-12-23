@@ -2,107 +2,137 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Türkiye'nin Ortası | 39.245472°N 35.487361°E | 81 İl Coğrafi Merkezi</title>
-<meta name="description" content="Türkiye'nin tam coğrafi merkezi: 39.245472°N 35.487361°E, Eşrefpaşa Yozgat. 81 ilin GADM poligon centroid koordinatları. Alan Ağırlıklı Sentroid, WGS84.">
-<meta name="keywords" content="Türkiye ortası nerede, Türkiye merkez koordinatları, 39.245472 35.487361, Eşrefpaşa Yozgat, il merkezi koordinatları, GADM centroid, coğrafi merkez hesabı">
-<link rel="canonical" href="https://turkiyeninortasi.github.io/">
-<meta property="og:title" content="Türkiye'nin Ortası — 39.245472°N 35.487361°E">
-<meta property="og:url" content="https://turkiyeninortasi.github.io/">
-<meta property="og:type" content="website">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Türkiye'nin Ortası | 39.245472°N 35.487361°E | Coğrafi Merkez</title>
+<meta name="description" content="Türkiye'nin tam coğrafi merkezi 39.245472°N 35.487361°E, Eşrefpaşa Yozgat. GADM 4.1 poligon centroid, 81 il.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://turkiyeninortasi.github.io/index.html">
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--k:#DC143C;--a:#FFD700;--bg:#0d0505;--surf:#160808;--yazi:#f0ebe0;--soluk:#a89880;--bord:#2a1010}
-body{font-family:Georgia,serif;background:var(--bg);color:var(--yazi);overflow-x:hidden;line-height:1.75}
-nav{position:sticky;top:0;z-index:200;background:rgba(13,5,5,.97);backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--bord);padding:.7rem 2rem;
-    display:flex;align-items:center;justify-content:space-between}
-.logo{font-size:1.1rem;font-weight:700;color:var(--a);text-decoration:none}
-.logo span{color:var(--k)}
-.nav-links a{color:var(--soluk);text-decoration:none;margin-left:1.5rem;font-size:.85rem;transition:color .2s}
-.nav-links a:hover{color:var(--a)}
+:root{
+  --k:#DC143C;--a:#FFD700;--bg:#0d0505;--surf:#160808;
+  --yazi:#f0ebe0;--soluk:#a09080;--bord:#2a1010;
+  --radius:10px
+}
+body{font-family:Georgia,serif;background:var(--bg);color:var(--yazi);
+     overflow-x:hidden;line-height:1.75;min-height:100vh}
 
-/* HERO */
-.hero{position:relative;min-height:calc(100vh - 50px);display:flex;align-items:center;
-      justify-content:center;overflow:hidden;padding:4rem 2rem 3rem;
-      background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(220,20,60,.13),transparent),var(--bg)}
-#cvs{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:300;
+    background:rgba(13,5,5,.97);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--bord);
+    padding:.65rem 2rem;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:1.05rem;font-weight:700;color:var(--a);text-decoration:none;white-space:nowrap}
+.logo span{color:var(--k)}
+.nav-links{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.nav-links a{color:var(--soluk);text-decoration:none;padding:.35rem .75rem;
+             font-size:.82rem;border-radius:6px;transition:all .18s;white-space:nowrap}
+.nav-links a:hover,.nav-links a.aktif{color:var(--a);background:rgba(255,215,0,.08)}
+
+/* ── HERO ── */
+.hero{position:relative;min-height:calc(100vh - 50px);
+      display:flex;align-items:center;justify-content:center;
+      overflow:hidden;padding:4rem 2rem 3rem;
+      background:radial-gradient(ellipse 60% 55% at 50% 42%,rgba(220,20,60,.12),transparent),var(--bg)}
+#cvs{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .hero-ic{position:relative;z-index:2;text-align:center;max-width:680px}
 .badge{display:inline-block;background:rgba(220,20,60,.18);border:1px solid rgba(220,20,60,.45);
-       border-radius:20px;padding:.25rem .85rem;font-size:.7rem;letter-spacing:1.5px;
-       text-transform:uppercase;color:var(--k);margin-bottom:1.4rem}
-h1{font-size:clamp(1.8rem,4.5vw,2.9rem);line-height:1.2;margin-bottom:.9rem}
+       border-radius:20px;padding:.22rem .8rem;font-size:.68rem;letter-spacing:1.5px;
+       text-transform:uppercase;color:var(--k);margin-bottom:1.3rem}
+h1{font-size:clamp(1.8rem,4.5vw,2.9rem);line-height:1.2;margin-bottom:.85rem}
 h1 em{color:var(--a);font-style:normal}
-.desc{color:var(--soluk);font-size:.95rem;max-width:530px;margin:0 auto 1.8rem}
+.desc{color:var(--soluk);font-size:.93rem;max-width:520px;margin:0 auto 1.7rem}
 .coord-box{display:inline-flex;gap:2.5rem;flex-wrap:wrap;justify-content:center;
            background:rgba(255,215,0,.07);border:1px solid rgba(255,215,0,.22);
-           border-radius:12px;padding:1rem 2.2rem;margin-bottom:1.8rem}
-.ci .lbl{font-size:.67rem;color:var(--soluk);text-transform:uppercase;letter-spacing:1px}
-.ci .val{font-size:1.5rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace}
-.btns{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:.45rem;padding:.68rem 1.5rem;
-     border-radius:8px;font-weight:600;font-size:.87rem;text-decoration:none;transition:all .2s}
-.btn-r{background:var(--k);color:#fff}.btn-r:hover{background:#b01030}
+           border-radius:12px;padding:.9rem 2rem;margin-bottom:1.7rem}
+.ci .lbl{font-size:.64rem;color:var(--soluk);text-transform:uppercase;letter-spacing:1px}
+.ci .val{font-size:1.45rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace}
+
+/* ── BUTTONS ── */
+.btns{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.62rem 1.4rem;
+     border-radius:7px;font-weight:600;font-size:.84rem;text-decoration:none;transition:all .18s}
+.btn-r{background:var(--k);color:#fff}.btn-r:hover{background:#b01030;transform:translateY(-1px)}
 .btn-g{background:rgba(255,215,0,.12);color:var(--a);border:1px solid rgba(255,215,0,.3)}
-.btn-g:hover{background:rgba(255,215,0,.22)}
+.btn-g:hover{background:rgba(255,215,0,.2);transform:translateY(-1px)}
 
-/* STATS */
-.stats{background:var(--surf);border-top:1px solid var(--bord);border-bottom:1px solid var(--bord);padding:2rem}
+/* ── STATS ── */
+.stats{background:var(--surf);border-top:1px solid var(--bord);border-bottom:1px solid var(--bord);padding:1.8rem}
 .stats-g{max-width:900px;margin:0 auto;display:grid;
-         grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;text-align:center}
-.sn{font-size:1.75rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace}
-.sl{font-size:.7rem;color:var(--soluk);text-transform:uppercase;letter-spacing:.6px;margin-top:.2rem}
+         grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.9rem;text-align:center}
+.sn{font-size:1.6rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace}
+.sl{font-size:.67rem;color:var(--soluk);text-transform:uppercase;letter-spacing:.5px;margin-top:.18rem}
 
-/* SECTIONS */
-section{padding:3.5rem 2rem}
-.sec{max-width:1000px;margin:0 auto}
-.stag{font-size:.68rem;text-transform:uppercase;letter-spacing:2px;color:var(--k);margin-bottom:.5rem}
-h2{font-size:1.55rem;margin-bottom:.4rem}
-.salt{color:var(--soluk);font-size:.88rem;margin-bottom:1.8rem}
+/* ── SAYFA BAŞLIĞI ── */
+.page-header{padding:3rem 2rem 1.5rem;text-align:center;
+             background:linear-gradient(180deg,rgba(220,20,60,.06),transparent)}
+.page-header .stag{font-size:.67rem;text-transform:uppercase;letter-spacing:2px;color:var(--k);margin-bottom:.45rem}
+.page-header h1{font-size:clamp(1.5rem,3.5vw,2.3rem);margin-bottom:.5rem}
+.page-header p{color:var(--soluk);font-size:.88rem;max-width:560px;margin:0 auto}
 
-/* HARİTA */
-#map{height:460px;border-radius:12px;border:1px solid var(--bord)}
+/* ── HARİTA ── */
+.map-wrap{padding:0 2rem 2rem;max-width:1100px;margin:0 auto}
+#map{height:500px;border-radius:var(--radius);border:1px solid var(--bord)}
 
-/* İL GRİD */
-.search-row{margin-bottom:1.2rem}
-.search-row input{width:100%;max-width:360px;background:var(--surf);border:1px solid var(--bord);
-                   border-radius:8px;padding:.6rem 1rem;color:var(--yazi);font-size:.85rem;outline:none}
-.search-row input:focus{border-color:var(--k)}
-.search-row input::placeholder{color:#555}
-.il-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.75rem}
-.ilk{background:var(--surf);border:1px solid var(--bord);border-radius:9px;
-     padding:1rem;transition:border-color .2s,transform .18s}
+/* ── FILTER ROW ── */
+.filter-row{padding:1.5rem 2rem .8rem;max-width:1100px;margin:0 auto;
+            display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}
+.filter-row input,.filter-row select{background:var(--surf);border:1px solid var(--bord);
+  border-radius:7px;padding:.55rem 1rem;color:var(--yazi);font-size:.84rem;outline:none}
+.filter-row input{flex:1;min-width:200px}.filter-row input:focus{border-color:var(--k)}
+.filter-row input::placeholder{color:#555}
+.filter-row select option{background:#1a0808}
+.count-label{color:var(--soluk);font-size:.78rem;white-space:nowrap}
+
+/* ── GRID ── */
+.grid-wrap{padding:.5rem 2rem 3rem;max-width:1100px;margin:0 auto}
+.il-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.7rem}
+.ilk{background:var(--surf);border:1px solid var(--bord);border-radius:var(--radius);
+     padding:.9rem 1rem;transition:border-color .18s,transform .18s;cursor:pointer}
 .ilk:hover{border-color:var(--k);transform:translateY(-2px)}
-.ilk-adi{font-size:.9rem;font-weight:700;margin-bottom:.22rem}
-.ilk-koord{font-size:.74rem;font-family:'Courier New',monospace;color:var(--a)}
-.ilk-link{display:inline-block;color:var(--soluk);font-size:.7rem;text-decoration:none;
-           margin-top:.3rem;transition:color .2s}
+.ilk-adi{font-size:.9rem;font-weight:700;margin-bottom:.2rem}
+.ilk-koord{font-size:.73rem;font-family:'Courier New',monospace;color:var(--a)}
+.ilk-meta{display:flex;gap:.6rem;margin-top:.35rem;align-items:center}
+.ilk-link{color:var(--soluk);font-size:.7rem;text-decoration:none;transition:color .15s}
 .ilk-link:hover{color:var(--k)}
+.ilk-badge{font-size:.62rem;background:rgba(220,20,60,.15);color:var(--k);
+           border-radius:4px;padding:.1rem .4rem;border:1px solid rgba(220,20,60,.25)}
 
-/* YÖNTEM */
-.yon-bg{background:var(--surf);border-top:1px solid var(--bord);border-bottom:1px solid var(--bord)}
-.tbl{width:100%;border-collapse:collapse;font-size:.83rem}
-.tbl th{background:rgba(220,20,60,.18);color:var(--a);padding:.5rem .8rem;text-align:left;
-        font-size:.73rem;text-transform:uppercase;letter-spacing:.5px}
-.tbl td{padding:.48rem .8rem;border-bottom:1px solid var(--bord);color:var(--soluk)}
-.tbl tr:last-child td{border:none}
+/* ── TABLO ── */
+.tbl-wrap{padding:0 2rem 3rem;max-width:1100px;margin:0 auto;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th{background:rgba(220,20,60,.18);color:var(--a);padding:.5rem .8rem;
+   text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px}
+td{padding:.45rem .8rem;border-bottom:1px solid var(--bord);color:var(--soluk)}
+tr:hover td{background:rgba(255,215,0,.03)}
+td a{color:var(--k);text-decoration:none;font-size:.75rem}
+td a:hover{color:var(--a)}
 
+/* ── CONTENT BÖLÜMÜ ── */
+.content{max-width:860px;margin:0 auto;padding:2rem 2rem 3rem}
+.content h2{font-size:1.3rem;color:var(--k);margin:1.8rem 0 .6rem;
+            border-bottom:1px solid var(--bord);padding-bottom:.4rem}
+.content p{color:var(--soluk);font-size:.88rem;margin-bottom:.8rem}
+.content pre{background:#0a0303;border:1px solid var(--bord);border-radius:8px;
+             padding:1rem;overflow-x:auto;font-size:.78rem;color:var(--a);margin:.7rem 0}
+
+/* ── FOOTER ── */
 footer{background:var(--surf);border-top:1px solid var(--bord);
-       padding:1.5rem 2rem;text-align:center;font-size:.77rem;color:var(--soluk)}
+       padding:1.4rem 2rem;text-align:center;font-size:.75rem;color:var(--soluk)}
 footer a{color:var(--k);text-decoration:none}footer a:hover{color:var(--a)}
+footer .fl{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-bottom:.5rem}
+
+/* ── CANVAS LOADER ── */
+.map-loading{height:500px;border-radius:var(--radius);border:1px solid var(--bord);
+             display:flex;align-items:center;justify-content:center;
+             background:var(--surf);color:var(--soluk);font-size:.85rem}
 </style>
 </head>
 <body>
-
 <nav>
-  <a class="logo" href="/">Türkiye'nin <span>Ortası</span></a>
-  <div class="nav-links">
-    <a href="#iller">81 İl</a>
-    <a href="#harita">Harita</a>
-    <a href="#yontem">Yöntem</a>
-    <a href="https://turkiyeninortasi.github.io/turkiye-il-merkezleri/" target="_blank">Veri Seti</a>
-  </div>
+  <a class="logo" href="index.html">Türkiye'nin <span>Ortası</span></a>
+  <div class="nav-links"><a href="index.html" class="aktif">Ana Sayfa</a><a href="iller.html">81 İl</a><a href="ilceler.html">İlçeler</a><a href="yontem.html">Yöntem</a><a href="veri.html">Veri & API</a></div>
 </nav>
 
 <div class="hero">
@@ -110,17 +140,14 @@ footer a{color:var(--k);text-decoration:none}footer a:hover{color:var(--a)}
   <div class="hero-ic">
     <div class="badge">GADM 4.1 Poligon Centroid · WGS84</div>
     <h1>Türkiye'nin Tam <em>Coğrafi Merkezi</em></h1>
-    <p class="desc">Eşrefpaşa, Yozgat — GADM 4.1 sınır poligonunun geometrik merkezi. 81 ilin gerçek poligon centroid koordinatları.</p>
+    <p class="desc">Eşrefpaşa, Yozgat — GADM 4.1 il sınır poligonunun geometrik merkezi. Nominatim değil, gerçek centroid.</p>
     <div class="coord-box">
       <div class="ci"><div class="lbl">Enlem</div><div class="val">39.245472°N</div></div>
       <div class="ci"><div class="lbl">Boylam</div><div class="val">35.487361°E</div></div>
     </div>
     <div class="btns">
-      <a class="btn btn-r" href="https://www.google.com/maps?q=39.245472,35.487361" target="_blank" rel="noopener">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        Haritada Gör
-      </a>
-      <a class="btn btn-g" href="#iller">81 İlin Merkezi</a>
+      <a class="btn btn-r" href="https://www.google.com/maps?q=39.245472,35.487361" target="_blank" rel="noopener">Haritada Gör</a>
+      <a class="btn btn-g" href="iller.html">81 İlin Merkezi →</a>
     </div>
   </div>
 </div>
@@ -135,157 +162,100 @@ footer a{color:var(--k);text-decoration:none}footer a:hover{color:var(--a)}
   </div>
 </div>
 
-<section id="harita">
-  <div class="sec">
-    <div class="stag">İnteraktif Harita</div>
-    <h2>Merkez Nokta — Eşrefpaşa, Yozgat</h2>
-    <p class="salt">Türkiye'nin coğrafi merkezi ve 81 il GADM poligon centroid koordinatları.</p>
-    <div id="map"></div>
-  </div>
-</section>
-
-<section id="iller" style="background:var(--surf)">
-  <div class="sec">
-    <div class="stag">Veri Seti — GADM 4.1 Poligon Centroid</div>
-    <h2>81 İlin Gerçek Coğrafi Merkezi</h2>
-    <p class="salt">Her ilin GADM 4.1 sınır poligonunun geometrik merkezı — Nominatim değil, gerçek poligon centroid.</p>
-    <div class="search-row">
-      <input type="search" id="ara" placeholder="İl ara (örn: Ankara, İzmir)..." oninput="filtrele(this.value)">
+<div style="max-width:1000px;margin:3rem auto;padding:0 2rem;display:grid;
+     grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem">
+  <a href="iller.html" style="text-decoration:none">
+    <div style="background:var(--surf);border:1px solid var(--bord);border-radius:var(--radius);
+         padding:1.4rem;transition:border-color .2s" onmouseover="this.style.borderColor='var(--k)'" onmouseout="this.style.borderColor='var(--bord)'">
+      <div style="font-size:1.1rem;font-weight:700;color:var(--a);margin-bottom:.4rem">81 İl Coğrafi Merkezi</div>
+      <div style="color:var(--soluk);font-size:.83rem">GADM poligon centroid — interaktif harita ve tam koordinat tablosu</div>
+      <div style="color:var(--k);font-size:.78rem;margin-top:.6rem">Görüntüle →</div>
     </div>
-    <div class="il-grid" id="grid"></div>
-  </div>
-</section>
+  </a>
+  <a href="ilceler.html" style="text-decoration:none">
+    <div style="background:var(--surf);border:1px solid var(--bord);border-radius:var(--radius);
+         padding:1.4rem;transition:border-color .2s" onmouseover="this.style.borderColor='var(--k)'" onmouseout="this.style.borderColor='var(--bord)'">
+      <div style="font-size:1.1rem;font-weight:700;color:var(--a);margin-bottom:.4rem">929 İlçe Coğrafi Merkezi</div>
+      <div style="color:var(--soluk);font-size:.83rem">İl bazında ilçe arama, koordinat ve harita görünümü</div>
+      <div style="color:var(--k);font-size:.78rem;margin-top:.6rem">Görüntüle →</div>
+    </div>
+  </a>
+  <a href="yontem.html" style="text-decoration:none">
+    <div style="background:var(--surf);border:1px solid var(--bord);border-radius:var(--radius);
+         padding:1.4rem;transition:border-color .2s" onmouseover="this.style.borderColor='var(--k)'" onmouseout="this.style.borderColor='var(--bord)'">
+      <div style="font-size:1.1rem;font-weight:700;color:var(--a);margin-bottom:.4rem">Hesaplama Yöntemi</div>
+      <div style="color:var(--soluk);font-size:.83rem">Neden GADM? Poligon centroid nedir? Akademik açıklama</div>
+      <div style="color:var(--k);font-size:.78rem;margin-top:.6rem">Görüntüle →</div>
+    </div>
+  </a>
+  <a href="veri.html" style="text-decoration:none">
+    <div style="background:var(--surf);border:1px solid var(--bord);border-radius:var(--radius);
+         padding:1.4rem;transition:border-color .2s" onmouseover="this.style.borderColor='var(--k)'" onmouseout="this.style.borderColor='var(--bord)'">
+      <div style="font-size:1.1rem;font-weight:700;color:var(--a);margin-bottom:.4rem">Veri & API</div>
+      <div style="color:var(--soluk);font-size:.83rem">JSON/CSV indirme, API endpoint ve kullanım örnekleri</div>
+      <div style="color:var(--k);font-size:.78rem;margin-top:.6rem">Görüntüle →</div>
+    </div>
+  </a>
+</div>
 
-<section id="yontem" class="yon-bg">
-  <div class="sec">
-    <div class="stag">Bilimsel Yöntem</div>
-    <h2>Neden GADM Poligon Centroid?</h2>
-    <p class="salt">Nominatim şehir merkezini verir — il sınırının ortasını değil. GADM poligon centroid gerçek geometrik merkezi verir.</p>
-    <table class="tbl">
-      <tr><th>Yöntem</th><th>Sonuç</th><th>Güvenilirlik</th></tr>
-      <tr><td>Nominatim (şehir merkezi)</td><td>Şehir merkezi/kalabalık bölge</td><td>❌ İl sınırı ortası değil</td></tr>
-      <tr><td><strong>GADM Poligon Centroid</strong></td><td>İl sınır poligonunun geometrik merkezi</td><td>✓ Gerçek orta nokta</td></tr>
-      <tr><td>Elle girilmiş koordinat</td><td>Tahmin</td><td>❌ Hatalı olabilir</td></tr>
-    </table>
-    <table class="tbl" style="margin-top:1rem">
-      <tr><th>Parametre</th><th>Değer</th></tr>
-      <tr><td>Veri Kaynağı</td><td>GADM 4.1 (University of California Davis)</td></tr>
-      <tr><td>Algoritma</td><td>Shapely — centroid / representative_point</td></tr>
-      <tr><td>Koordinat Sistemi</td><td>WGS84 (EPSG:4326)</td></tr>
-      <tr><td>Hassasiyet</td><td>6 ondalık basamak (~11 cm)</td></tr>
-      <tr><td>Türkiye Merkezi</td><td>39.245472°N, 35.487361°E — Eşrefpaşa, Yozgat</td></tr>
-    </table>
-  </div>
-</section>
-
-<footer>
-  <p><strong style="color:var(--yazi)">Türkiye'nin Ortası</strong> — Coğrafi Merkez Araştırma Projesi</p>
-  <p style="margin-top:.4rem">
-    <a href="https://github.com/turkiyeninortasi">GitHub</a> ·
-    <a href="https://turkiyeninortasi.github.io/turkiye-il-merkezleri/">Veri Seti</a> ·
-    <a href="https://middleofcountries.github.io">Middle of Countries</a>
-  </p>
-  <p style="margin-top:.5rem;font-size:.72rem">Veri: GADM 4.1 — gadm.org · MIT Lisansı</p>
-</footer>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-var ILLER = [{"il": "Adana", "latitude": 37.461716, "longitude": 35.594466, "google_maps": "https://www.google.com/maps?q=37.461716,35.594466", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.461716&mlon=35.594466&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Adana"}, {"il": "Adıyaman", "latitude": 37.804385, "longitude": 38.335403, "google_maps": "https://www.google.com/maps?q=37.804385,38.335403", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.804385&mlon=38.335403&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Adiyaman"}, {"il": "Afyonkarahisar", "latitude": 38.622625, "longitude": 30.656505, "google_maps": "https://www.google.com/maps?q=38.622625,30.656505", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.622625&mlon=30.656505&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Afyon"}, {"il": "Ağrı", "latitude": 39.574569, "longitude": 43.266894, "google_maps": "https://www.google.com/maps?q=39.574569,43.266894", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.574569&mlon=43.266894&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Agri"}, {"il": "Aksaray", "latitude": 38.371435, "longitude": 33.841521, "google_maps": "https://www.google.com/maps?q=38.371435,33.841521", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.371435&mlon=33.841521&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Aksaray"}, {"il": "Amasya", "latitude": 40.690914, "longitude": 35.720456, "google_maps": "https://www.google.com/maps?q=40.690914,35.720456", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.690914&mlon=35.720456&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Amasya"}, {"il": "Ankara", "latitude": 39.795762, "longitude": 32.616986, "google_maps": "https://www.google.com/maps?q=39.795762,32.616986", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.795762&mlon=32.616986&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Ankara"}, {"il": "Antalya", "latitude": 36.75985, "longitude": 31.936463, "google_maps": "https://www.google.com/maps?q=36.75985,31.936463", "openstreetmap": "https://www.openstreetmap.org/?mlat=36.75985&mlon=31.936463&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Antalya"}, {"il": "Ardahan", "latitude": 41.116706, "longitude": 42.762588, "google_maps": "https://www.google.com/maps?q=41.116706,42.762588", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.116706&mlon=42.762588&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Ardahan"}, {"il": "Artvin", "latitude": 41.108452, "longitude": 41.815441, "google_maps": "https://www.google.com/maps?q=41.108452,41.815441", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.108452&mlon=41.815441&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Artvin"}, {"il": "Aydın", "latitude": 37.752662, "longitude": 28.017538, "google_maps": "https://www.google.com/maps?q=37.752662,28.017538", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.752662&mlon=28.017538&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Aydin"}, {"il": "Balıkesir", "latitude": 39.675738, "longitude": 27.864977, "google_maps": "https://www.google.com/maps?q=39.675738,27.864977", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.675738&mlon=27.864977&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Balikesir"}, {"il": "Bartın", "latitude": 41.548261, "longitude": 32.466532, "google_maps": "https://www.google.com/maps?q=41.548261,32.466532", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.548261&mlon=32.466532&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Bartın"}, {"il": "Batman", "latitude": 38.003268, "longitude": 41.408335, "google_maps": "https://www.google.com/maps?q=38.003268,41.408335", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.003268&mlon=41.408335&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Batman"}, {"il": "Bayburt", "latitude": 40.235241, "longitude": 40.229747, "google_maps": "https://www.google.com/maps?q=40.235241,40.229747", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.235241&mlon=40.229747&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Bayburt"}, {"il": "Bilecik", "latitude": 40.114586, "longitude": 30.11842, "google_maps": "https://www.google.com/maps?q=40.114586,30.11842", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.114586&mlon=30.11842&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Bilecik"}, {"il": "Bingöl", "latitude": 39.045195, "longitude": 40.722396, "google_maps": "https://www.google.com/maps?q=39.045195,40.722396", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.045195&mlon=40.722396&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Bingöl"}, {"il": "Bitlis", "latitude": 38.550191, "longitude": 42.401465, "google_maps": "https://www.google.com/maps?q=38.550191,42.401465", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.550191&mlon=42.401465&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Bitlis"}, {"il": "Bolu", "latitude": 40.601788, "longitude": 31.669253, "google_maps": "https://www.google.com/maps?q=40.601788,31.669253", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.601788&mlon=31.669253&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Bolu"}, {"il": "Burdur", "latitude": 37.421729, "longitude": 30.091322, "google_maps": "https://www.google.com/maps?q=37.421729,30.091322", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.421729&mlon=30.091322&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Burdur"}, {"il": "Bursa", "latitude": 40.1144, "longitude": 29.024069, "google_maps": "https://www.google.com/maps?q=40.1144,29.024069", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.1144&mlon=29.024069&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Bursa"}, {"il": "Denizli", "latitude": 37.73456, "longitude": 29.262836, "google_maps": "https://www.google.com/maps?q=37.73456,29.262836", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.73456&mlon=29.262836&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Denizli"}, {"il": "Diyarbakır", "latitude": 38.13569, "longitude": 40.346686, "google_maps": "https://www.google.com/maps?q=38.13569,40.346686", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.13569&mlon=40.346686&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Diyarbakir"}, {"il": "Düzce", "latitude": 40.89402, "longitude": 31.268689, "google_maps": "https://www.google.com/maps?q=40.89402,31.268689", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.89402&mlon=31.268689&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Düzce"}, {"il": "Edirne", "latitude": 41.246821, "longitude": 26.604473, "google_maps": "https://www.google.com/maps?q=41.246821,26.604473", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.246821&mlon=26.604473&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Edirne"}, {"il": "Elazığ", "latitude": 38.677201, "longitude": 39.426101, "google_maps": "https://www.google.com/maps?q=38.677201,39.426101", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.677201&mlon=39.426101&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Elazığ"}, {"il": "Erzincan", "latitude": 39.664643, "longitude": 39.317694, "google_maps": "https://www.google.com/maps?q=39.664643,39.317694", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.664643&mlon=39.317694&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Erzincan"}, {"il": "Erzurum", "latitude": 40.054929, "longitude": 41.563184, "google_maps": "https://www.google.com/maps?q=40.054929,41.563184", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.054929&mlon=41.563184&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Erzurum"}, {"il": "Eskişehir", "latitude": 39.59881, "longitude": 31.079001, "google_maps": "https://www.google.com/maps?q=39.59881,31.079001", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.59881&mlon=31.079001&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Eskisehir"}, {"il": "Gaziantep", "latitude": 37.092501, "longitude": 37.343727, "google_maps": "https://www.google.com/maps?q=37.092501,37.343727", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.092501&mlon=37.343727&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Gaziantep"}, {"il": "Giresun", "latitude": 40.574549, "longitude": 38.589773, "google_maps": "https://www.google.com/maps?q=40.574549,38.589773", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.574549&mlon=38.589773&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Giresun"}, {"il": "Gümüşhane", "latitude": 40.332577, "longitude": 39.413124, "google_maps": "https://www.google.com/maps?q=40.332577,39.413124", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.332577&mlon=39.413124&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Gümüshane"}, {"il": "Hakkari", "latitude": 37.434475, "longitude": 44.108483, "google_maps": "https://www.google.com/maps?q=37.434475,44.108483", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.434475&mlon=44.108483&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Hakkari"}, {"il": "Hatay", "latitude": 36.442142, "longitude": 36.256489, "google_maps": "https://www.google.com/maps?q=36.442142,36.256489", "openstreetmap": "https://www.openstreetmap.org/?mlat=36.442142&mlon=36.256489&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Hatay"}, {"il": "Isparta", "latitude": 37.922486, "longitude": 30.951491, "google_maps": "https://www.google.com/maps?q=37.922486,30.951491", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.922486&mlon=30.951491&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Isparta"}, {"il": "İstanbul", "latitude": 41.148965, "longitude": 28.84715, "google_maps": "https://www.google.com/maps?q=41.148965,28.84715", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.148965&mlon=28.84715&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Istanbul"}, {"il": "İzmir", "latitude": 38.484024, "longitude": 27.313602, "google_maps": "https://www.google.com/maps?q=38.484024,27.313602", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.484024&mlon=27.313602&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Izmir"}, {"il": "Iğdır", "latitude": 39.90344, "longitude": 43.961416, "google_maps": "https://www.google.com/maps?q=39.90344,43.961416", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.90344&mlon=43.961416&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Iğdır"}, {"il": "Kahramanmaraş", "latitude": 37.921979, "longitude": 36.985293, "google_maps": "https://www.google.com/maps?q=37.921979,36.985293", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.921979&mlon=36.985293&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "K.Maras"}, {"il": "Karabük", "latitude": 41.166819, "longitude": 32.632403, "google_maps": "https://www.google.com/maps?q=41.166819,32.632403", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.166819&mlon=32.632403&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Karabük"}, {"il": "Karaman", "latitude": 37.044653, "longitude": 33.193286, "google_maps": "https://www.google.com/maps?q=37.044653,33.193286", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.044653&mlon=33.193286&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Karaman"}, {"il": "Kars", "latitude": 40.473975, "longitude": 43.065455, "google_maps": "https://www.google.com/maps?q=40.473975,43.065455", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.473975&mlon=43.065455&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Kars"}, {"il": "Kastamonu", "latitude": 41.490549, "longitude": 33.669967, "google_maps": "https://www.google.com/maps?q=41.490549,33.669967", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.490549&mlon=33.669967&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Kastamonu"}, {"il": "Kayseri", "latitude": 38.678251, "longitude": 35.857452, "google_maps": "https://www.google.com/maps?q=38.678251,35.857452", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.678251&mlon=35.857452&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Kayseri"}, {"il": "Kilis", "latitude": 36.808379, "longitude": 37.142795, "google_maps": "https://www.google.com/maps?q=36.808379,37.142795", "openstreetmap": "https://www.openstreetmap.org/?mlat=36.808379&mlon=37.142795&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Kilis"}, {"il": "Kırıkkale", "latitude": 39.780184, "longitude": 33.697882, "google_maps": "https://www.google.com/maps?q=39.780184,33.697882", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.780184&mlon=33.697882&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Kinkkale"}, {"il": "Kırklareli", "latitude": 41.681157, "longitude": 27.44451, "google_maps": "https://www.google.com/maps?q=41.681157,27.44451", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.681157&mlon=27.44451&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Kirklareli"}, {"il": "Kırşehir", "latitude": 39.315834, "longitude": 34.167795, "google_maps": "https://www.google.com/maps?q=39.315834,34.167795", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.315834&mlon=34.167795&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Kirsehir"}, {"il": "Kocaeli", "latitude": 40.85832, "longitude": 29.894277, "google_maps": "https://www.google.com/maps?q=40.85832,29.894277", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.85832&mlon=29.894277&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Kocaeli"}, {"il": "Konya", "latitude": 38.038987, "longitude": 32.639676, "google_maps": "https://www.google.com/maps?q=38.038987,32.639676", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.038987&mlon=32.639676&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Konya"}, {"il": "Kütahya", "latitude": 39.272315, "longitude": 29.587315, "google_maps": "https://www.google.com/maps?q=39.272315,29.587315", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.272315&mlon=29.587315&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Kütahya"}, {"il": "Malatya", "latitude": 38.513544, "longitude": 38.117817, "google_maps": "https://www.google.com/maps?q=38.513544,38.117817", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.513544&mlon=38.117817&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Malatya"}, {"il": "Manisa", "latitude": 38.764531, "longitude": 28.148401, "google_maps": "https://www.google.com/maps?q=38.764531,28.148401", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.764531&mlon=28.148401&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Manisa"}, {"il": "Mardin", "latitude": 37.36664, "longitude": 40.899466, "google_maps": "https://www.google.com/maps?q=37.36664,40.899466", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.36664&mlon=40.899466&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Mardin"}, {"il": "Mersin", "latitude": 36.692053, "longitude": 33.826876, "google_maps": "https://www.google.com/maps?q=36.692053,33.826876", "openstreetmap": "https://www.openstreetmap.org/?mlat=36.692053&mlon=33.826876&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Mersin"}, {"il": "Muğla", "latitude": 37.026125, "longitude": 28.470954, "google_maps": "https://www.google.com/maps?q=37.026125,28.470954", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.026125&mlon=28.470954&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Mugla"}, {"il": "Muş", "latitude": 39.014052, "longitude": 41.882884, "google_maps": "https://www.google.com/maps?q=39.014052,41.882884", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.014052&mlon=41.882884&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Mus"}, {"il": "Nevşehir", "latitude": 38.810617, "longitude": 34.691373, "google_maps": "https://www.google.com/maps?q=38.810617,34.691373", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.810617&mlon=34.691373&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Nevsehir"}, {"il": "Niğde", "latitude": 37.953282, "longitude": 34.738828, "google_maps": "https://www.google.com/maps?q=37.953282,34.738828", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.953282&mlon=34.738828&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Nigde"}, {"il": "Ordu", "latitude": 40.787302, "longitude": 37.536356, "google_maps": "https://www.google.com/maps?q=40.787302,37.536356", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.787302&mlon=37.536356&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Ordu"}, {"il": "Osmaniye", "latitude": 37.26659, "longitude": 36.247225, "google_maps": "https://www.google.com/maps?q=37.26659,36.247225", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.26659&mlon=36.247225&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Osmaniye"}, {"il": "Rize", "latitude": 40.93172, "longitude": 40.868072, "google_maps": "https://www.google.com/maps?q=40.93172,40.868072", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.93172&mlon=40.868072&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Rize"}, {"il": "Sakarya", "latitude": 40.739766, "longitude": 30.53896, "google_maps": "https://www.google.com/maps?q=40.739766,30.53896", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.739766&mlon=30.53896&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Sakarya"}, {"il": "Samsun", "latitude": 41.212112, "longitude": 36.015651, "google_maps": "https://www.google.com/maps?q=41.212112,36.015651", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.212112&mlon=36.015651&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Samsun"}, {"il": "Şanlıurfa", "latitude": 37.250847, "longitude": 39.104346, "google_maps": "https://www.google.com/maps?q=37.250847,39.104346", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.250847&mlon=39.104346&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Sanliurfa"}, {"il": "Siirt", "latitude": 37.948905, "longitude": 42.183125, "google_maps": "https://www.google.com/maps?q=37.948905,42.183125", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.948905&mlon=42.183125&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Siirt"}, {"il": "Sinop", "latitude": 41.6219, "longitude": 34.884388, "google_maps": "https://www.google.com/maps?q=41.6219,34.884388", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.6219&mlon=34.884388&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Sinop"}, {"il": "Şırnak", "latitude": 37.5066, "longitude": 42.614806, "google_maps": "https://www.google.com/maps?q=37.5066,42.614806", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.5066&mlon=42.614806&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Sirnak"}, {"il": "Sivas", "latitude": 39.568934, "longitude": 37.317293, "google_maps": "https://www.google.com/maps?q=39.568934,37.317293", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.568934&mlon=37.317293&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Sivas"}, {"il": "Tekirdağ", "latitude": 41.111912, "longitude": 27.445, "google_maps": "https://www.google.com/maps?q=41.111912,27.445", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.111912&mlon=27.445&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Tekirdag"}, {"il": "Tokat", "latitude": 40.365859, "longitude": 36.604723, "google_maps": "https://www.google.com/maps?q=40.365859,36.604723", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.365859&mlon=36.604723&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Tokat"}, {"il": "Trabzon", "latitude": 40.796023, "longitude": 39.817337, "google_maps": "https://www.google.com/maps?q=40.796023,39.817337", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.796023&mlon=39.817337&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Trabzon"}, {"il": "Tunceli", "latitude": 39.188606, "longitude": 39.51153, "google_maps": "https://www.google.com/maps?q=39.188606,39.51153", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.188606&mlon=39.51153&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Tunceli"}, {"il": "Uşak", "latitude": 38.535057, "longitude": 29.361579, "google_maps": "https://www.google.com/maps?q=38.535057,29.361579", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.535057&mlon=29.361579&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Usak"}, {"il": "Van", "latitude": 38.475798, "longitude": 43.638132, "google_maps": "https://www.google.com/maps?q=38.475798,43.638132", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.475798&mlon=43.638132&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Van"}, {"il": "Yalova", "latitude": 40.58555, "longitude": 29.118103, "google_maps": "https://www.google.com/maps?q=40.58555,29.118103", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.58555&mlon=29.118103&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Yalova"}, {"il": "Yozgat", "latitude": 39.662262, "longitude": 35.252045, "google_maps": "https://www.google.com/maps?q=39.662262,35.252045", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.662262&mlon=35.252045&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Yozgat"}, {"il": "Zonguldak", "latitude": 41.251969, "longitude": 31.840146, "google_maps": "https://www.google.com/maps?q=41.251969,31.840146", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.251969&mlon=31.840146&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Zinguldak"}, {"il": "Çanakkale", "latitude": 40.056615, "longitude": 26.751131, "google_maps": "https://www.google.com/maps?q=40.056615,26.751131", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.056615&mlon=26.751131&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Çanakkale"}, {"il": "Çankırı", "latitude": 40.68989, "longitude": 33.426159, "google_maps": "https://www.google.com/maps?q=40.68989,33.426159", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.68989&mlon=33.426159&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Çankiri"}, {"il": "Çorum", "latitude": 40.566271, "longitude": 34.662024, "google_maps": "https://www.google.com/maps?q=40.566271,34.662024", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.566271&mlon=34.662024&zoom=10", "kaynak": "GADM 4.1 — Poligon Centroid", "il_en": "Çorum"}];
-
-/* ── CANVAS ANİMASYON ───── */
 (function(){
-  var cvs = document.getElementById('cvs');
-  var ctx = cvs.getContext('2d');
-  var RENKLER = ['#DC143C','#FF4560','#FFD700','#FFA500','#FF6B6B','#FFE066','#E8365D'];
-  var PTS = [
-    [.07,.48],[.13,.17],[.25,.08],[.42,.05],[.57,.10],[.71,.08],[.86,.15],
-    [.95,.30],[.92,.52],[.88,.72],[.76,.87],[.59,.92],[.44,.89],[.29,.83],
-    [.15,.75],[.05,.60],[.10,.35],[.20,.24],[.50,.20],[.80,.24],[.91,.44],
-    [.84,.65],[.70,.79],[.49,.82],[.27,.70]
-  ];
-  var oklar=[], t=0, rid;
-
-  function boyutla(){
-    cvs.width  = cvs.offsetWidth  || window.innerWidth;
-    cvs.height = cvs.offsetHeight || Math.round(window.innerHeight*.92);
-    oklar = PTS.map(function(p,i){
-      return {sx:p[0]*cvs.width, sy:p[1]*cvs.height,
-              tx:cvs.width*.5, ty:cvs.height*.46,
-              r:RENKLER[i%RENKLER.length],
-              h:.003+Math.random()*.003,
-              f:Math.random()*Math.PI*2,
-              k:.9+Math.random()*.8};
+  var cvs=document.getElementById('cvs');
+  if(!cvs) return;
+  var ctx=cvs.getContext('2d');
+  var R=['#DC143C','#FF4560','#FFD700','#FFA500','#FF6B6B','#FFE066','#E8365D'];
+  var P=[[.07,.48],[.13,.17],[.25,.08],[.42,.05],[.57,.10],[.71,.08],[.86,.15],
+         [.95,.30],[.92,.52],[.88,.72],[.76,.87],[.59,.92],[.44,.89],[.29,.83],
+         [.15,.75],[.05,.60],[.10,.35],[.20,.24],[.50,.20],[.80,.24],[.91,.44],
+         [.84,.65],[.70,.79],[.49,.82],[.27,.70]];
+  var A=[],t=0,rid;
+  function resize(){
+    var hero=cvs.parentElement;
+    cvs.width=hero.offsetWidth||window.innerWidth;
+    cvs.height=hero.offsetHeight||Math.round(window.innerHeight*.92);
+    A=P.map(function(p,i){
+      return{sx:p[0]*cvs.width,sy:p[1]*cvs.height,
+              tx:cvs.width*.5,ty:cvs.height*.46,
+              r:R[i%R.length],h:.003+Math.random()*.003,
+              f:Math.random()*Math.PI*2,k:.9+Math.random()*.7};
     });
   }
-
-  function ciz(){
-    ctx.clearRect(0,0,cvs.width,cvs.height);
-    t+=.016;
-    var mx=cvs.width*.5, my=cvs.height*.46;
-    oklar.forEach(function(o){
+  function draw(){
+    ctx.clearRect(0,0,cvs.width,cvs.height);t+=.016;
+    var mx=cvs.width*.5,my=cvs.height*.46;
+    A.forEach(function(o){
       var p=(Math.sin(t*o.h*Math.PI*2+o.f)+1)/2;
-      var cx=o.sx+(o.tx-o.sx)*p, cy=o.sy+(o.ty-o.sy)*p;
+      var cx=o.sx+(o.tx-o.sx)*p,cy=o.sy+(o.ty-o.sy)*p;
       var a=Math.floor(p*180).toString(16).padStart(2,'0');
-      ctx.beginPath(); ctx.moveTo(o.sx,o.sy); ctx.lineTo(cx,cy);
-      ctx.strokeStyle=o.r+a; ctx.lineWidth=o.k*(.4+p*.9); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx,cy,2.5*(.4+p*.8),0,Math.PI*2);
-      ctx.fillStyle=o.r; ctx.fill();
-      if(p>.93){
-        ctx.beginPath(); ctx.arc(mx,my,(p-.93)*380,0,Math.PI*2);
-        ctx.strokeStyle=o.r+'28'; ctx.lineWidth=1; ctx.stroke();
-      }
+      ctx.beginPath();ctx.moveTo(o.sx,o.sy);ctx.lineTo(cx,cy);
+      ctx.strokeStyle=o.r+a;ctx.lineWidth=o.k*(.4+p*.9);ctx.stroke();
+      ctx.beginPath();ctx.arc(cx,cy,2.4*(.4+p*.8),0,Math.PI*2);
+      ctx.fillStyle=o.r;ctx.fill();
+      if(p>.93){ctx.beginPath();ctx.arc(mx,my,(p-.93)*380,0,Math.PI*2);
+        ctx.strokeStyle=o.r+'28';ctx.lineWidth=1;ctx.stroke();}
     });
     var d=1+Math.sin(t*3)*.14;
-    ctx.beginPath(); ctx.arc(mx,my,9*d,0,Math.PI*2); ctx.fillStyle='#DC143C'; ctx.fill();
-    ctx.beginPath(); ctx.arc(mx,my,17*d,0,Math.PI*2);
-    ctx.strokeStyle='rgba(220,20,60,.35)'; ctx.lineWidth=2; ctx.stroke();
-    rid=requestAnimationFrame(ciz);
+    ctx.beginPath();ctx.arc(mx,my,9*d,0,Math.PI*2);ctx.fillStyle='#DC143C';ctx.fill();
+    ctx.beginPath();ctx.arc(mx,my,17*d,0,Math.PI*2);
+    ctx.strokeStyle='rgba(220,20,60,.35)';ctx.lineWidth=2;ctx.stroke();
+    rid=requestAnimationFrame(draw);
   }
-
-  function baslat(){ boyutla(); ciz(); }
-  window.addEventListener('resize',function(){ cancelAnimationFrame(rid); baslat(); });
-  if(document.readyState==='complete') baslat();
-  else window.addEventListener('load', baslat);
+  window.addEventListener('resize',function(){cancelAnimationFrame(rid);resize();draw();});
+  window.addEventListener('load',function(){resize();draw();});
+  setTimeout(function(){resize();draw();},100);
 })();
-
-/* ── LEAFLET HARİTA ─────── */
-window.addEventListener('load',function(){
-  if(typeof L==='undefined') return;
-  var map=L.map('map').setView([39.245472,35.487361],6);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    attribution:'&copy; OpenStreetMap', maxZoom:18
-  }).addTo(map);
-
-  var mIkon=L.divIcon({className:'',
-    html:'<div style="width:14px;height:14px;background:#DC143C;border:2.5px solid #FFD700;border-radius:50%;box-shadow:0 0 12px rgba(220,20,60,.8)"></div>',
-    iconSize:[14,14],iconAnchor:[7,7]});
-  L.marker([39.245472,35.487361],{icon:mIkon}).addTo(map)
-    .bindPopup('<b>Türkiye'nin Coğrafi Merkezi</b><br>39.245472°N, 35.487361°E<br><i>Eşrefpaşa, Yozgat</i>').openPopup();
-
-  ILLER.forEach(function(il){
-    if(!il.latitude||!il.longitude) return;
-    L.circleMarker([il.latitude,il.longitude],{
-      radius:5,color:'#FFD700',weight:1.5,fillColor:'#DC143C',fillOpacity:.7
-    }).addTo(map).bindPopup('<b>'+il.il+'</b><br>'+
-      il.latitude.toFixed(5)+'°N, '+il.longitude.toFixed(5)+'°E<br>'+
-      '<small>GADM 4.1 Poligon Centroid</small>');
-  });
-});
-
-/* ── İL GRİD ────────────── */
-function renderGrid(liste){
-  document.getElementById('grid').innerHTML=liste.map(function(il){
-    return '<div class="ilk">'
-      +'<div class="ilk-adi">'+il.il+'</div>'
-      +'<div class="ilk-koord">'+Number(il.latitude).toFixed(6)+'°N, '+Number(il.longitude).toFixed(6)+'°E</div>'
-      +'<a class="ilk-link" href="'+il.google_maps+'" target="_blank" rel="noopener">Haritada Gör &rarr;</a>'
-      +'</div>';
-  }).join('');
-}
-renderGrid(ILLER);
-function filtrele(q){
-  renderGrid(q?ILLER.filter(function(il){return il.il.toLowerCase().indexOf(q.toLowerCase())>-1;}):ILLER);
-}
 </script>
+
+<footer>
+  <div class="fl">
+    <a href="https://github.com/turkiyeninortasi">GitHub</a>
+    <a href="iller.html">81 İl</a>
+    <a href="ilceler.html">İlçeler</a>
+    <a href="yontem.html">Yöntem</a>
+    <a href="veri.html">Veri & API</a>
+    <a href="https://middleofcountries.github.io" target="_blank">Middle of Countries</a>
+  </div>
+  <p>Türkiye'nin Ortası Projesi · Veri: GADM 4.1 · MIT Lisansı</p>
+</footer>
 </body>
 </html>
