@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Türkiye İl ve İlçe Koordinatları Veri Seti | JSON CSV API İndir</title>
+<meta name="description" content="Türkiye 81 il ve ilçe coğrafi merkez koordinatlarını JSON, CSV, GeoJSON olarak indirin. Ücretsiz, API, widget.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://turkiyeninortasi.github.io/veri-seti.html">
+<meta property="og:title" content="Türkiye İl ve İlçe Koordinatları Veri Seti | JSON CSV API İndir">
+<meta property="og:description" content="Türkiye 81 il ve ilçe coğrafi merkez koordinatlarını JSON, CSV, GeoJSON olarak indirin. Ücretsiz, API, widget.">
+<meta property="og:url" content="https://turkiyeninortasi.github.io/veri-seti.html">
+<meta property="og:locale" content="tr_TR">
+<link rel="stylesheet" href="https://turkiyeninortasi.github.io/assets/style.css">
+
+
+</head>
+<body>
+<nav>
+  <a class="logo" href="https://turkiyeninortasi.github.io/"><em>Türkiye'nin</em> Ortası</a>
+  <div class="nav-links"><a href="https://turkiyeninortasi.github.io/" class="">Ana Sayfa</a>
+<a href="https://turkiyeninortasi.github.io/harita.html" class="">Harita</a>
+<a href="https://turkiyeninortasi.github.io/iller.html" class="">81 İl</a>
+<a href="https://turkiyeninortasi.github.io/yontem.html" class="">Yöntem</a>
+<a href="https://turkiyeninortasi.github.io/veri-seti.html" class="aktif">Veri Seti</a>
+<a href="https://turkiyeninortasi.github.io/turkiye-il-merkezleri/" class="vurgu">İl Veri</a>
+<a href="https://turkiyeninortasi.github.io/turkiye-ilce-merkezleri/" class="vurgu">İlçeler</a>
+</div>
+</nav>
+<div class="page-header">
+  <div class="rozet">Açık Veri · MIT Lisansı</div>
+  <h1>Veri <span>Seti</span></h1>
+  <p>Türkiye il ve ilçe koordinatlarını JSON, CSV veya GeoJSON olarak indirin. API ve widget de dahil.</p>
+</div>
+<div class="breadcrumb rv"><a href="https://turkiyeninortasi.github.io/">Ana Sayfa</a><span>›</span> Veri Seti</div>
+<div class="main">
+
+  <h2 style="color:var(--al);font-size:1.2rem;margin-bottom:1rem" class="rv">İl Koordinatları (81 İl)</h2>
+  <div class="grid-2 rv" style="margin-bottom:2.5rem">
+    <div class="kart">
+      <div style="font-weight:700;font-size:.95rem;color:var(--text);margin-bottom:.5rem">📄 JSON Formatı</div>
+      <div style="font-size:.82rem;color:var(--muted);margin-bottom:.8rem">Tam veri seti, tüm alanlar</div>
+      <a class="btn btn-kr" href="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller.json" target="_blank" rel="noopener">JSON İndir</a>
+    </div>
+    <div class="kart">
+      <div style="font-weight:700;font-size:.95rem;color:var(--text);margin-bottom:.5rem">📊 CSV Formatı</div>
+      <div style="font-size:.82rem;color:var(--muted);margin-bottom:.8rem">Excel, Pandas, R ile açın</div>
+      <a class="btn btn-al" href="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller.csv" target="_blank" rel="noopener">CSV İndir</a>
+    </div>
+  </div>
+
+  <h2 style="color:var(--al);font-size:1.2rem;margin-bottom:1rem" class="rv">İlçe Koordinatları</h2>
+  <div class="grid-2 rv" style="margin-bottom:2.5rem">
+    <div class="kart">
+      <div style="font-weight:700;font-size:.95rem;color:var(--text);margin-bottom:.5rem">📄 JSON Formatı</div>
+      <div style="font-size:.82rem;color:var(--muted);margin-bottom:.8rem">İlçe koordinatları</div>
+      <a class="btn btn-kr" href="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-ilce-merkezleri/main/data/turkiye_ilceler.json" target="_blank" rel="noopener">JSON İndir</a>
+    </div>
+    <div class="kart">
+      <div style="font-weight:700;font-size:.95rem;color:var(--text);margin-bottom:.5rem">📊 CSV Formatı</div>
+      <div style="font-size:.82rem;color:var(--muted);margin-bottom:.8rem">İlçe CSV verisi</div>
+      <a class="btn btn-al" href="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-ilce-merkezleri/main/data/turkiye_ilceler.csv" target="_blank" rel="noopener">CSV İndir</a>
+    </div>
+  </div>
+
+  <h2 style="color:var(--al);font-size:1.2rem;margin-bottom:1rem" class="rv">Kod Örnekleri</h2>
+  <pre class="kod rv">// JavaScript
+fetch('https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller.json')
+  .then(r => r.json())
+  .then(d => {
+    const ankara = d.iller.find(i => i.il === 'Ankara');
+    console.log(ankara.latitude, ankara.longitude);
+    // → 39.780785  32.609771
+  });</pre>
+  <pre class="kod rv"># Python
+import urllib.request, json
+with urllib.request.urlopen('https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller.json') as r:
+    data = json.loads(r.read())
+yozgat = next(i for i in data['iller'] if i['il'] == 'Yozgat')
+print(yozgat['latitude'], yozgat['longitude'])
+# → 39.668178  35.258366</pre>
+
+  <h2 style="color:var(--al);font-size:1.2rem;margin:2rem 0 1rem" class="rv">Widget — Sitenize Gömin</h2>
+  <pre class="kod rv">&lt;!-- İl koordinat widget --&gt;
+&lt;div class="il-widget" data-il="Ankara"&gt;&lt;/div&gt;
+&lt;script src="https://turkiyeninortasi.github.io/turkiye-il-merkezleri/widget.js"&gt;&lt;/script&gt;
+
+&lt;!-- İlçe koordinat widget --&gt;
+&lt;div class="ilce-widget" data-ilce="Kadıköy" data-il="İstanbul"&gt;&lt;/div&gt;
+&lt;script src="https://turkiyeninortasi.github.io/turkiye-ilce-merkezleri/widget.js"&gt;&lt;/script&gt;</pre>
+
+  <div style="margin-top:2rem;display:flex;gap:.8rem;flex-wrap:wrap" class="rv">
+    <a class="btn btn-kr" href="https://turkiyeninortasi.github.io/iller.html">📋 İl Listesini Gör</a>
+    <a class="btn btn-al" href="https://turkiyeninortasi.github.io/harita.html">🗺 Haritayı Aç</a>
+    <a class="btn btn-sur" href="https://turkiyeninortasi.github.io/turkiye-ilce-merkezleri/">🏘 İlçe Widget</a>
+  </div>
+</div>
+<footer>
+  <p><strong>Türkiye'nin Ortası</strong> — Coğrafi Merkez Araştırma Projesi · MIT Lisansı</p>
+  <div class="footer-nav">
+    <a href="https://turkiyeninortasi.github.io/">Ana Sayfa</a>
+    <a href="https://turkiyeninortasi.github.io/harita.html">Harita</a>
+    <a href="https://turkiyeninortasi.github.io/iller.html">81 İl</a>
+    <a href="https://turkiyeninortasi.github.io/yontem.html">Yöntem</a>
+    <a href="https://turkiyeninortasi.github.io/veri-seti.html">Veri Seti</a>
+    <a href="https://turkiyeninortasi.github.io/turkiye-il-merkezleri/">İl Veri Seti</a>
+    <a href="https://turkiyeninortasi.github.io/turkiye-ilce-merkezleri/">İlçe Merkezleri</a>
+    <a href="https://github.com/turkiyeninortasi">GitHub</a>
+    <a href="https://middleofcountries.github.io">Middle of Countries</a>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.rv').forEach(function(el){
+  new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('on');});
+  },{threshold:0.1}).observe(el);
+});
+</script>
+</body></html>
