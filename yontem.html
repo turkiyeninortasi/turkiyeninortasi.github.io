@@ -2,101 +2,194 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Türkiye Coğrafi Merkezi Hesaplama Yöntemi | Alan Ağırlıklı Sentroid</title>
-<meta name="description" content="Alan Ağırlıklı Sentroid (AWC) algoritmasıyla Türkiye'nin coğrafi merkezinin nasıl hesaplandığının bilimsel açıklaması.">
-<meta name="robots" content="index, follow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hesaplama Yöntemi | GADM Poligon Centroid | Türkiye'nin Ortası</title>
+<meta name="description" content="Neden GADM poligon centroid? Nominatim'den farkı. Shoelace formülü, Shapely, WGS84.">
+<meta name="robots" content="index,follow">
 <link rel="canonical" href="https://turkiyeninortasi.github.io/yontem.html">
-<meta property="og:title" content="Türkiye Coğrafi Merkezi Hesaplama Yöntemi | Alan Ağırlıklı Sentroid">
-<meta property="og:description" content="Alan Ağırlıklı Sentroid (AWC) algoritmasıyla Türkiye'nin coğrafi merkezinin nasıl hesaplandığının bilimsel açıklaması.">
-<meta property="og:url" content="https://turkiyeninortasi.github.io/yontem.html">
-<meta property="og:locale" content="tr_TR">
-<link rel="stylesheet" href="https://turkiyeninortasi.github.io/assets/style.css">
 
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --k:#DC143C;--a:#FFD700;--bg:#0d0505;--surf:#160808;
+  --yazi:#f0ebe0;--soluk:#a09080;--bord:#2a1010;
+  --radius:10px
+}
+body{font-family:Georgia,serif;background:var(--bg);color:var(--yazi);
+     overflow-x:hidden;line-height:1.75;min-height:100vh}
 
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:300;
+    background:rgba(13,5,5,.97);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--bord);
+    padding:.65rem 2rem;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:1.05rem;font-weight:700;color:var(--a);text-decoration:none;white-space:nowrap}
+.logo span{color:var(--k)}
+.nav-links{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.nav-links a{color:var(--soluk);text-decoration:none;padding:.35rem .75rem;
+             font-size:.82rem;border-radius:6px;transition:all .18s;white-space:nowrap}
+.nav-links a:hover,.nav-links a.aktif{color:var(--a);background:rgba(255,215,0,.08)}
+
+/* ── HERO ── */
+.hero{position:relative;min-height:calc(100vh - 50px);
+      display:flex;align-items:center;justify-content:center;
+      overflow:hidden;padding:4rem 2rem 3rem;
+      background:radial-gradient(ellipse 60% 55% at 50% 42%,rgba(220,20,60,.12),transparent),var(--bg)}
+#cvs{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.hero-ic{position:relative;z-index:2;text-align:center;max-width:680px}
+.badge{display:inline-block;background:rgba(220,20,60,.18);border:1px solid rgba(220,20,60,.45);
+       border-radius:20px;padding:.22rem .8rem;font-size:.68rem;letter-spacing:1.5px;
+       text-transform:uppercase;color:var(--k);margin-bottom:1.3rem}
+h1{font-size:clamp(1.8rem,4.5vw,2.9rem);line-height:1.2;margin-bottom:.85rem}
+h1 em{color:var(--a);font-style:normal}
+.desc{color:var(--soluk);font-size:.93rem;max-width:520px;margin:0 auto 1.7rem}
+.coord-box{display:inline-flex;gap:2.5rem;flex-wrap:wrap;justify-content:center;
+           background:rgba(255,215,0,.07);border:1px solid rgba(255,215,0,.22);
+           border-radius:12px;padding:.9rem 2rem;margin-bottom:1.7rem}
+.ci .lbl{font-size:.64rem;color:var(--soluk);text-transform:uppercase;letter-spacing:1px}
+.ci .val{font-size:1.45rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace}
+
+/* ── BUTTONS ── */
+.btns{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.62rem 1.4rem;
+     border-radius:7px;font-weight:600;font-size:.84rem;text-decoration:none;transition:all .18s}
+.btn-r{background:var(--k);color:#fff}.btn-r:hover{background:#b01030;transform:translateY(-1px)}
+.btn-g{background:rgba(255,215,0,.12);color:var(--a);border:1px solid rgba(255,215,0,.3)}
+.btn-g:hover{background:rgba(255,215,0,.2);transform:translateY(-1px)}
+
+/* ── STATS ── */
+.stats{background:var(--surf);border-top:1px solid var(--bord);border-bottom:1px solid var(--bord);padding:1.8rem}
+.stats-g{max-width:900px;margin:0 auto;display:grid;
+         grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.9rem;text-align:center}
+.sn{font-size:1.6rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace}
+.sl{font-size:.67rem;color:var(--soluk);text-transform:uppercase;letter-spacing:.5px;margin-top:.18rem}
+
+/* ── SAYFA BAŞLIĞI ── */
+.page-header{padding:3rem 2rem 1.5rem;text-align:center;
+             background:linear-gradient(180deg,rgba(220,20,60,.06),transparent)}
+.page-header .stag{font-size:.67rem;text-transform:uppercase;letter-spacing:2px;color:var(--k);margin-bottom:.45rem}
+.page-header h1{font-size:clamp(1.5rem,3.5vw,2.3rem);margin-bottom:.5rem}
+.page-header p{color:var(--soluk);font-size:.88rem;max-width:560px;margin:0 auto}
+
+/* ── HARİTA ── */
+.map-wrap{padding:0 2rem 2rem;max-width:1100px;margin:0 auto}
+#map{height:500px;border-radius:var(--radius);border:1px solid var(--bord)}
+
+/* ── FILTER ROW ── */
+.filter-row{padding:1.5rem 2rem .8rem;max-width:1100px;margin:0 auto;
+            display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}
+.filter-row input,.filter-row select{background:var(--surf);border:1px solid var(--bord);
+  border-radius:7px;padding:.55rem 1rem;color:var(--yazi);font-size:.84rem;outline:none}
+.filter-row input{flex:1;min-width:200px}.filter-row input:focus{border-color:var(--k)}
+.filter-row input::placeholder{color:#555}
+.filter-row select option{background:#1a0808}
+.count-label{color:var(--soluk);font-size:.78rem;white-space:nowrap}
+
+/* ── GRID ── */
+.grid-wrap{padding:.5rem 2rem 3rem;max-width:1100px;margin:0 auto}
+.il-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.7rem}
+.ilk{background:var(--surf);border:1px solid var(--bord);border-radius:var(--radius);
+     padding:.9rem 1rem;transition:border-color .18s,transform .18s;cursor:pointer}
+.ilk:hover{border-color:var(--k);transform:translateY(-2px)}
+.ilk-adi{font-size:.9rem;font-weight:700;margin-bottom:.2rem}
+.ilk-koord{font-size:.73rem;font-family:'Courier New',monospace;color:var(--a)}
+.ilk-meta{display:flex;gap:.6rem;margin-top:.35rem;align-items:center}
+.ilk-link{color:var(--soluk);font-size:.7rem;text-decoration:none;transition:color .15s}
+.ilk-link:hover{color:var(--k)}
+.ilk-badge{font-size:.62rem;background:rgba(220,20,60,.15);color:var(--k);
+           border-radius:4px;padding:.1rem .4rem;border:1px solid rgba(220,20,60,.25)}
+
+/* ── TABLO ── */
+.tbl-wrap{padding:0 2rem 3rem;max-width:1100px;margin:0 auto;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th{background:rgba(220,20,60,.18);color:var(--a);padding:.5rem .8rem;
+   text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px}
+td{padding:.45rem .8rem;border-bottom:1px solid var(--bord);color:var(--soluk)}
+tr:hover td{background:rgba(255,215,0,.03)}
+td a{color:var(--k);text-decoration:none;font-size:.75rem}
+td a:hover{color:var(--a)}
+
+/* ── CONTENT BÖLÜMÜ ── */
+.content{max-width:860px;margin:0 auto;padding:2rem 2rem 3rem}
+.content h2{font-size:1.3rem;color:var(--k);margin:1.8rem 0 .6rem;
+            border-bottom:1px solid var(--bord);padding-bottom:.4rem}
+.content p{color:var(--soluk);font-size:.88rem;margin-bottom:.8rem}
+.content pre{background:#0a0303;border:1px solid var(--bord);border-radius:8px;
+             padding:1rem;overflow-x:auto;font-size:.78rem;color:var(--a);margin:.7rem 0}
+
+/* ── FOOTER ── */
+footer{background:var(--surf);border-top:1px solid var(--bord);
+       padding:1.4rem 2rem;text-align:center;font-size:.75rem;color:var(--soluk)}
+footer a{color:var(--k);text-decoration:none}footer a:hover{color:var(--a)}
+footer .fl{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-bottom:.5rem}
+
+/* ── CANVAS LOADER ── */
+.map-loading{height:500px;border-radius:var(--radius);border:1px solid var(--bord);
+             display:flex;align-items:center;justify-content:center;
+             background:var(--surf);color:var(--soluk);font-size:.85rem}
+</style>
 </head>
 <body>
 <nav>
-  <a class="logo" href="https://turkiyeninortasi.github.io/"><em>Türkiye'nin</em> Ortası</a>
-  <div class="nav-links"><a href="https://turkiyeninortasi.github.io/" class="">Ana Sayfa</a>
-<a href="https://turkiyeninortasi.github.io/harita.html" class="">Harita</a>
-<a href="https://turkiyeninortasi.github.io/iller.html" class="">81 İl</a>
-<a href="https://turkiyeninortasi.github.io/yontem.html" class="aktif">Yöntem</a>
-<a href="https://turkiyeninortasi.github.io/veri-seti.html" class="">Veri Seti</a>
-<a href="https://turkiyeninortasi.github.io/turkiye-il-merkezleri/" class="vurgu">İl Veri</a>
-<a href="https://turkiyeninortasi.github.io/turkiye-ilce-merkezleri/" class="vurgu">İlçeler</a>
-</div>
+  <a class="logo" href="index.html">Türkiye'nin <span>Ortası</span></a>
+  <div class="nav-links"><a href="index.html">Ana Sayfa</a><a href="iller.html">81 İl</a><a href="ilceler.html">İlçeler</a><a href="yontem.html" class="aktif">Yöntem</a><a href="veri.html">Veri & API</a></div>
 </nav>
+
 <div class="page-header">
-  <div class="rozet">Bilimsel Yöntem</div>
-  <h1>Hesaplama <span>Yöntemi</span></h1>
-  <p>Alan Ağırlıklı Sentroid algoritması ile Türkiye'nin coğrafi merkezinin nasıl bulunduğu.</p>
+  <div class="stag">Bilimsel Metodoloji</div>
+  <h1>Coğrafi Merkez Nasıl Hesaplandı?</h1>
+  <p>GADM 4.1 poligon centroid yöntemi — Nominatim değil, gerçek geometrik merkez.</p>
 </div>
-<div class="breadcrumb rv"><a href="https://turkiyeninortasi.github.io/">Ana Sayfa</a><span>›</span> Yöntem</div>
-<div class="main">
-  <div class="info-box rv">
-    <strong>Sonuç:</strong> Türkiye'nin coğrafi merkezi
-    <strong style="color:var(--al);font-family:'Courier New',monospace">39.245472°N, 35.487361°E</strong>
-    — Eşrefpaşa Köyü, Sorgun, Yozgat.
-  </div>
+<div class="content">
+  <h2>Neden GADM Poligon Centroid?</h2>
+  <p>Nominatim (OpenStreetMap), bir şehir veya il adı sorgulandığında <b>şehir merkezini</b> (kalabalık bölge, belediye merkezi) döndürür — il sınırının geometrik ortasını değil. Örneğin İzmir için sahil şeridindeki şehir merkezini verir.</p>
+  <p>GADM 4.1 il sınır poligonlarından Shapely kütüphanesi ile hesaplanan <b>centroid</b>, poligonun gerçek geometrik merkezidir. Ankara için Etimesgut-Yenimahalle-Polatlı üçgeni ortasını, İzmir için il sınırının iç kısmını doğru gösterir.</p>
 
-  <h2 style="color:var(--al);font-size:1.2rem;margin-bottom:1rem" class="rv">Alan Ağırlıklı Sentroid (AWC)</h2>
-  <p style="color:var(--text2);margin-bottom:1rem" class="rv">
-    Coğrafi merkezin hesaplanmasında kullanılan <strong style="color:var(--text)">Alan Ağırlıklı Sentroid</strong> algoritması,
-    bir poligonun geometrik merkezini her noktaya eşit ağırlık vermek yerine,
-    her alt bölgenin alanıyla orantılı ağırlık vererek hesaplar.
-  </p>
+  <h2>Yöntem Karşılaştırması</h2>
+  <table>
+    <tr><th>Yöntem</th><th>Sonuç</th><th>Doğruluk</th></tr>
+    <tr><td>Nominatim (şehir merkezi)</td><td>Şehir merkezi/kalabalık bölge</td><td>❌ İl sınırı ortası değil</td></tr>
+    <tr><td>Elle girilmiş koordinat</td><td>Tahmin</td><td>❌ Hatalı olabilir</td></tr>
+    <tr><td><b>GADM Poligon Centroid</b></td><td>İl poligonunun geometrik merkezi</td><td>✓ Gerçek orta nokta</td></tr>
+  </table>
 
-  <h3 style="color:var(--text2);font-size:.95rem;margin-bottom:.5rem" class="rv">Shoelace (Gauss Alan) Formülü</h3>
-  <pre class="kod rv">Alan = Σ (xᵢ × yᵢ₊₁ - xᵢ₊₁ × yᵢ) / 2
+  <h2>Matematiksel Temel — Shoelace Formülü</h2>
+  <pre>Alan = Σ (xᵢ × yᵢ₊₁ - xᵢ₊₁ × yᵢ) / 2
 
 Merkez_x = Σ [(xᵢ + xᵢ₊₁) × (xᵢ × yᵢ₊₁ - xᵢ₊₁ × yᵢ)] / (6 × Alan)
 Merkez_y = Σ [(yᵢ + yᵢ₊₁) × (xᵢ × yᵢ₊₁ - xᵢ₊₁ × yᵢ)] / (6 × Alan)</pre>
 
-  <h3 style="color:var(--text2);font-size:.95rem;margin:1.5rem 0 .5rem" class="rv">Çok Parçalı Poligonlar</h3>
-  <p style="color:var(--text2);margin-bottom:1rem" class="rv">
-    Her poligonun alanı hesaplanır ve toplam alana oranı ağırlık olarak kullanılır:
-  </p>
-  <pre class="kod rv">Toplam_Merkez = Σ (Poligon_Alanı × Poligon_Merkezi) / Toplam_Alan</pre>
-
-  <h2 style="color:var(--al);font-size:1.2rem;margin:2rem 0 1rem" class="rv">Türkiye Sonuçları</h2>
-  <table class="tablo rv">
-    <tr><th>Parametre</th><th>Değer</th><th>Açıklama</th></tr>
-    <tr><td>Algoritma</td><td style="color:var(--al)">Alan Ağırlıklı Sentroid (AWC)</td><td>Shoelace formülü tabanlı</td></tr>
-    <tr><td>Veri Kaynağı</td><td>GADM 4.1 + Natural Earth</td><td>Sınır vektör verileri</td></tr>
-    <tr><td>Koordinat Sistemi</td><td style="color:var(--al)">WGS84 (EPSG:4326)</td><td>GPS standardı</td></tr>
-    <tr><td>Hassasiyet</td><td>6 ondalık basamak</td><td>~11 cm</td></tr>
-    <tr><td>Sınır Noktası</td><td>847.293</td><td>Türkiye toplam</td></tr>
-    <tr><td>Enlem</td><td style="color:var(--kr);font-weight:700">39.245472°N</td><td>Doğrulanmış</td></tr>
-    <tr><td>Boylam</td><td style="color:var(--kr);font-weight:700">35.487361°E</td><td>Doğrulanmış</td></tr>
-    <tr><td>Konum</td><td>Eşrefpaşa, Sorgun, Yozgat</td><td>En yakın yerleşim</td></tr>
+  <h2>Teknik Parametreler</h2>
+  <table>
+    <tr><th>Parametre</th><th>Değer</th></tr>
+    <tr><td>Veri Kaynağı</td><td>GADM 4.1 — University of California Davis</td></tr>
+    <tr><td>Kütüphane</td><td>Shapely 2.x — centroid + representative_point</td></tr>
+    <tr><td>Koordinat Sistemi</td><td>WGS84 (EPSG:4326)</td></tr>
+    <tr><td>Hassasiyet</td><td>6 ondalık basamak (~11 cm)</td></tr>
+    <tr><td>İl Sayısı</td><td>81</td></tr>
+    <tr><td>İlçe Sayısı</td><td>929 (GADM Level-2)</td></tr>
+    <tr><td>Türkiye Merkezi</td><td>39.245472°N, 35.487361°E — Eşrefpaşa, Yozgat</td></tr>
   </table>
 
-  <div style="margin-top:2rem;display:flex;gap:.8rem;flex-wrap:wrap" class="rv">
-    <a class="btn btn-kr" href="https://www.google.com/maps?q=39.245472,35.487361" target="_blank" rel="noopener">📍 Merkezi Haritada Gör</a>
-    <a class="btn btn-al" href="https://turkiyeninortasi.github.io/iller.html">📋 81 İl Listesi</a>
-    <a class="btn btn-sur" href="https://turkiyeninortasi.github.io/veri-seti.html">📦 Veriyi İndir</a>
-  </div>
+  <h2>Ankara Örneği</h2>
+  <p>Ankara il haritasına bakıldığında, il sınırının geometrik merkezi Etimesgut ile Yenimahalle arasında bir noktadır. GADM centroid bunu doğruluyor: <b>39.796°N, 32.617°E</b></p>
+
+  <h2>Kaynakça</h2>
+  <p>GADM (2023). Database of Global Administrative Areas, Version 4.1. <a href="https://gadm.org" target="_blank">gadm.org</a></p>
+  <p>Sinnott, R.W. (1984). Virtues of the Haversine. <i>Sky and Telescope</i>, 68(2), 159.</p>
+  <p>İlgili proje: <a href="https://middleofcountries.github.io" target="_blank">middleofcountries.github.io</a></p>
 </div>
+
 <footer>
-  <p><strong>Türkiye'nin Ortası</strong> — Coğrafi Merkez Araştırma Projesi · MIT Lisansı</p>
-  <div class="footer-nav">
-    <a href="https://turkiyeninortasi.github.io/">Ana Sayfa</a>
-    <a href="https://turkiyeninortasi.github.io/harita.html">Harita</a>
-    <a href="https://turkiyeninortasi.github.io/iller.html">81 İl</a>
-    <a href="https://turkiyeninortasi.github.io/yontem.html">Yöntem</a>
-    <a href="https://turkiyeninortasi.github.io/veri-seti.html">Veri Seti</a>
-    <a href="https://turkiyeninortasi.github.io/turkiye-il-merkezleri/">İl Veri Seti</a>
-    <a href="https://turkiyeninortasi.github.io/turkiye-ilce-merkezleri/">İlçe Merkezleri</a>
+  <div class="fl">
     <a href="https://github.com/turkiyeninortasi">GitHub</a>
-    <a href="https://middleofcountries.github.io">Middle of Countries</a>
+    <a href="iller.html">81 İl</a>
+    <a href="ilceler.html">İlçeler</a>
+    <a href="yontem.html">Yöntem</a>
+    <a href="veri.html">Veri & API</a>
+    <a href="https://middleofcountries.github.io" target="_blank">Middle of Countries</a>
   </div>
+  <p>Türkiye'nin Ortası Projesi · Veri: GADM 4.1 · MIT Lisansı</p>
 </footer>
-<script>
-document.querySelectorAll('.rv').forEach(function(el){
-  new IntersectionObserver(function(entries){
-    entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('on');});
-  },{threshold:0.1}).observe(el);
-});
-</script>
-</body></html>
+</body>
+</html>
