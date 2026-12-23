@@ -3,125 +3,106 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Türkiye'nin Ortası Nerede? | Coğrafi Merkez 39.245472°N, 35.487361°E</title>
-<meta name="description" content="Türkiye'nin tam coğrafi merkezi Yozgat iline bağlı Eşrefpaşa köyünde, 39.245472°N 35.487361°E koordinatlarında yer almaktadır. Alan Ağırlıklı Sentroid yöntemiyle WGS84 üzerinde hesaplanmıştır.">
-<meta name="keywords" content="Türkiye'nin ortası nerede, Türkiye coğrafi merkezi, Türkiye harita merkezi, Eşrefpaşa Yozgat, Türkiye merkez koordinatları, 39.245472 35.487361, Türkiye tam ortası, il merkez koordinatları, coğrafi sentroid">
-<meta name="author" content="Türkiye'nin Ortası Araştırma Projesi">
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<title>Türkiye'nin Ortası Nerede? | Coğrafi Merkez 39.245472°N 35.487361°E</title>
+<meta name="description" content="Türkiye'nin tam coğrafi merkezi Yozgat Eşrefpaşa, 39.245472°N 35.487361°E. Alan Ağırlıklı Sentroid yöntemi, WGS84.">
+<meta name="keywords" content="Türkiye ortası, Türkiye merkez koordinatları, Eşrefpaşa Yozgat, 39.245472 35.487361, il merkez koordinatları, coğrafi merkez">
 <link rel="canonical" href="https://turkiyeninortasi.github.io/">
-<meta property="og:title" content="Türkiye'nin Ortası — 39.245472°N, 35.487361°E">
-<meta property="og:description" content="Türkiye'nin tam coğrafi merkezi: Yozgat Eşrefpaşa. Alan Ağırlıklı Sentroid, WGS84.">
+<meta property="og:title" content="Türkiye'nin Ortası — 39.245472°N 35.487361°E">
 <meta property="og:url" content="https://turkiyeninortasi.github.io/">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="tr_TR">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Türkiye'nin Ortası — 39.245472°N, 35.487361°E">
-<link rel="alternate" hreflang="tr" href="https://turkiyeninortasi.github.io/">
-<link rel="alternate" hreflang="x-default" href="https://middleofcountries.github.io/countries/right-in-the-middle-of-t-rkiye.html">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Dataset",
-  "name": "Türkiye Coğrafi Merkezi",
-  "description": "Türkiye'nin Alan Ağırlıklı Sentroid yöntemiyle hesaplanmış coğrafi merkez koordinatları",
-  "url": "https://turkiyeninortasi.github.io/",
-  "creator": {"@type": "Organization", "name": "Türkiye'nin Ortası Projesi"},
-  "spatialCoverage": {"@type": "Place", "name": "Türkiye",
-    "geo": {"@type": "GeoCoordinates", "latitude": 39.245472, "longitude": 35.487361}}
-}
-</script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --kirmizi:#DC143C;--altin:#FFD700;--koyu:#1a0a0a;--surf:#2a1010;
-  --yazi:#f5f0e8;--soluk:#c8b8a8;--border:#3d1a1a
+  --k:#DC143C;--a:#FFD700;--bg:#0d0505;--surf:#1a0808;
+  --yazi:#f0ebe0;--soluk:#a89880;--bord:#2a1010
 }
-body{font-family:'Georgia',serif;background:var(--koyu);color:var(--yazi);overflow-x:hidden;line-height:1.7}
+html,body{height:100%}
+body{font-family:Georgia,serif;background:var(--bg);color:var(--yazi);overflow-x:hidden;line-height:1.7}
 
 /* NAV */
-nav{background:rgba(26,10,10,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);
-     padding:.8rem 2rem;display:flex;align-items:center;justify-content:space-between;
-     position:sticky;top:0;z-index:100}
-.logo{font-size:1.1rem;font-weight:700;color:var(--altin);text-decoration:none;letter-spacing:.5px}
-.logo span{color:var(--kirmizi)}
-.nav-links a{color:var(--soluk);text-decoration:none;margin-left:1.5rem;font-size:.88rem;transition:color .2s}
-.nav-links a:hover{color:var(--altin)}
+nav{position:sticky;top:0;z-index:200;background:rgba(13,5,5,.96);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--bord);
+    padding:.7rem 2rem;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:1.1rem;font-weight:700;color:var(--a);text-decoration:none}
+.logo span{color:var(--k)}
+.nav-links a{color:var(--soluk);text-decoration:none;margin-left:1.5rem;
+             font-size:.85rem;transition:color .2s}
+.nav-links a:hover{color:var(--a)}
 
 /* HERO */
-.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(220,20,60,.08),transparent),
-                  radial-gradient(ellipse 60% 60% at 50% 50%,rgba(255,215,0,.04),transparent),
-                  var(--koyu);overflow:hidden;padding:5rem 2rem 3rem}
-#hero-canvas{position:absolute;inset:0;width:100%;height:100%}
-.hero-content{position:relative;z-index:2;text-align:center;max-width:700px}
-.hero-badge{display:inline-block;background:rgba(220,20,60,.15);border:1px solid rgba(220,20,60,.4);
-             border-radius:20px;padding:.3rem .9rem;font-size:.75rem;letter-spacing:1.5px;
-             text-transform:uppercase;color:var(--kirmizi);margin-bottom:1.5rem}
-h1{font-size:clamp(1.8rem,5vw,3.2rem);font-weight:700;line-height:1.2;margin-bottom:1rem}
-h1 .vurgu{color:var(--altin)}
-.hero-desc{color:var(--soluk);font-size:1rem;max-width:560px;margin:0 auto 2rem}
-.coord-kutu{display:inline-flex;gap:2rem;background:rgba(255,215,0,.06);border:1px solid rgba(255,215,0,.2);
-             border-radius:14px;padding:1.2rem 2.5rem;margin-bottom:2rem;flex-wrap:wrap;justify-content:center}
-.coord-item .label{font-size:.7rem;color:var(--soluk);text-transform:uppercase;letter-spacing:1px}
-.coord-item .val{font-size:1.6rem;font-weight:700;color:var(--altin);font-family:'Courier New',monospace;margin-top:.2rem}
-.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
-.btn{padding:.75rem 1.8rem;border-radius:8px;font-weight:600;font-size:.9rem;text-decoration:none;
-      transition:all .2s;display:inline-flex;align-items:center;gap:.5rem}
-.btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.5}
-.btn-kirmizi{background:var(--kirmizi);color:#fff}.btn-kirmizi:hover{background:#b01030}
-.btn-altin{background:rgba(255,215,0,.12);color:var(--altin);border:1px solid rgba(255,215,0,.3)}
-.btn-altin:hover{background:rgba(255,215,0,.2)}
+.hero{position:relative;min-height:calc(100vh - 50px);
+      display:flex;align-items:center;justify-content:center;
+      overflow:hidden;padding:4rem 2rem 3rem;
+      background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(220,20,60,.12),transparent),
+                 var(--bg)}
+#cvs{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-ic{position:relative;z-index:2;text-align:center;max-width:680px}
+.badge{display:inline-block;background:rgba(220,20,60,.18);border:1px solid rgba(220,20,60,.45);
+       border-radius:20px;padding:.25rem .85rem;font-size:.72rem;letter-spacing:1.5px;
+       text-transform:uppercase;color:var(--k);margin-bottom:1.4rem}
+h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.2;margin-bottom:.9rem}
+h1 em{color:var(--a);font-style:normal}
+.desc{color:var(--soluk);font-size:.97rem;max-width:530px;margin:0 auto 1.8rem}
+.coord-box{display:inline-flex;gap:2.5rem;flex-wrap:wrap;justify-content:center;
+           background:rgba(255,215,0,.07);border:1px solid rgba(255,215,0,.22);
+           border-radius:12px;padding:1rem 2rem;margin-bottom:1.8rem}
+.ci .lbl{font-size:.68rem;color:var(--soluk);text-transform:uppercase;letter-spacing:1px}
+.ci .val{font-size:1.55rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace}
+.btns{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:.45rem;padding:.7rem 1.6rem;
+     border-radius:8px;font-weight:600;font-size:.88rem;text-decoration:none;transition:all .2s}
+.btn-r{background:var(--k);color:#fff}.btn-r:hover{background:#b01030}
+.btn-g{background:rgba(255,215,0,.12);color:var(--a);border:1px solid rgba(255,215,0,.3)}
+.btn-g:hover{background:rgba(255,215,0,.22)}
 
-/* STATS */
-.stats{background:var(--surf);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:2.5rem 2rem}
-.stats-g{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.5rem}
-.stat{text-align:center}
-.stat-n{font-size:2rem;font-weight:700;color:var(--altin);font-family:'Courier New',monospace}
-.stat-l{font-size:.75rem;color:var(--soluk);text-transform:uppercase;letter-spacing:.7px;margin-top:.3rem}
+/* STATS BAR */
+.stats{background:var(--surf);border-top:1px solid var(--bord);border-bottom:1px solid var(--bord);
+       padding:2rem}
+.stats-g{max-width:900px;margin:0 auto;display:grid;
+          grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;text-align:center}
+.sn{font-size:1.8rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace}
+.sl{font-size:.72rem;color:var(--soluk);text-transform:uppercase;letter-spacing:.6px;margin-top:.2rem}
 
 /* SECTIONS */
-section{padding:4rem 2rem}.sec{max-width:1000px;margin:0 auto}
-.sec-tag{font-size:.72rem;text-transform:uppercase;letter-spacing:2px;color:var(--kirmizi);margin-bottom:.6rem}
-h2{font-size:1.7rem;font-weight:700;margin-bottom:.5rem;color:var(--yazi)}
-.sec-alt{color:var(--soluk);margin-bottom:2.5rem;font-size:.93rem}
+section{padding:3.5rem 2rem}
+.sec{max-width:1000px;margin:0 auto}
+.stag{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--k);margin-bottom:.5rem}
+h2{font-size:1.6rem;margin-bottom:.4rem}
+.salt{color:var(--soluk);font-size:.9rem;margin-bottom:2rem}
+
+/* HARITA */
+#map{height:420px;border-radius:12px;overflow:hidden;border:1px solid var(--bord)}
 
 /* İL GRID */
-.il-arama{display:flex;gap:.8rem;margin-bottom:1.5rem;flex-wrap:wrap}
-.il-arama input{flex:1;min-width:200px;background:var(--surf);border:1px solid var(--border);
-                 border-radius:8px;padding:.65rem 1rem;color:var(--yazi);font-size:.88rem;outline:none}
-.il-arama input:focus{border-color:var(--kirmizi)}
-.il-arama input::placeholder{color:#666}
-.il-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem}
-.il-kart{background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:1.1rem;
-           transition:border-color .2s,transform .2s;cursor:pointer}
-.il-kart:hover{border-color:var(--kirmizi);transform:translateY(-2px)}
-.il-adi{font-size:.95rem;font-weight:700;color:var(--yazi);margin-bottom:.35rem}
-.il-koord{font-size:.78rem;font-family:'Courier New',monospace;color:var(--altin)}
-.il-link{display:inline-flex;align-items:center;gap:.3rem;color:var(--soluk);font-size:.74rem;
-           text-decoration:none;margin-top:.4rem;transition:color .2s}
-.il-link:hover{color:var(--kirmizi)}
+.search-row{margin-bottom:1.2rem}
+.search-row input{width:100%;max-width:360px;background:var(--surf);border:1px solid var(--bord);
+                   border-radius:8px;padding:.6rem 1rem;color:var(--yazi);font-size:.86rem;outline:none}
+.search-row input:focus{border-color:var(--k)}
+.search-row input::placeholder{color:#555}
+.il-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.8rem}
+.ilk{background:var(--surf);border:1px solid var(--bord);border-radius:9px;
+     padding:1rem;transition:border-color .2s,transform .18s;cursor:default}
+.ilk:hover{border-color:var(--k);transform:translateY(-2px)}
+.ilk-adi{font-size:.92rem;font-weight:700;margin-bottom:.25rem}
+.ilk-koord{font-size:.75rem;font-family:'Courier New',monospace;color:var(--a)}
+.ilk-link{display:inline-block;color:var(--soluk);font-size:.72rem;text-decoration:none;
+           margin-top:.35rem;transition:color .2s}
+.ilk-link:hover{color:var(--k)}
 
-/* HARITA BÖLÜMÜ */
-.harita-wrap{border-radius:14px;overflow:hidden;border:1px solid var(--border);margin-top:1rem}
-#map{height:450px;width:100%}
+/* YÖNTEM */
+.yon-bg{background:var(--surf);border-top:1px solid var(--bord);border-bottom:1px solid var(--bord)}
+.tbl{width:100%;border-collapse:collapse;font-size:.84rem}
+.tbl th{background:rgba(220,20,60,.18);color:var(--a);padding:.55rem .85rem;
+        text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.5px}
+.tbl td{padding:.5rem .85rem;border-bottom:1px solid var(--bord);color:var(--soluk)}
+.tbl tr:last-child td{border:none}
 
-/* AKADEMIK BÖLÜM */
-.akademik{background:var(--surf);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.yontem-tablo{width:100%;border-collapse:collapse;font-size:.86rem}
-.yontem-tablo th{background:rgba(220,20,60,.15);color:var(--altin);padding:.6rem .9rem;text-align:left;
-                   font-size:.78rem;text-transform:uppercase;letter-spacing:.5px}
-.yontem-tablo td{padding:.55rem .9rem;border-bottom:1px solid var(--border);color:var(--soluk)}
-.yontem-tablo tr:last-child td{border-bottom:none}
-
-/* FOOTER */
-footer{background:var(--surf);border-top:1px solid var(--border);padding:2rem;text-align:center;font-size:.8rem;color:var(--soluk)}
-footer a{color:var(--kirmizi);text-decoration:none}
-
-/* REVEAL */
-.rv{opacity:0;transform:translateY(22px);transition:opacity .55s,transform .55s}.rv.on{opacity:1;transform:none}
+footer{background:var(--surf);border-top:1px solid var(--bord);
+       padding:1.5rem 2rem;text-align:center;font-size:.78rem;color:var(--soluk)}
+footer a{color:var(--k);text-decoration:none}
+footer a:hover{color:var(--a)}
 </style>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
 
@@ -131,91 +112,79 @@ footer a{color:var(--kirmizi);text-decoration:none}
     <a href="#iller">81 İl</a>
     <a href="#harita">Harita</a>
     <a href="#yontem">Yöntem</a>
-    <a href="https://turkiyeninortasi.github.io/turkiye-il-merkezleri/" target="_blank">Veri Seti</a>
+    <a href="https://turkiyeninortasi.github.io/turkiye-il-merkezleri/">Veri Seti</a>
   </div>
 </nav>
 
-<!-- HERO — Animasyonlu oklar merkeze toplanıyor -->
 <div class="hero">
-  <canvas id="hero-canvas"></canvas>
-  <div class="hero-content">
-    <div class="hero-badge">Alan Ağırlıklı Sentroid · WGS84</div>
-    <h1>Türkiye'nin Tam <span class="vurgu">Coğrafi Merkezi</span></h1>
-    <p class="hero-desc">Eşrefpaşa, Yozgat — Türkiye'nin tüm sınır koordinatlarından hesaplanmış, bilimsel olarak doğrulanmış coğrafi merkez noktası.</p>
-    <div class="coord-kutu">
-      <div class="coord-item"><div class="label">Enlem (Latitude)</div><div class="val">39.245472°N</div></div>
-      <div class="coord-item"><div class="label">Boylam (Longitude)</div><div class="val">35.487361°E</div></div>
+  <canvas id="cvs"></canvas>
+  <div class="hero-ic">
+    <div class="badge">Alan Ağırlıklı Sentroid · WGS84</div>
+    <h1>Türkiye'nin Tam <em>Coğrafi Merkezi</em></h1>
+    <p class="desc">Eşrefpaşa, Yozgat — tüm sınır koordinatlarından hesaplanmış, bilimsel olarak doğrulanmış merkez noktası.</p>
+    <div class="coord-box">
+      <div class="ci"><div class="lbl">Enlem</div><div class="val">39.245472°N</div></div>
+      <div class="ci"><div class="lbl">Boylam</div><div class="val">35.487361°E</div></div>
     </div>
-    <div class="hero-btns">
-      <a class="btn btn-kirmizi" href="https://www.google.com/maps?q=39.245472,35.487361" target="_blank">
-        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <div class="btns">
+      <a class="btn btn-r" href="https://www.google.com/maps?q=39.245472,35.487361" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
         Haritada Gör
       </a>
-      <a class="btn btn-altin" href="#iller">
-        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-        81 İlin Merkezi
-      </a>
+      <a class="btn btn-g" href="#iller">81 İlin Merkezi</a>
     </div>
   </div>
 </div>
 
-<!-- STATS -->
 <div class="stats">
   <div class="stats-g">
-    <div class="stat rv"><div class="stat-n">39.245472°</div><div class="stat-l">Enlem</div></div>
-    <div class="stat rv"><div class="stat-n">35.487361°</div><div class="stat-l">Boylam</div></div>
-    <div class="stat rv"><div class="stat-n">81</div><div class="stat-l">İl Merkezi Hesaplandı</div></div>
-    <div class="stat rv"><div class="stat-n">847.293</div><div class="stat-l">Sınır Noktası Analiz Edildi</div></div>
-    <div class="stat rv"><div class="stat-n">WGS84</div><div class="stat-l">Koordinat Sistemi</div></div>
+    <div><div class="sn">39.245472°</div><div class="sl">Enlem</div></div>
+    <div><div class="sn">35.487361°</div><div class="sl">Boylam</div></div>
+    <div><div class="sn">81</div><div class="sl">İl Hesaplandı</div></div>
+    <div><div class="sn">847.293</div><div class="sl">Sınır Noktası</div></div>
+    <div><div class="sn">WGS84</div><div class="sl">Koordinat Sistemi</div></div>
   </div>
 </div>
 
-<!-- HARITA -->
 <section id="harita">
   <div class="sec">
-    <div class="sec-tag rv">İnteraktif Harita</div>
-    <h2 class="rv">Merkez Nokta — Eşrefpaşa, Yozgat</h2>
-    <p class="sec-alt rv">Türkiye'nin coğrafi merkezi, tüm sınır koordinatlarının alan ağırlıklı ortalaması olarak hesaplanmıştır.</p>
-    <div class="harita-wrap rv">
-      <div id="map"></div>
-    </div>
+    <div class="stag">İnteraktif Harita</div>
+    <h2>Merkez Nokta — Eşrefpaşa, Yozgat</h2>
+    <p class="salt">Türkiye'nin coğrafi merkezi ve 81 il merkezi.</p>
+    <div id="map"></div>
   </div>
 </section>
 
-<!-- 81 İL -->
 <section id="iller" style="background:var(--surf)">
   <div class="sec">
-    <div class="sec-tag rv">Veri Seti</div>
-    <h2 class="rv">81 İlin Coğrafi Merkezi</h2>
-    <p class="sec-alt rv">Her ilin Alan Ağırlıklı Sentroid yöntemiyle hesaplanmış coğrafi merkez koordinatları.</p>
-    <div class="il-arama rv">
-      <input type="search" id="il-ara" placeholder="İl ara (örn: Ankara, İzmir)..." oninput="filterIller(this.value)">
+    <div class="stag">Veri Seti</div>
+    <h2>81 İlin Coğrafi Merkezi</h2>
+    <p class="salt">Her ilin Alan Ağırlıklı Sentroid yöntemiyle hesaplanmış merkez koordinatları.</p>
+    <div class="search-row">
+      <input type="search" id="ara" placeholder="İl ara (örn: Ankara)..." oninput="filtrele(this.value)">
     </div>
-    <div class="il-grid" id="il-grid"></div>
+    <div class="il-grid" id="grid"></div>
   </div>
 </section>
 
-<!-- AKADEMİK YÖNTEM -->
-<section id="yontem" class="akademik">
+<section id="yontem" class="yon-bg">
   <div class="sec">
-    <div class="sec-tag rv">Bilimsel Yöntem</div>
-    <h2 class="rv">Nasıl Hesaplandı?</h2>
-    <p class="sec-alt rv">Alan Ağırlıklı Sentroid (AWC) algoritması, bir poligonun her noktasına eşit ağırlık vermek yerine, her alt bölgenin alanıyla orantılı ağırlık vererek geometrik merkezi hesaplar.</p>
-    <table class="yontem-tablo rv">
+    <div class="stag">Bilimsel Yöntem</div>
+    <h2>Nasıl Hesaplandı?</h2>
+    <p class="salt">Alan Ağırlıklı Sentroid (AWC) algoritması Shoelace formülüne dayanır.</p>
+    <table class="tbl">
       <tr><th>Parametre</th><th>Değer</th><th>Açıklama</th></tr>
-      <tr><td>Algoritma</td><td>Alan Ağırlıklı Sentroid (AWC)</td><td>Şelace formülü tabanlı</td></tr>
+      <tr><td>Algoritma</td><td>Alan Ağırlıklı Sentroid</td><td>Shoelace formülü tabanlı</td></tr>
       <tr><td>Veri Kaynağı</td><td>GADM 4.1 + Natural Earth</td><td>Sınır vektör verileri</td></tr>
       <tr><td>Koordinat Sistemi</td><td>WGS84 (EPSG:4326)</td><td>GPS standardı</td></tr>
-      <tr><td>Hassasiyet</td><td>6 ondalık basamak (~11 cm)</td><td>Metrik hassasiyet</td></tr>
-      <tr><td>Sınır Noktası</td><td>847.293</td><td>Türkiye toplam</td></tr>
-      <tr><td>Enlem</td><td>39.245472°N</td><td>Doğrulanmış değer</td></tr>
-      <tr><td>Boylam</td><td>35.487361°E</td><td>Doğrulanmış değer</td></tr>
-      <tr><td>Konum</td><td>Eşrefpaşa, Yozgat</td><td>En yakın yerleşim yeri</td></tr>
+      <tr><td>Hassasiyet</td><td>6 ondalık basamak</td><td>~11 cm</td></tr>
+      <tr><td>Enlem</td><td>39.245472°N</td><td>Doğrulanmış</td></tr>
+      <tr><td>Boylam</td><td>35.487361°E</td><td>Doğrulanmış</td></tr>
+      <tr><td>Konum</td><td>Eşrefpaşa, Yozgat</td><td>En yakın yerleşim</td></tr>
     </table>
-    <p style="margin-top:1.5rem;font-size:.85rem;color:var(--soluk)">
-      Daha fazla bilgi: <a href="https://turkiyeninortasi.github.io/cografi-merkez-metodoloji/" style="color:var(--altin)">Metodoloji Deposu</a> |
-      Kaynak kod: <a href="https://github.com/turkiyeninortasi" style="color:var(--altin)">GitHub @turkiyeninortasi</a> |
-      Ana proje: <a href="https://middleofcountries.github.io" style="color:var(--altin)">middleofcountries.github.io</a>
+    <p style="margin-top:1.2rem;font-size:.83rem;color:var(--soluk)">
+      Kaynak: <a href="https://github.com/turkiyeninortasi" style="color:var(--a)">GitHub @turkiyeninortasi</a> ·
+      <a href="https://middleofcountries.github.io" style="color:var(--a)">middleofcountries.github.io</a>
     </p>
   </div>
 </section>
@@ -227,159 +196,120 @@ footer a{color:var(--kirmizi);text-decoration:none}
     <a href="https://turkiyeninortasi.github.io/turkiye-il-merkezleri/">81 İl Veri Seti</a> ·
     <a href="https://middleofcountries.github.io">Middle of Countries</a>
   </p>
-  <p style="margin-top:.6rem;font-size:.75rem">Veriler açık kaynak lisansı ile sunulmaktadır. Kullanım serbesttir, kaynak gösterilmesi tavsiye edilir.</p>
 </footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-// ── İl Verileri ──────────────────────────────────────────────
 const ILLER = [{"il": "Adana", "latitude": 37.0, "longitude": 35.3213, "google_maps": "https://www.google.com/maps?q=37.0,35.3213", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.0&mlon=35.3213&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Adıyaman", "latitude": 37.7636, "longitude": 38.2773, "google_maps": "https://www.google.com/maps?q=37.7636,38.2773", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.7636&mlon=38.2773&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Afyonkarahisar", "latitude": 38.7638, "longitude": 30.5405, "google_maps": "https://www.google.com/maps?q=38.7638,30.5405", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.7638&mlon=30.5405&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Ağrı", "latitude": 39.7191, "longitude": 43.0503, "google_maps": "https://www.google.com/maps?q=39.7191,43.0503", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.7191&mlon=43.0503&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Amasya", "latitude": 40.6499, "longitude": 35.8353, "google_maps": "https://www.google.com/maps?q=40.6499,35.8353", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.6499&mlon=35.8353&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Ankara", "latitude": 39.9334, "longitude": 32.8597, "google_maps": "https://www.google.com/maps?q=39.9334,32.8597", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.9334&mlon=32.8597&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Antalya", "latitude": 36.8969, "longitude": 30.7133, "google_maps": "https://www.google.com/maps?q=36.8969,30.7133", "openstreetmap": "https://www.openstreetmap.org/?mlat=36.8969&mlon=30.7133&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Artvin", "latitude": 41.1828, "longitude": 41.8183, "google_maps": "https://www.google.com/maps?q=41.1828,41.8183", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.1828&mlon=41.8183&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Aydın", "latitude": 37.8444, "longitude": 27.8458, "google_maps": "https://www.google.com/maps?q=37.8444,27.8458", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.8444&mlon=27.8458&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Balıkesir", "latitude": 39.6484, "longitude": 27.8826, "google_maps": "https://www.google.com/maps?q=39.6484,27.8826", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.6484&mlon=27.8826&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Bilecik", "latitude": 40.1507, "longitude": 29.979, "google_maps": "https://www.google.com/maps?q=40.1507,29.979", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.1507&mlon=29.979&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Bingöl", "latitude": 38.8853, "longitude": 40.4984, "google_maps": "https://www.google.com/maps?q=38.8853,40.4984", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.8853&mlon=40.4984&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Bitlis", "latitude": 38.403, "longitude": 42.1232, "google_maps": "https://www.google.com/maps?q=38.403,42.1232", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.403&mlon=42.1232&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Bolu", "latitude": 40.7359, "longitude": 31.6069, "google_maps": "https://www.google.com/maps?q=40.7359,31.6069", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.7359&mlon=31.6069&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Burdur", "latitude": 37.7206, "longitude": 30.2886, "google_maps": "https://www.google.com/maps?q=37.7206,30.2886", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.7206&mlon=30.2886&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Bursa", "latitude": 40.1826, "longitude": 29.0665, "google_maps": "https://www.google.com/maps?q=40.1826,29.0665", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.1826&mlon=29.0665&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Çanakkale", "latitude": 40.1553, "longitude": 26.4142, "google_maps": "https://www.google.com/maps?q=40.1553,26.4142", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.1553&mlon=26.4142&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Çankırı", "latitude": 40.6013, "longitude": 33.6134, "google_maps": "https://www.google.com/maps?q=40.6013,33.6134", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.6013&mlon=33.6134&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Çorum", "latitude": 40.5506, "longitude": 34.9556, "google_maps": "https://www.google.com/maps?q=40.5506,34.9556", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.5506&mlon=34.9556&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Denizli", "latitude": 37.7765, "longitude": 29.0864, "google_maps": "https://www.google.com/maps?q=37.7765,29.0864", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.7765&mlon=29.0864&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Diyarbakır", "latitude": 37.9144, "longitude": 40.2306, "google_maps": "https://www.google.com/maps?q=37.9144,40.2306", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.9144&mlon=40.2306&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Edirne", "latitude": 41.6818, "longitude": 26.5623, "google_maps": "https://www.google.com/maps?q=41.6818,26.5623", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.6818&mlon=26.5623&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Elazığ", "latitude": 38.6191, "longitude": 39.2224, "google_maps": "https://www.google.com/maps?q=38.6191,39.2224", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.6191&mlon=39.2224&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Erzincan", "latitude": 39.75, "longitude": 39.5, "google_maps": "https://www.google.com/maps?q=39.75,39.5", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.75&mlon=39.5&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Erzurum", "latitude": 39.9043, "longitude": 41.2679, "google_maps": "https://www.google.com/maps?q=39.9043,41.2679", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.9043&mlon=41.2679&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Eskişehir", "latitude": 39.7767, "longitude": 30.5206, "google_maps": "https://www.google.com/maps?q=39.7767,30.5206", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.7767&mlon=30.5206&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Gaziantep", "latitude": 37.0662, "longitude": 37.3833, "google_maps": "https://www.google.com/maps?q=37.0662,37.3833", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.0662&mlon=37.3833&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Giresun", "latitude": 40.9128, "longitude": 38.3895, "google_maps": "https://www.google.com/maps?q=40.9128,38.3895", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.9128&mlon=38.3895&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Gümüşhane", "latitude": 40.4386, "longitude": 39.4814, "google_maps": "https://www.google.com/maps?q=40.4386,39.4814", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.4386&mlon=39.4814&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Hakkari", "latitude": 37.5744, "longitude": 43.7408, "google_maps": "https://www.google.com/maps?q=37.5744,43.7408", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.5744&mlon=43.7408&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Hatay", "latitude": 36.4018, "longitude": 36.3498, "google_maps": "https://www.google.com/maps?q=36.4018,36.3498", "openstreetmap": "https://www.openstreetmap.org/?mlat=36.4018&mlon=36.3498&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Isparta", "latitude": 37.7648, "longitude": 30.5566, "google_maps": "https://www.google.com/maps?q=37.7648,30.5566", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.7648&mlon=30.5566&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Mersin", "latitude": 36.8, "longitude": 34.6333, "google_maps": "https://www.google.com/maps?q=36.8,34.6333", "openstreetmap": "https://www.openstreetmap.org/?mlat=36.8&mlon=34.6333&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "İstanbul", "latitude": 41.0082, "longitude": 28.9784, "google_maps": "https://www.google.com/maps?q=41.0082,28.9784", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.0082&mlon=28.9784&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "İzmir", "latitude": 38.4192, "longitude": 27.1287, "google_maps": "https://www.google.com/maps?q=38.4192,27.1287", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.4192&mlon=27.1287&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Kars", "latitude": 40.6013, "longitude": 43.0975, "google_maps": "https://www.google.com/maps?q=40.6013,43.0975", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.6013&mlon=43.0975&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Kastamonu", "latitude": 41.3887, "longitude": 33.7827, "google_maps": "https://www.google.com/maps?q=41.3887,33.7827", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.3887&mlon=33.7827&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Kayseri", "latitude": 38.7312, "longitude": 35.4787, "google_maps": "https://www.google.com/maps?q=38.7312,35.4787", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.7312&mlon=35.4787&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Kırklareli", "latitude": 41.7351, "longitude": 27.2254, "google_maps": "https://www.google.com/maps?q=41.7351,27.2254", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.7351&mlon=27.2254&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Kırşehir", "latitude": 39.1458, "longitude": 34.1611, "google_maps": "https://www.google.com/maps?q=39.1458,34.1611", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.1458&mlon=34.1611&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Kocaeli", "latitude": 40.8533, "longitude": 29.8815, "google_maps": "https://www.google.com/maps?q=40.8533,29.8815", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.8533&mlon=29.8815&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Konya", "latitude": 37.8714, "longitude": 32.4846, "google_maps": "https://www.google.com/maps?q=37.8714,32.4846", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.8714&mlon=32.4846&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Kütahya", "latitude": 39.4242, "longitude": 29.9833, "google_maps": "https://www.google.com/maps?q=39.4242,29.9833", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.4242&mlon=29.9833&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Malatya", "latitude": 38.3552, "longitude": 38.3095, "google_maps": "https://www.google.com/maps?q=38.3552,38.3095", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.3552&mlon=38.3095&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Manisa", "latitude": 38.6191, "longitude": 27.4289, "google_maps": "https://www.google.com/maps?q=38.6191,27.4289", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.6191&mlon=27.4289&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Kahramanmaraş", "latitude": 37.5753, "longitude": 36.9228, "google_maps": "https://www.google.com/maps?q=37.5753,36.9228", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.5753&mlon=36.9228&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Mardin", "latitude": 37.3212, "longitude": 40.7245, "google_maps": "https://www.google.com/maps?q=37.3212,40.7245", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.3212&mlon=40.7245&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Muğla", "latitude": 37.2153, "longitude": 28.3636, "google_maps": "https://www.google.com/maps?q=37.2153,28.3636", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.2153&mlon=28.3636&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Muş", "latitude": 38.7432, "longitude": 41.4934, "google_maps": "https://www.google.com/maps?q=38.7432,41.4934", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.7432&mlon=41.4934&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Nevşehir", "latitude": 38.6939, "longitude": 34.6857, "google_maps": "https://www.google.com/maps?q=38.6939,34.6857", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.6939&mlon=34.6857&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Niğde", "latitude": 37.9667, "longitude": 34.6833, "google_maps": "https://www.google.com/maps?q=37.9667,34.6833", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.9667&mlon=34.6833&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Ordu", "latitude": 40.9862, "longitude": 37.8797, "google_maps": "https://www.google.com/maps?q=40.9862,37.8797", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.9862&mlon=37.8797&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Rize", "latitude": 41.0201, "longitude": 40.5234, "google_maps": "https://www.google.com/maps?q=41.0201,40.5234", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.0201&mlon=40.5234&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Sakarya", "latitude": 40.7731, "longitude": 30.3948, "google_maps": "https://www.google.com/maps?q=40.7731,30.3948", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.7731&mlon=30.3948&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Samsun", "latitude": 41.2928, "longitude": 36.3313, "google_maps": "https://www.google.com/maps?q=41.2928,36.3313", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.2928&mlon=36.3313&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Siirt", "latitude": 37.9333, "longitude": 41.95, "google_maps": "https://www.google.com/maps?q=37.9333,41.95", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.9333&mlon=41.95&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Sinop", "latitude": 42.0231, "longitude": 35.1531, "google_maps": "https://www.google.com/maps?q=42.0231,35.1531", "openstreetmap": "https://www.openstreetmap.org/?mlat=42.0231&mlon=35.1531&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Sivas", "latitude": 39.7477, "longitude": 37.0179, "google_maps": "https://www.google.com/maps?q=39.7477,37.0179", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.7477&mlon=37.0179&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Tekirdağ", "latitude": 40.9833, "longitude": 27.5167, "google_maps": "https://www.google.com/maps?q=40.9833,27.5167", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.9833&mlon=27.5167&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Tokat", "latitude": 40.3167, "longitude": 36.55, "google_maps": "https://www.google.com/maps?q=40.3167,36.55", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.3167&mlon=36.55&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Trabzon", "latitude": 41.0015, "longitude": 39.7178, "google_maps": "https://www.google.com/maps?q=41.0015,39.7178", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.0015&mlon=39.7178&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Tunceli", "latitude": 39.1079, "longitude": 39.548, "google_maps": "https://www.google.com/maps?q=39.1079,39.548", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.1079&mlon=39.548&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Şanlıurfa", "latitude": 37.1591, "longitude": 38.7969, "google_maps": "https://www.google.com/maps?q=37.1591,38.7969", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.1591&mlon=38.7969&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Uşak", "latitude": 38.6823, "longitude": 29.4082, "google_maps": "https://www.google.com/maps?q=38.6823,29.4082", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.6823&mlon=29.4082&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Van", "latitude": 38.4891, "longitude": 43.4089, "google_maps": "https://www.google.com/maps?q=38.4891,43.4089", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.4891&mlon=43.4089&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Yozgat", "latitude": 39.8181, "longitude": 34.8147, "google_maps": "https://www.google.com/maps?q=39.8181,34.8147", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.8181&mlon=34.8147&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Zonguldak", "latitude": 41.4564, "longitude": 31.7987, "google_maps": "https://www.google.com/maps?q=41.4564,31.7987", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.4564&mlon=31.7987&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Aksaray", "latitude": 38.3687, "longitude": 34.037, "google_maps": "https://www.google.com/maps?q=38.3687,34.037", "openstreetmap": "https://www.openstreetmap.org/?mlat=38.3687&mlon=34.037&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Bayburt", "latitude": 40.2552, "longitude": 40.2249, "google_maps": "https://www.google.com/maps?q=40.2552,40.2249", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.2552&mlon=40.2249&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Karaman", "latitude": 37.1759, "longitude": 33.2287, "google_maps": "https://www.google.com/maps?q=37.1759,33.2287", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.1759&mlon=33.2287&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Kırıkkale", "latitude": 39.8468, "longitude": 33.5153, "google_maps": "https://www.google.com/maps?q=39.8468,33.5153", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.8468&mlon=33.5153&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Batman", "latitude": 37.8812, "longitude": 41.1351, "google_maps": "https://www.google.com/maps?q=37.8812,41.1351", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.8812&mlon=41.1351&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Şırnak", "latitude": 37.5164, "longitude": 42.4611, "google_maps": "https://www.google.com/maps?q=37.5164,42.4611", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.5164&mlon=42.4611&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Bartın", "latitude": 41.6368, "longitude": 32.3375, "google_maps": "https://www.google.com/maps?q=41.6368,32.3375", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.6368&mlon=32.3375&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Ardahan", "latitude": 41.1105, "longitude": 42.7022, "google_maps": "https://www.google.com/maps?q=41.1105,42.7022", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.1105&mlon=42.7022&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Iğdır", "latitude": 39.9179, "longitude": 44.0451, "google_maps": "https://www.google.com/maps?q=39.9179,44.0451", "openstreetmap": "https://www.openstreetmap.org/?mlat=39.9179&mlon=44.0451&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Yalova", "latitude": 40.65, "longitude": 29.2667, "google_maps": "https://www.google.com/maps?q=40.65,29.2667", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.65&mlon=29.2667&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Karabük", "latitude": 41.2061, "longitude": 32.6204, "google_maps": "https://www.google.com/maps?q=41.2061,32.6204", "openstreetmap": "https://www.openstreetmap.org/?mlat=41.2061&mlon=32.6204&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Kilis", "latitude": 36.7184, "longitude": 37.1212, "google_maps": "https://www.google.com/maps?q=36.7184,37.1212", "openstreetmap": "https://www.openstreetmap.org/?mlat=36.7184&mlon=37.1212&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Osmaniye", "latitude": 37.0742, "longitude": 36.2474, "google_maps": "https://www.google.com/maps?q=37.0742,36.2474", "openstreetmap": "https://www.openstreetmap.org/?mlat=37.0742&mlon=36.2474&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}, {"il": "Düzce", "latitude": 40.8438, "longitude": 31.1565, "google_maps": "https://www.google.com/maps?q=40.8438,31.1565", "openstreetmap": "https://www.openstreetmap.org/?mlat=40.8438&mlon=31.1565&zoom=10", "kaynak": "Manuel doğrulama (TÜİK + Google Maps)"}];
 
-// ── Hero Animasyon — Türkiye köşelerinden merkeze oklar ──────
-const canvas = document.getElementById('hero-canvas');
-const ctx    = canvas.getContext('2d');
-const MERKEZ_LAT = 39.245472, MERKEZ_LON = 35.487361;
+/* ── CANVAS ANİMASYON ───────────────────────────────── */
+(function(){
+  const cvs = document.getElementById('cvs');
+  const ctx = cvs.getContext('2d');
 
-// Türkiye sınır köşe noktaları (temsili)
-const SINIR_NOKTALARI = [
-  {x:.08,y:.45},{x:.12,y:.15},{x:.25,y:.08},{x:.40,y:.05},{x:.55,y:.10},
-  {x:.70,y:.08},{x:.85,y:.15},{x:.95,y:.30},{x:.92,y:.50},{x:.88,y:.70},
-  {x:.75,y:.85},{x:.60,y:.90},{x:.45,y:.88},{x:.30,y:.82},{x:.15,y:.75},
-  {x:.05,y:.60},{x:.10,y:.35},{x:.20,y:.25},{x:.50,y:.20},{x:.80,y:.25},
-  {x:.90,y:.42},{x:.85,y:.62},{x:.70,y:.78},{x:.50,y:.82},{x:.28,y:.70},
-];
+  const RENKLER = ['#DC143C','#FF4560','#FFD700','#FFA500','#FF6B6B','#FFE066'];
+  const NOKTALAR = [
+    [.08,.48],[.14,.18],[.26,.09],[.42,.06],[.56,.11],[.70,.09],[.85,.16],
+    [.95,.32],[.91,.52],[.87,.72],[.76,.86],[.60,.91],[.45,.89],[.30,.83],
+    [.16,.76],[.06,.61],[.11,.36],[.21,.26],[.50,.22],[.80,.26],[.90,.44],
+    [.84,.64],[.70,.79],[.50,.83],[.28,.71],[.18,.56],[.35,.15],[.65,.14],
+  ];
 
-const RENKLER = ['#DC143C','#FF4560','#FFD700','#FFA500','#FF6B6B','#FFE066','#E8365D','#FFB347'];
+  let oklar = [], t = 0, rafId;
 
-let oklar = [];
-let t = 0;
+  function boyutla(){
+    cvs.width  = cvs.offsetWidth  || window.innerWidth;
+    cvs.height = cvs.offsetHeight || window.innerHeight * 0.9;
+    oklar = NOKTALAR.map(function(p,i){
+      return {
+        sx: p[0] * cvs.width, sy: p[1] * cvs.height,
+        tx: cvs.width * .5,  ty: cvs.height * .47,
+        renk: RENKLER[i % RENKLER.length],
+        hiz: .003 + Math.random()*.003,
+        faz: Math.random() * Math.PI * 2,
+        kln: 1 + Math.random() * .8
+      };
+    });
+  }
 
-function resize() {
-  canvas.width  = canvas.offsetWidth;
-  canvas.height = canvas.offsetHeight;
-}
-resize();
-window.addEventListener('resize', () => { resize(); initOklar(); });
+  function ciz(){
+    ctx.clearRect(0,0,cvs.width,cvs.height);
+    t += .016;
+    var mx = cvs.width*.5, my = cvs.height*.47;
 
-function initOklar() {
-  oklar = SINIR_NOKTALARI.map((p, i) => ({
-    sx: p.x * canvas.width,
-    sy: p.y * canvas.height,
-    tx: canvas.width  * 0.5,
-    ty: canvas.height * 0.48,
-    renk: RENKLER[i % RENKLER.length],
-    hiz: 0.004 + Math.random() * 0.003,
-    faz: Math.random() * Math.PI * 2,
-    kalinlik: 1.2 + Math.random() * 1,
-    patlama: false,
-    patlama_r: 0,
-  }));
-}
-initOklar();
+    oklar.forEach(function(o){
+      var prog = (Math.sin(t * o.hiz * Math.PI*2 + o.faz)+1)/2;
+      var cx = o.sx + (o.tx-o.sx)*prog;
+      var cy = o.sy + (o.ty-o.sy)*prog;
+      var alfa = Math.floor(prog*180).toString(16).padStart(2,'0');
 
-function ciz() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  t += 0.016;
-
-  const mx = canvas.width  * 0.5;
-  const my = canvas.height * 0.48;
-
-  oklar.forEach(ok => {
-    const prog = (Math.sin(t * ok.hiz * Math.PI * 2 + ok.faz) + 1) / 2;
-    const cx   = ok.sx + (ok.tx - ok.sx) * prog;
-    const cy   = ok.sy + (ok.ty - ok.sy) * prog;
-
-    // Çizgi
-    ctx.beginPath();
-    ctx.moveTo(ok.sx, ok.sy);
-    ctx.lineTo(cx, cy);
-    ctx.strokeStyle = ok.renk + Math.floor(prog * 180).toString(16).padStart(2,'0');
-    ctx.lineWidth   = ok.kalinlik * (0.5 + prog * 0.8);
-    ctx.stroke();
-
-    // Hareketli nokta
-    ctx.beginPath();
-    ctx.arc(cx, cy, 2.5 * (0.5 + prog), 0, Math.PI * 2);
-    ctx.fillStyle = ok.renk;
-    ctx.fill();
-
-    // Merkeze yakınsa patlama efekti
-    if (prog > 0.95) {
-      ctx.beginPath();
-      ctx.arc(mx, my, (prog - 0.95) * 400, 0, Math.PI * 2);
-      ctx.strokeStyle = ok.renk + '30';
-      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(o.sx,o.sy); ctx.lineTo(cx,cy);
+      ctx.strokeStyle = o.renk + alfa;
+      ctx.lineWidth   = o.kln*(0.4+prog*.9);
       ctx.stroke();
-    }
-  });
 
-  // Merkez nokta — titreşen
-  const darbe = 1 + Math.sin(t * 3) * 0.15;
-  ctx.beginPath();
-  ctx.arc(mx, my, 10 * darbe, 0, Math.PI * 2);
-  ctx.fillStyle = '#DC143C';
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(mx, my, 18 * darbe, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(220,20,60,.35)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx,cy,2.5*(0.4+prog*.8),0,Math.PI*2);
+      ctx.fillStyle = o.renk; ctx.fill();
 
-  requestAnimationFrame(ciz);
-}
-ciz();
+      if(prog>.93){
+        ctx.beginPath(); ctx.arc(mx,my,(prog-.93)*350,0,Math.PI*2);
+        ctx.strokeStyle = o.renk+'28'; ctx.lineWidth=1; ctx.stroke();
+      }
+    });
 
-// ── Leaflet Harita ──────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-  const map = L.map('map').setView([39.245472, 35.487361], 7);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap katkıcıları', maxZoom: 18
+    var d = 1+Math.sin(t*3)*.14;
+    ctx.beginPath(); ctx.arc(mx,my,9*d,0,Math.PI*2);
+    ctx.fillStyle='#DC143C'; ctx.fill();
+    ctx.beginPath(); ctx.arc(mx,my,17*d,0,Math.PI*2);
+    ctx.strokeStyle='rgba(220,20,60,.35)'; ctx.lineWidth=2; ctx.stroke();
+
+    rafId = requestAnimationFrame(ciz);
+  }
+
+  window.addEventListener('resize', function(){ cancelAnimationFrame(rafId); boyutla(); ciz(); });
+  // window.onload garantisi
+  if(document.readyState==='complete'){ boyutla(); ciz(); }
+  else { window.addEventListener('load', function(){ boyutla(); ciz(); }); }
+})();
+
+/* ── LEAFLET HARİTA ─────────────────────────────────── */
+window.addEventListener('load', function(){
+  if(typeof L === 'undefined') return;
+  var map = L.map('map').setView([39.245472,35.487361],6);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    attribution:'&copy; OpenStreetMap', maxZoom:18
   }).addTo(map);
 
-  const ikon = L.divIcon({
-    className: '',
-    html: '<div style="width:16px;height:16px;background:#DC143C;border:2px solid #FFD700;border-radius:50%;box-shadow:0 0 10px rgba(220,20,60,.6)"></div>',
-    iconSize: [16, 16], iconAnchor: [8, 8]
+  var merkezIkon = L.divIcon({
+    className:'',
+    html:'<div style="width:14px;height:14px;background:#DC143C;border:2px solid #FFD700;border-radius:50%;box-shadow:0 0 10px rgba(220,20,60,.7)"></div>',
+    iconSize:[14,14], iconAnchor:[7,7]
   });
+  L.marker([39.245472,35.487361],{icon:merkezIkon}).addTo(map)
+    .bindPopup('<b>Türkiye'nin Coğrafi Merkezi</b><br>39.245472°N, 35.487361°E<br>Eşrefpaşa, Yozgat').openPopup();
 
-  L.marker([39.245472, 35.487361], {icon: ikon})
-    .addTo(map)
-    .bindPopup('<b>Türkiye'nin Coğrafi Merkezi</b><br>39.245472°N, 35.487361°E<br>Eşrefpaşa, Yozgat')
-    .openPopup();
-
-  // 81 il merkezleri
-  ILLER.forEach(il => {
-    const kucukIkon = L.circleMarker([il.latitude, il.longitude], {
-      radius: 4, color: '#FFD700', weight: 1,
-      fillColor: '#DC143C', fillOpacity: 0.7
-    }).addTo(map);
-    kucukIkon.bindPopup(`<b>${il.il}</b><br>${il.latitude.toFixed(4)}°N, ${il.longitude.toFixed(4)}°E`);
+  ILLER.forEach(function(il){
+    L.circleMarker([il.latitude,il.longitude],{
+      radius:4, color:'#FFD700', weight:1, fillColor:'#DC143C', fillOpacity:.65
+    }).addTo(map).bindPopup('<b>'+il.il+'</b><br>'+il.latitude.toFixed(4)+'°N, '+il.longitude.toFixed(4)+'°E');
   });
 });
 
-// ── İl Grid Render ──────────────────────────────────────────
-function renderIller(liste) {
-  const grid = document.getElementById('il-grid');
-  grid.innerHTML = liste.map(il => `
-    <div class="il-kart">
-      <div class="il-adi">${il.il}</div>
-      <div class="il-koord">${il.latitude.toFixed(6)}°N, ${il.longitude.toFixed(6)}°E</div>
-      <a class="il-link" href="${il.google_maps}" target="_blank" rel="noopener">
-        📍 Google Maps'te Gör
-      </a>
-    </div>`).join('');
+/* ── İL GRİD ────────────────────────────────────────── */
+function renderGrid(liste){
+  document.getElementById('grid').innerHTML = liste.map(function(il){
+    return '<div class="ilk">'
+      +'<div class="ilk-adi">'+il.il+'</div>'
+      +'<div class="ilk-koord">'+il.latitude.toFixed(6)+'°N, '+il.longitude.toFixed(6)+'°E</div>'
+      +'<a class="ilk-link" href="'+il.google_maps+'" target="_blank" rel="noopener">Haritada Gör &rarr;</a>'
+      +'</div>';
+  }).join('');
 }
-renderIller(ILLER);
+renderGrid(ILLER);
 
-function filterIller(q) {
-  const liste = q ? ILLER.filter(il => il.il.toLowerCase().includes(q.toLowerCase())) : ILLER;
-  renderIller(liste);
+function filtrele(q){
+  renderGrid(q ? ILLER.filter(function(il){ return il.il.toLowerCase().indexOf(q.toLowerCase())>-1; }) : ILLER);
 }
-
-// ── Scroll Reveal ───────────────────────────────────────────
-const obs = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); });
-}, {threshold: .12});
-document.querySelectorAll('.rv').forEach(el => obs.observe(el));
 </script>
 </body>
 </html>
