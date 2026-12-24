@@ -199,8 +199,8 @@ function initMap(){
   fetchGJ(GJ_ILCE_URL, function(gj){ gjILCE = gj; });
 
   // Merkez pin
-  var mi=L.divIcon({className:'',iconSize:[14,14],iconAnchor:[7,7],
-    html:'<div style="width:14px;height:14px;background:#E8192C;border:2.5px solid #F5C842;border-radius:50%;box-shadow:0 0 10px rgba(232,25,44,.8)"></div>'});
+  var mi=L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],
+    html:'<div style="width:22px;height:22px;background:#E8192C;border:3px solid #F5C842;border-radius:50%;box-shadow:0 0 0 4px rgba(232,25,44,.25),0 0 18px rgba(232,25,44,.7);animation:merkez-pulse 2s infinite"></div>'});
   L.marker([39.245472,35.487361],{icon:mi}).addTo(map)
     .bindPopup('<b style="color:#F5C842">Türkiye'nin Coğrafi Merkezi</b><br><span style="font-family:monospace;font-size:.85em">39.245472°N, 35.487361°E</span><br><i style="font-size:.8em;color:#9a8878">Eşrefpaşa, Yozgat</i>');
 }
@@ -289,7 +289,7 @@ function ilceSec(ilceAdi, ilAdi){
   }
 
   if(ilce){
-    var pinIkon = L.divIcon({className:'',iconSize:[14,14],iconAnchor:[7,7],
+    var pinIkon = L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],
       html:'<div style="width:14px;height:14px;background:#F5C842;border:2.5px solid #E8192C;border-radius:50%;box-shadow:0 0 12px rgba(245,200,66,.9)"></div>'});
     aktifPin = L.marker([ilce.lat,ilce.lon],{icon:pinIkon}).addTo(map)
       .bindPopup('<b style="color:#F5C842">'+ilceAdi+'</b><br>'+
