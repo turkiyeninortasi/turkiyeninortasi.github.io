@@ -4,177 +4,94 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hesaplama Yöntemi | GADM Poligon Centroid | Türkiye'nin Ortası</title>
-<meta name="description" content="Neden GADM poligon centroid? Nominatim farkı, Shoelace formülü, Shapely, WGS84.">
-<meta name="robots" content="index,follow">
+<meta name="description" content="Neden GADM poligon centroid? Nominatim farkı, Shoelace formülü, Shapely, Ankara örneği.">
 <link rel="canonical" href="https://turkiyeninortasi.github.io/yontem.html">
-<meta property="og:title" content="Hesaplama Yöntemi | GADM Poligon Centroid | Türkiye'nin Ortası">
-<meta property="og:url" content="https://turkiyeninortasi.github.io/yontem.html">
-<meta property="og:type" content="website">
-
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --k:#E8192C;--a:#F5C842;--bg:#080303;--s1:#100505;--s2:#160808;
-  --txt:#ede8de;--muted:#9a8878;--border:#281010;--radius:10px
-}
+:root{--k:#E8192C;--a:#F5C842;--bg:#080303;--s1:#100505;--s2:#160808;
+      --txt:#ede8de;--mu:#9a8878;--bd:#281010;--rad:10px}
 html{scroll-behavior:smooth}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
      background:var(--bg);color:var(--txt);overflow-x:hidden;line-height:1.65}
-
-/* NAV */
 nav{position:sticky;top:0;z-index:300;height:52px;
     background:rgba(8,3,3,.96);backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--border);
-    display:flex;align-items:center;justify-content:space-between;padding:0 2rem;gap:1rem}
-.logo{font-size:1rem;font-weight:700;color:var(--a);text-decoration:none;white-space:nowrap;flex-shrink:0}
+    border-bottom:1px solid var(--bd);
+    display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;gap:.8rem}
+.logo{font-size:1rem;font-weight:700;color:var(--a);text-decoration:none;white-space:nowrap}
 .logo b{color:var(--k)}
-.nav-links{display:flex;align-items:center;gap:.1rem;flex-wrap:nowrap;overflow-x:auto}
-.nav-links::-webkit-scrollbar{display:none}
-.nav-links a{color:var(--muted);text-decoration:none;padding:.38rem .7rem;
-             border-radius:6px;font-size:.8rem;white-space:nowrap;
-             display:flex;align-items:center;gap:.35rem;transition:all .15s}
-.nav-links a:hover,.nav-links a.on{color:var(--a);background:rgba(245,200,66,.09)}
-.nav-links a svg{opacity:.7}
-.nav-links a:hover svg,.nav-links a.on svg{opacity:1}
-
-/* HERO */
-.hero{position:relative;height:calc(100vh - 52px);min-height:520px;max-height:900px;
-      display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2rem;
-      background:radial-gradient(ellipse 55% 50% at 50% 42%,rgba(232,25,44,.1),transparent),var(--bg)}
-#cvs{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.hero-c{position:relative;z-index:2;text-align:center;max-width:660px}
-.htag{display:inline-block;background:rgba(232,25,44,.15);border:1px solid rgba(232,25,44,.4);
-      border-radius:20px;padding:.2rem .8rem;font-size:.65rem;letter-spacing:1.8px;
-      text-transform:uppercase;color:var(--k);margin-bottom:1.2rem}
-h1{font-size:clamp(1.75rem,4.5vw,2.8rem);line-height:1.18;margin-bottom:.8rem;font-weight:700}
-h1 em{color:var(--a);font-style:normal}
-.hdesc{color:var(--muted);font-size:.9rem;max-width:500px;margin:0 auto 1.6rem}
-.cbox{display:inline-flex;gap:2.2rem;flex-wrap:wrap;justify-content:center;
-      background:rgba(245,200,66,.06);border:1px solid rgba(245,200,66,.2);
-      border-radius:12px;padding:.85rem 1.9rem;margin-bottom:1.6rem}
-.ci .l{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}
-.ci .v{font-size:1.4rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace;line-height:1.3}
-.hbtns{display:flex;gap:.65rem;justify-content:center;flex-wrap:wrap}
-
-/* BUTTONS */
-.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.3rem;
-     border-radius:7px;font-weight:600;font-size:.82rem;text-decoration:none;
-     border:none;cursor:pointer;transition:all .15s;white-space:nowrap}
-.btn svg{flex-shrink:0}
-.btn-red{background:var(--k);color:#fff}.btn-red:hover{background:#c41023;transform:translateY(-1px)}
-.btn-gold{background:rgba(245,200,66,.12);color:var(--a);border:1px solid rgba(245,200,66,.28)}
-.btn-gold:hover{background:rgba(245,200,66,.2);transform:translateY(-1px)}
-.btn-ghost{background:rgba(255,255,255,.05);color:var(--muted);border:1px solid var(--border)}
-.btn-ghost:hover{color:var(--txt);background:rgba(255,255,255,.08)}
-.btn-sm{padding:.42rem .9rem;font-size:.75rem}
-
-/* STATS BAR */
-.stats{background:var(--s1);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:1.5rem 2rem}
-.stats-g{max-width:900px;margin:0 auto;display:grid;
-         grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.8rem;text-align:center}
-.sn{font-size:1.5rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace}
-.sl{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:.15rem}
-
-/* CARDS GRID */
-.cards{max-width:1060px;margin:2.5rem auto;padding:0 1.5rem;
-       display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.85rem}
-.card{background:var(--s2);border:1px solid var(--border);border-radius:var(--radius);
-      padding:1.2rem;text-decoration:none;color:inherit;
-      display:flex;flex-direction:column;gap:.35rem;
-      transition:border-color .18s,transform .18s}
-.card:hover{border-color:var(--k);transform:translateY(-2px)}
-.card-icon{width:34px;height:34px;border-radius:8px;background:rgba(232,25,44,.12);
-           border:1px solid rgba(232,25,44,.2);display:flex;align-items:center;
-           justify-content:center;color:var(--k);margin-bottom:.2rem}
-.card-title{font-size:.92rem;font-weight:700;color:var(--txt)}
-.card-desc{font-size:.78rem;color:var(--muted);line-height:1.5}
-.card-link{font-size:.74rem;color:var(--k);display:flex;align-items:center;gap:.3rem;margin-top:auto;padding-top:.4rem}
-
-/* PAGE HEADER */
-.ph{padding:2.5rem 2rem 1.2rem;text-align:center;
+.nl{display:flex;align-items:center;gap:.05rem;overflow-x:auto}
+.nl::-webkit-scrollbar{display:none}
+.nl a{color:var(--mu);text-decoration:none;padding:.35rem .65rem;border-radius:6px;
+      font-size:.79rem;white-space:nowrap;display:flex;align-items:center;gap:.3rem;transition:all .15s}
+.nl a:hover,.nl a.on{color:var(--a);background:rgba(245,200,66,.09)}
+.ph{padding:2.2rem 1.5rem 1rem;text-align:center;
     background:linear-gradient(180deg,rgba(232,25,44,.06),transparent)}
-.ph .stag{font-size:.62rem;text-transform:uppercase;letter-spacing:2px;color:var(--k);margin-bottom:.4rem}
-.ph h1{font-size:clamp(1.4rem,3.5vw,2.1rem);margin-bottom:.45rem}
-.ph p{color:var(--muted);font-size:.85rem;max-width:540px;margin:0 auto}
-
-/* MAP */
-.map-wrap{padding:0 1.5rem 1.5rem;max-width:1100px;margin:0 auto}
-#map{height:480px;border-radius:var(--radius);border:1px solid var(--border)}
-.leaflet-container{background:#0d0505 !important}
-
-/* FILTER */
-.frow{padding:1rem 1.5rem;max-width:1100px;margin:0 auto;
-      display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
-.finput{background:var(--s2);border:1px solid var(--border);border-radius:7px;
-        padding:.52rem .9rem;color:var(--txt);font-size:.82rem;outline:none;
-        display:flex;align-items:center}
-input.finput{flex:1;min-width:180px}input.finput:focus{border-color:var(--k)}
-input.finput::placeholder{color:#444}
-select.finput{cursor:pointer;min-width:160px}
-select.finput option{background:#160808}
-.flabel{color:var(--muted);font-size:.74rem;white-space:nowrap}
-
-/* GRID */
-.gw{padding:.4rem 1.5rem 2.5rem;max-width:1100px;margin:0 auto}
-.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.65rem}
-.ik{background:var(--s2);border:1px solid var(--border);border-radius:var(--radius);
-    padding:.85rem 1rem;cursor:pointer;transition:border-color .15s,transform .15s}
+.ph .stag{font-size:.6rem;text-transform:uppercase;letter-spacing:2px;color:var(--k);margin-bottom:.4rem}
+.ph h1{font-size:clamp(1.35rem,3.5vw,2rem);margin-bottom:.4rem}
+.ph p{color:var(--mu);font-size:.83rem;max-width:520px;margin:0 auto}
+.mw{padding:0 1.5rem 1.2rem;max-width:1100px;margin:0 auto}
+.fr{padding:.8rem 1.5rem;max-width:1100px;margin:0 auto;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.fi{background:var(--s2);border:1px solid var(--bd);border-radius:7px;
+    padding:.5rem .85rem;color:var(--txt);font-size:.81rem;outline:none}
+input.fi{flex:1;min-width:160px}input.fi:focus{border-color:var(--k)}
+input.fi::placeholder{color:#444}
+select.fi{cursor:pointer;min-width:155px}select.fi option{background:#160808}
+.fl{color:var(--mu);font-size:.72rem;white-space:nowrap}
+.gw{padding:.4rem 1.5rem 2rem;max-width:1100px;margin:0 auto}
+.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem}
+.ik{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rad);
+    padding:.8rem .9rem;cursor:pointer;transition:border-color .15s,transform .15s}
 .ik:hover{border-color:var(--k);transform:translateY(-2px)}
-.ik-ad{font-size:.87rem;font-weight:700;margin-bottom:.18rem}
-.ik-kr{font-size:.7rem;font-family:'Courier New',monospace;color:var(--a);margin-bottom:.3rem}
-.ik-links{display:flex;gap:.5rem;align-items:center}
-.ik-links a{color:var(--muted);font-size:.68rem;text-decoration:none;
-            display:flex;align-items:center;gap:.25rem;transition:color .15s;padding:.15rem 0}
-.ik-links a:hover{color:var(--k)}
-.ik-links a.gold:hover{color:var(--a)}
-.sep{color:var(--border);font-size:.65rem}
-
-/* TABLE */
+.ik-ad{font-size:.86rem;font-weight:700;margin-bottom:.16rem}
+.ik-kr{font-size:.69rem;font-family:'Courier New',monospace;color:var(--a);margin-bottom:.28rem}
+.ik-lnk{display:flex;gap:.45rem;align-items:center}
+.ik-lnk a{color:var(--mu);font-size:.67rem;text-decoration:none;transition:color .15s}
+.ik-lnk a:hover{color:var(--k)} .ik-lnk .sp{color:var(--bd);font-size:.6rem}
 .tw{padding:0 1.5rem 2.5rem;max-width:1100px;margin:0 auto;overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:.8rem}
-th{background:rgba(232,25,44,.14);color:var(--a);padding:.5rem .75rem;text-align:left;
-   font-size:.68rem;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
-td{padding:.42rem .75rem;border-bottom:1px solid var(--border);color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.79rem}
+th{background:rgba(232,25,44,.14);color:var(--a);padding:.48rem .72rem;text-align:left;
+   font-size:.67rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+td{padding:.4rem .72rem;border-bottom:1px solid var(--bd);color:var(--mu)}
 tr:hover td{background:rgba(245,200,66,.025)}
-td.mono{font-family:'Courier New',monospace;color:var(--a);font-size:.78rem}
-td.name{color:var(--txt);font-weight:600}
-td a{color:var(--k);text-decoration:none;font-size:.72rem;
-     display:inline-flex;align-items:center;gap:.25rem}
-td a:hover{color:var(--a)}
-
-/* CONTENT */
-.cnt{max-width:820px;margin:0 auto;padding:1.5rem 1.5rem 3rem}
-.cnt h2{font-size:1.1rem;color:var(--a);margin:1.8rem 0 .55rem;padding-bottom:.35rem;
-        border-bottom:1px solid var(--border)}
-.cnt p{color:var(--muted);font-size:.84rem;margin-bottom:.7rem;line-height:1.65}
-.cnt pre{background:#040101;border:1px solid var(--border);border-radius:8px;
-         padding:1rem 1.1rem;overflow-x:auto;font-size:.76rem;color:var(--a);
-         margin:.65rem 0;line-height:1.6}
+.mn{font-family:'Courier New',monospace;color:var(--a);font-size:.77rem}
+.nm{color:var(--txt);font-weight:600}
+td a{color:var(--k);text-decoration:none;font-size:.7rem}td a:hover{color:var(--a)}
+.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.5rem 1.1rem;
+     border-radius:7px;font-weight:600;font-size:.79rem;text-decoration:none;
+     border:none;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-g{background:rgba(245,200,66,.12);color:var(--a);border:1px solid rgba(245,200,66,.28)}
+.btn-g:hover{background:rgba(245,200,66,.2)}
+.btn-gh{background:rgba(255,255,255,.05);color:var(--mu);border:1px solid var(--bd)}
+.btn-gh:hover{color:var(--txt);background:rgba(255,255,255,.08)}
+.cnt{max-width:800px;margin:0 auto;padding:1.5rem 1.5rem 3rem}
+.cnt h2{font-size:1.05rem;color:var(--a);margin:1.6rem 0 .5rem;
+        padding-bottom:.3rem;border-bottom:1px solid var(--bd)}
+.cnt p{color:var(--mu);font-size:.83rem;margin-bottom:.65rem;line-height:1.65}
+.cnt pre{background:#040101;border:1px solid var(--bd);border-radius:8px;
+         padding:.9rem 1rem;overflow-x:auto;font-size:.74rem;color:var(--a);margin:.6rem 0;line-height:1.6}
 .cnt table{margin:.6rem 0}
-.info-box{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);
-          padding:1.1rem 1.2rem;margin:1rem 0;font-size:.82rem;color:var(--muted)}
-.info-box strong{color:var(--txt)}
-
-/* API CARDS */
-.api-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.8rem;margin:1rem 0}
-.api-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem}
-.api-card .ep{font-family:'Courier New',monospace;font-size:.75rem;color:var(--a);margin-bottom:.4rem;word-break:break-all}
-.api-card .ed{font-size:.78rem;color:var(--muted)}
-.api-card .dl-links{display:flex;gap:.5rem;margin-top:.7rem;flex-wrap:wrap}
-
-/* FOOTER */
-footer{background:var(--s1);border-top:1px solid var(--border);
-       padding:1.3rem 2rem;text-align:center;font-size:.73rem;color:var(--muted)}
-footer .fl{display:flex;justify-content:center;gap:1.2rem;flex-wrap:wrap;margin-bottom:.45rem}
-footer a{color:var(--muted);text-decoration:none;transition:color .15s}
-footer a:hover{color:var(--a)}
+.ib{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rad);
+    padding:1rem 1.1rem;margin:1rem 0;font-size:.8rem;color:var(--mu)}
+.ib strong{color:var(--txt)}
+.ac{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:.75rem;margin:.8rem 0}
+.ac-item{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rad);padding:.9rem 1rem}
+.ac-ep{font-family:'Courier New',monospace;font-size:.73rem;color:var(--a);margin-bottom:.35rem;word-break:break-all}
+.ac-desc{font-size:.76rem;color:var(--mu)} .ac-dl{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap}
+footer{background:var(--s1);border-top:1px solid var(--bd);
+       padding:1.2rem 2rem;text-align:center;font-size:.72rem;color:var(--mu)}
+footer .ffl{display:flex;justify-content:center;gap:1.1rem;flex-wrap:wrap;margin-bottom:.4rem}
+footer a{color:var(--mu);text-decoration:none;transition:color .15s}footer a:hover{color:var(--a)}
+/* Leaflet dark uyum */
+.leaflet-container{background:#0d0505 !important;font-family:inherit}
+.leaflet-popup-content-wrapper{background:#160808;color:#ede8de;border:1px solid #281010;border-radius:8px}
+.leaflet-popup-tip{background:#160808}
+.leaflet-popup-content{font-size:.8rem;line-height:1.5}
 </style>
 </head>
 <body>
-<nav>
-  <a class="logo" href="index.html">Türkiye'nin <b>Ortası</b></a>
-  <div class="nav-links"><a href="index.html" class=""><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Ana Sayfa</a><a href="iller.html" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>81 İl</a><a href="ilceler.html" class=""><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>İlçeler</a><a href="yontem.html" class="on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Yöntem</a><a href="veri.html" class=""><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>Veri & API</a></div>
-</nav>
+<nav><a class="logo" href="index.html">Türkiye'nin <b>Ortası</b></a><div class="nl"><a href="index.html" class="">Ana Sayfa</a><a href="iller.html" class="">81 İl</a><a href="ilceler.html" class="">İlçeler</a><a href="yontem.html" class="on">Yöntem</a><a href="veri.html" class="">Veri & API</a></div></nav>
 
 <div class="ph">
   <div class="stag">Bilimsel Metodoloji</div>
@@ -183,15 +100,12 @@ footer a:hover{color:var(--a)}
 </div>
 <div class="cnt">
   <h2>Problem: Nominatim Yanlış Merkez Veriyor</h2>
-  <p>Nominatim'e "İzmir, Türkiye" sorulduğunda şehir merkezi (Konak/Alsancak sahil bölgesi) döner — il sınırının geometrik ortası değil. İzmir ili çok geniş bir coğrafyayı kapsar; gerçek centroid sahil şeridinden değil, ilin iç kesiminden geçer.</p>
-  <p>Aynı şekilde Ankara için Nominatim Kızılay/Ulus bölgesini verir, oysa il sınırlarının gerçek geometrik merkezi Etimesgut-Yenimahalle-Polatlı üçgeni ortasındadır.</p>
+  <p>Nominatim'e "İzmir, Türkiye" sorulduğunda şehir merkezi (Konak/sahil bölgesi) döner — il sınırının geometrik ortası değil. Ankara için Kızılay/Ulus bölgesini verir, oysa il sınırlarının gerçek geometrik merkezi çok daha batıdadır.</p>
 
   <h2>Çözüm: GADM 4.1 Poligon Centroid</h2>
-  <div class="info-box">
-    <strong>GADM (Database of Global Administrative Areas)</strong> — UC Davis tarafından yönetilen, dünya genelinde idari sınır vektör veritabanı. Level-1: il sınırları, Level-2: ilçe sınırları.
-  </div>
-  <p>Her il ve ilçe sınırı bir poligon (çok kenarlı şekil) olarak saklanır. Bu poligonun <strong>centroidi</strong>, poligon alanının ağırlık merkezini verir.</p>
-  <p>İçbükey (concave) poligonlarda centroid poligon dışına çıkabilir. Bu durum için Shapely'nin <code>representative_point()</code> metodu kullanılarak centroid poligon içine çekilir.</p>
+  <div class="ib"><strong>GADM</strong> — UC Davis tarafından yönetilen dünya geneli idari sınır vektör veritabanı. Level-1: il sınırları, Level-2: ilçe sınırları. <a href="https://gadm.org" target="_blank">gadm.org</a></div>
+  <p>Her il ve ilçe sınırı bir poligon olarak saklanır. Shapely kütüphanesi ile bu poligonun <strong>centroidi</strong> hesaplanır — bu poligon alanının geometrik ağırlık merkezidir.</p>
+  <p>İçbükey poligonlarda centroid poligon dışına çıkabilir. Bu durumda <code>representative_point()</code> ile düzeltilir.</p>
 
   <h2>Shoelace Formülü</h2>
   <pre>Alan = Σ (xᵢ × yᵢ₊₁ - xᵢ₊₁ × yᵢ) / 2
@@ -204,44 +118,38 @@ Merkez_y = Σ [(yᵢ + yᵢ₊₁) × (xᵢ × yᵢ₊₁ - xᵢ₊₁ × yᵢ)]
     <tr><th>Yöntem</th><th>Sonuç</th><th>Doğruluk</th></tr>
     <tr><td>Nominatim</td><td>Şehir merkezi (nüfus yoğun bölge)</td><td style="color:#E8192C">İl sınırı ortası değil</td></tr>
     <tr><td>Elle girilmiş</td><td>Yaklaşık tahmin</td><td style="color:#E8192C">Hatalı olabilir</td></tr>
-    <tr><td><strong>GADM Poligon Centroid</strong></td><td>İl poligonunun geometrik ağırlık merkezi</td><td style="color:#3fb950">Gerçek geometrik orta nokta</td></tr>
+    <tr><td><strong>GADM Centroid</strong></td><td>İl poligonunun geometrik ağırlık merkezi</td><td style="color:#3fb950">Gerçek geometrik orta</td></tr>
   </table>
+
+  <h2>Ankara Örneği</h2>
+  <pre>Nominatim   →  39.933°N  32.860°E  (Kızılay — şehir merkezi)
+GADM Centroid → 39.796°N  32.617°E  (Etimesgut-Polatlı arası — il sınırı ortası ✓)</pre>
 
   <h2>Teknik Parametreler</h2>
   <table>
     <tr><th>Parametre</th><th>Değer</th></tr>
-    <tr><td>Veri Kaynağı</td><td>GADM 4.1 — UC Davis (gadm.org)</td></tr>
+    <tr><td>Veri Kaynağı</td><td>GADM 4.1 — UC Davis</td></tr>
     <tr><td>Kütüphane</td><td>Shapely 2.x</td></tr>
     <tr><td>Metot</td><td>centroid → representative_point (içbükey düzeltme)</td></tr>
     <tr><td>Koordinat Sistemi</td><td>WGS84 (EPSG:4326)</td></tr>
     <tr><td>Hassasiyet</td><td>6 ondalık basamak (~11 cm)</td></tr>
-    <tr><td>İl Sayısı</td><td>81</td></tr>
-    <tr><td>İlçe Sayısı</td><td>929 (GADM Level-2)</td></tr>
     <tr><td>Türkiye Merkezi</td><td>39.245472°N, 35.487361°E — Eşrefpaşa, Yozgat</td></tr>
   </table>
 
-  <h2>Ankara Örneği</h2>
-  <p>Ankara il haritasında il sınırını göz önüne aldığınızda geometrik merkez, kalabalık şehir bölgesinin dışında, Etimesgut-Yenimahalle-Polatlı üçgeni içinde kalır.</p>
-  <pre>Nominatim →  39.933°N  32.860°E  (Kızılay/Ulus — şehir merkezi)
-GADM Centroid → 39.796°N  32.617°E  (Etimesgut-Polatlı arası — il sınırı ortası ✓)</pre>
-
   <h2>Kaynakça</h2>
-  <p>GADM (2023). Database of Global Administrative Areas, Version 4.1. <a href="https://gadm.org" target="_blank">gadm.org</a></p>
-  <p>Sinnott, R.W. (1984). Virtues of the Haversine. <em>Sky and Telescope</em>, 68(2), 159.</p>
-  <p>İlgili proje: <a href="https://middleofcountries.github.io" target="_blank">middleofcountries.github.io</a></p>
+  <p>GADM (2023). Database of Global Administrative Areas v4.1. <a href="https://gadm.org" target="_blank">gadm.org</a></p>
+  <p>Bkz: <a href="https://middleofcountries.github.io" target="_blank">middleofcountries.github.io</a></p>
 </div>
 
 <footer>
-  <div class="fl">
-    <a href="index.html">Ana Sayfa</a>
-    <a href="iller.html">81 İl</a>
-    <a href="ilceler.html">İlçeler</a>
-    <a href="yontem.html">Yöntem</a>
-    <a href="veri.html">Veri & API</a>
-    <a href="https://github.com/turkiyeninortasi" target="_blank">GitHub</a>
-    <a href="https://middleofcountries.github.io" target="_blank">Middle of Countries</a>
-  </div>
-  <p>Türkiye'nin Ortası Projesi · Veri: GADM 4.1 (gadm.org) · MIT Lisansı</p>
+<div class="ffl">
+  <a href="index.html">Ana Sayfa</a><a href="iller.html">81 İl</a>
+  <a href="ilceler.html">İlçeler</a><a href="yontem.html">Yöntem</a>
+  <a href="veri.html">Veri & API</a>
+  <a href="https://github.com/turkiyeninortasi" target="_blank">GitHub</a>
+  <a href="https://middleofcountries.github.io" target="_blank">Middle of Countries</a>
+</div>
+<p>Türkiye'nin Ortası Projesi · GADM 4.1 · MIT Lisansı</p>
 </footer>
 </body>
 </html>
