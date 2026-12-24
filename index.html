@@ -6,10 +6,7 @@
 <title>Türkiye'nin Ortası | 39.245472°N 35.487361°E | GADM 4.1 Centroid</title>
 <meta name="description" content="Türkiye'nin tam coğrafi merkezi 39.245472°N 35.487361°E, Eşrefpaşa Yozgat. 81 il 929 ilçe GADM 4.1 poligon centroid.">
 <link rel="canonical" href="https://turkiyeninortasi.github.io/">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
+<style>*{box-sizing:border-box;margin:0;padding:0}
 :root{--k:#E8192C;--a:#F5C842;--bg:#080303;--s1:#100505;--s2:#160808;
       --txt:#ede8de;--mu:#9a8878;--bd:#281010;--rad:10px}
 html{scroll-behavior:smooth}
@@ -24,14 +21,64 @@ nav{position:sticky;top:0;z-index:300;height:52px;
 .nl{display:flex;align-items:center;gap:.05rem;overflow-x:auto}
 .nl::-webkit-scrollbar{display:none}
 .nl a{color:var(--mu);text-decoration:none;padding:.35rem .65rem;border-radius:6px;
-      font-size:.79rem;white-space:nowrap;display:flex;align-items:center;gap:.3rem;transition:all .15s}
+      font-size:.79rem;white-space:nowrap;transition:all .15s}
 .nl a:hover,.nl a.on{color:var(--a);background:rgba(245,200,66,.09)}
-.ph{padding:2.2rem 1.5rem 1rem;text-align:center;
-    background:linear-gradient(180deg,rgba(232,25,44,.06),transparent)}
-.ph .stag{font-size:.6rem;text-transform:uppercase;letter-spacing:2px;color:var(--k);margin-bottom:.4rem}
-.ph h1{font-size:clamp(1.35rem,3.5vw,2rem);margin-bottom:.4rem}
-.ph p{color:var(--mu);font-size:.83rem;max-width:520px;margin:0 auto}
-.mw{padding:0 1.5rem 1.2rem;max-width:1100px;margin:0 auto}
+.hero{position:relative;height:calc(100vh - 52px);min-height:500px;max-height:860px;
+      display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2rem;
+      background:radial-gradient(ellipse 55% 50% at 50% 42%,rgba(232,25,44,.1),transparent),#080303}
+#cvs{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.hero-c{position:relative;z-index:2;text-align:center;max-width:640px}
+.htag{display:inline-block;background:rgba(232,25,44,.15);border:1px solid rgba(232,25,44,.4);
+      border-radius:20px;padding:.2rem .8rem;font-size:.64rem;letter-spacing:1.8px;
+      text-transform:uppercase;color:var(--k);margin-bottom:1.2rem}
+h1{font-size:clamp(1.75rem,4.5vw,2.8rem);font-weight:700;line-height:1.18;margin-bottom:.75rem}
+h1 em{color:var(--a);font-style:normal}
+.hdesc{color:var(--mu);font-size:.88rem;max-width:490px;margin:0 auto 1.5rem}
+.cbox{display:inline-flex;gap:2rem;flex-wrap:wrap;justify-content:center;
+      background:rgba(245,200,66,.06);border:1px solid rgba(245,200,66,.2);
+      border-radius:12px;padding:.8rem 1.8rem;margin-bottom:1.5rem}
+.ci .l{font-size:.59rem;color:var(--mu);text-transform:uppercase;letter-spacing:1.2px}
+.ci .v{font-size:1.35rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace;line-height:1.3}
+.hbtns{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.3rem;
+     border-radius:7px;font-weight:600;font-size:.82rem;text-decoration:none;
+     border:none;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-r{background:var(--k);color:#fff}.btn-r:hover{background:#c41023;transform:translateY(-1px)}
+.btn-g{background:rgba(245,200,66,.12);color:var(--a);border:1px solid rgba(245,200,66,.28)}
+.btn-g:hover{background:rgba(245,200,66,.2);transform:translateY(-1px)}
+.btn-gh{background:rgba(255,255,255,.05);color:var(--mu);border:1px solid var(--bd)}
+.btn-gh:hover{color:var(--txt);background:rgba(255,255,255,.08)}
+.stats{background:var(--s1);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:1.5rem 2rem}
+.sg{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.8rem;text-align:center}
+.sn{font-size:1.5rem;font-weight:700;color:var(--a);font-family:'Courier New',monospace}
+.sl{font-size:.62rem;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;margin-top:.15rem}
+.cards{max-width:1050px;margin:2rem auto;padding:0 1.5rem;
+       display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.85rem}
+.card{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rad);
+      padding:1.2rem;text-decoration:none;color:inherit;
+      display:flex;flex-direction:column;gap:.3rem;transition:border-color .18s,transform .18s}
+.card:hover{border-color:var(--k);transform:translateY(-2px)}
+.card-title{font-size:.9rem;font-weight:700;color:var(--txt)}
+.card-desc{font-size:.78rem;color:var(--mu);line-height:1.5}
+.card-link{font-size:.74rem;color:var(--k);margin-top:auto;padding-top:.4rem}
+.ph{padding:2rem 1.5rem 1rem;text-align:center;background:linear-gradient(180deg,rgba(232,25,44,.06),transparent)}
+.ph .stag{font-size:.6rem;text-transform:uppercase;letter-spacing:2px;color:var(--k);margin-bottom:.35rem}
+.ph h1{font-size:clamp(1.3rem,3.5vw,2rem);margin-bottom:.4rem}
+.ph p{color:var(--mu);font-size:.82rem;max-width:520px;margin:0 auto}
+.mw{padding:0 1.5rem 1rem;max-width:1100px;margin:0 auto}
+.map-box{border-radius:var(--rad);border:1px solid var(--bd);overflow:hidden;background:#0d0505;position:relative}
+.map-info{position:absolute;bottom:10px;left:10px;z-index:500;
+          background:rgba(8,3,3,.88);border:1px solid var(--bd);border-radius:8px;
+          padding:.6rem .9rem;font-size:.75rem;color:var(--txt);max-width:280px;
+          pointer-events:none;backdrop-filter:blur(8px)}
+.mi-adi{font-weight:700;font-size:.85rem;color:var(--a);margin-bottom:.25rem}
+.mi-koord{font-family:'Courier New',monospace;font-size:.72rem;color:var(--txt);margin-bottom:.18rem}
+.mi-kaynak{font-size:.64rem;color:var(--mu)}
+.gizli{display:none}
+.legend{display:flex;gap:.8rem;flex-wrap:wrap;padding:.5rem 1.5rem;
+        max-width:1100px;margin:0 auto;align-items:center}
+.leg-item{display:flex;align-items:center;gap:.35rem;font-size:.7rem;color:var(--mu)}
+.leg-box{width:14px;height:4px;border-radius:2px}
 .fr{padding:.8rem 1.5rem;max-width:1100px;margin:0 auto;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
 .fi{background:var(--s2);border:1px solid var(--bd);border-radius:7px;
     padding:.5rem .85rem;color:var(--txt);font-size:.81rem;outline:none}
@@ -39,16 +86,17 @@ input.fi{flex:1;min-width:160px}input.fi:focus{border-color:var(--k)}
 input.fi::placeholder{color:#444}
 select.fi{cursor:pointer;min-width:155px}select.fi option{background:#160808}
 .fl{color:var(--mu);font-size:.72rem;white-space:nowrap}
-.gw{padding:.4rem 1.5rem 2rem;max-width:1100px;margin:0 auto}
-.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem}
+.gw{padding:.4rem 1.5rem 1.5rem;max-width:1100px;margin:0 auto}
+.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.6rem}
 .ik{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rad);
     padding:.8rem .9rem;cursor:pointer;transition:border-color .15s,transform .15s}
 .ik:hover{border-color:var(--k);transform:translateY(-2px)}
+.ik.aktif{border-color:var(--a);background:rgba(245,200,66,.05)}
 .ik-ad{font-size:.86rem;font-weight:700;margin-bottom:.16rem}
-.ik-kr{font-size:.69rem;font-family:'Courier New',monospace;color:var(--a);margin-bottom:.28rem}
-.ik-lnk{display:flex;gap:.45rem;align-items:center}
-.ik-lnk a{color:var(--mu);font-size:.67rem;text-decoration:none;transition:color .15s}
-.ik-lnk a:hover{color:var(--k)} .ik-lnk .sp{color:var(--bd);font-size:.6rem}
+.ik-kr{font-size:.68rem;font-family:'Courier New',monospace;color:var(--a);margin-bottom:.28rem}
+.ik-lnk{display:flex;gap:.4rem;align-items:center}
+.ik-lnk a{color:var(--mu);font-size:.66rem;text-decoration:none;transition:color .15s}
+.ik-lnk a:hover{color:var(--k)}.sp{color:var(--bd);font-size:.6rem}
 .tw{padding:0 1.5rem 2.5rem;max-width:1100px;margin:0 auto;overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.79rem}
 th{background:rgba(232,25,44,.14);color:var(--a);padding:.48rem .72rem;text-align:left;
@@ -58,112 +106,123 @@ tr:hover td{background:rgba(245,200,66,.025)}
 .mn{font-family:'Courier New',monospace;color:var(--a);font-size:.77rem}
 .nm{color:var(--txt);font-weight:600}
 td a{color:var(--k);text-decoration:none;font-size:.7rem}td a:hover{color:var(--a)}
-.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.5rem 1.1rem;
-     border-radius:7px;font-weight:600;font-size:.79rem;text-decoration:none;
-     border:none;cursor:pointer;transition:all .15s;white-space:nowrap}
-.btn-g{background:rgba(245,200,66,.12);color:var(--a);border:1px solid rgba(245,200,66,.28)}
-.btn-g:hover{background:rgba(245,200,66,.2)}
-.btn-gh{background:rgba(255,255,255,.05);color:var(--mu);border:1px solid var(--bd)}
-.btn-gh:hover{color:var(--txt);background:rgba(255,255,255,.08)}
 .cnt{max-width:800px;margin:0 auto;padding:1.5rem 1.5rem 3rem}
-.cnt h2{font-size:1.05rem;color:var(--a);margin:1.6rem 0 .5rem;
-        padding-bottom:.3rem;border-bottom:1px solid var(--bd)}
+.cnt h2{font-size:1.05rem;color:var(--a);margin:1.6rem 0 .5rem;padding-bottom:.3rem;border-bottom:1px solid var(--bd)}
 .cnt p{color:var(--mu);font-size:.83rem;margin-bottom:.65rem;line-height:1.65}
 .cnt pre{background:#040101;border:1px solid var(--bd);border-radius:8px;
          padding:.9rem 1rem;overflow-x:auto;font-size:.74rem;color:var(--a);margin:.6rem 0;line-height:1.6}
 .cnt table{margin:.6rem 0}
 .ib{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rad);
     padding:1rem 1.1rem;margin:1rem 0;font-size:.8rem;color:var(--mu)}
-.ib strong{color:var(--txt)}
-.ac{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:.75rem;margin:.8rem 0}
+.ib strong{color:var(--txt)}.ib a{color:var(--k)}
+.ac{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.75rem;margin:.8rem 0}
 .ac-item{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rad);padding:.9rem 1rem}
-.ac-ep{font-family:'Courier New',monospace;font-size:.73rem;color:var(--a);margin-bottom:.35rem;word-break:break-all}
-.ac-desc{font-size:.76rem;color:var(--mu)} .ac-dl{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap}
-footer{background:var(--s1);border-top:1px solid var(--bd);
-       padding:1.2rem 2rem;text-align:center;font-size:.72rem;color:var(--mu)}
+.ac-ep{font-family:'Courier New',monospace;font-size:.72rem;color:var(--a);margin-bottom:.35rem;word-break:break-all}
+.ac-desc{font-size:.75rem;color:var(--mu)}.ac-dl{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap}
+footer{background:var(--s1);border-top:1px solid var(--bd);padding:1.2rem 2rem;
+       text-align:center;font-size:.72rem;color:var(--mu)}
 footer .ffl{display:flex;justify-content:center;gap:1.1rem;flex-wrap:wrap;margin-bottom:.4rem}
-footer a{color:var(--mu);text-decoration:none;transition:color .15s}footer a:hover{color:var(--a)}
-/* Leaflet dark uyum */
-.leaflet-container{background:#0d0505 !important;font-family:inherit}
-.leaflet-popup-content-wrapper{background:#160808;color:#ede8de;border:1px solid #281010;border-radius:8px}
+footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
+.leaflet-container{background:#0d0505 !important}
+.leaflet-popup-content-wrapper{background:#160808;color:#ede8de;border:1px solid #281010;
+  border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.6)}
 .leaflet-popup-tip{background:#160808}
-.leaflet-popup-content{font-size:.8rem;line-height:1.5}
-</style>
+.leaflet-popup-content{font-size:.8rem;line-height:1.55;margin:.7rem .9rem}
+.leaflet-control-zoom a{background:#160808 !important;color:#F5C842 !important;border-color:#281010 !important}
+.leaflet-control-attribution{background:rgba(8,3,3,.7) !important;color:#555 !important;font-size:.6rem}
+.leaflet-tooltip{background:#160808;border:1px solid #281010;color:#ede8de;
+  font-size:.7rem;padding:.18rem .5rem;border-radius:4px;white-space:nowrap}
+@keyframes merkez-pulse{
+  0%,100%{box-shadow:0 0 0 4px rgba(232,25,44,.3),0 0 18px rgba(232,25,44,.7)}
+  50%{box-shadow:0 0 0 8px rgba(232,25,44,.1),0 0 28px rgba(232,25,44,.5)}}
+@keyframes ilce-pulse{
+  0%,100%{box-shadow:0 0 0 3px rgba(245,200,66,.3),0 0 14px rgba(245,200,66,.7)}
+  50%{box-shadow:0 0 0 6px rgba(245,200,66,.1),0 0 20px rgba(245,200,66,.5)}}</style>
 </head>
 <body>
 <nav><a class="logo" href="index.html">Türkiye'nin <b>Ortası</b></a><div class="nl"><a href="index.html" class="on">Ana Sayfa</a><a href="iller.html" class="">81 İl</a><a href="ilceler.html" class="">İlçeler</a><a href="yontem.html" class="">Yöntem</a><a href="veri.html" class="">Veri & API</a></div></nav>
-
-<div class="hero" style="position:relative;height:calc(100vh - 52px);min-height:500px;max-height:860px;
-     display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2rem;
-     background:radial-gradient(ellipse 55% 50% at 50% 42%,rgba(232,25,44,.1),transparent),#080303">
-  <canvas id="cvs" style="position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none"></canvas>
-  <div style="position:relative;z-index:2;text-align:center;max-width:640px">
-    <div style="display:inline-block;background:rgba(232,25,44,.15);border:1px solid rgba(232,25,44,.4);
-         border-radius:20px;padding:.2rem .8rem;font-size:.64rem;letter-spacing:1.8px;
-         text-transform:uppercase;color:#E8192C;margin-bottom:1.2rem">GADM 4.1 · WGS84 · Poligon Centroid</div>
-    <h1 style="font-size:clamp(1.75rem,4.5vw,2.8rem);line-height:1.18;margin-bottom:.75rem">
-      Türkiye'nin Tam <span style="color:#F5C842">Coğrafi Merkezi</span></h1>
-    <p style="color:#9a8878;font-size:.88rem;max-width:490px;margin:0 auto 1.5rem">
-      Eşrefpaşa, Yozgat — GADM 4.1 il sınır poligonunun geometrik merkezi.</p>
-    <div style="display:inline-flex;gap:2rem;flex-wrap:wrap;justify-content:center;
-         background:rgba(245,200,66,.06);border:1px solid rgba(245,200,66,.2);
-         border-radius:12px;padding:.8rem 1.8rem;margin-bottom:1.5rem">
-      <div><div style="font-size:.59rem;color:#9a8878;text-transform:uppercase;letter-spacing:1.2px">Enlem</div>
-           <div style="font-size:1.35rem;font-weight:700;color:#F5C842;font-family:'Courier New',monospace">39.245472°N</div></div>
-      <div><div style="font-size:.59rem;color:#9a8878;text-transform:uppercase;letter-spacing:1.2px">Boylam</div>
-           <div style="font-size:1.35rem;font-weight:700;color:#F5C842;font-family:'Courier New',monospace">35.487361°E</div></div>
+<div class="hero">
+  <canvas id="cvs"></canvas>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420"
+  style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+         width:85%;max-width:700px;height:auto;opacity:.08;pointer-events:none">
+  <path fill="none" stroke="#FF6B2B" stroke-width="1.5"
+    d="M 60,200 C 65,185 80,170 100,160 C 120,150 135,145 155,148
+       C 175,151 180,160 195,158 C 210,156 215,145 230,140
+       C 245,135 255,138 270,135 C 285,132 295,125 310,122
+       C 325,119 335,122 350,120 C 365,118 375,112 390,110
+       C 405,108 415,112 430,110 C 445,108 450,100 465,98
+       C 480,96 490,100 505,98 C 520,96 525,88 540,86
+       C 555,84 568,88 582,92 C 596,96 605,105 618,112
+       C 631,119 640,128 652,138 C 664,148 670,160 680,170
+       C 690,180 698,190 705,202 C 712,214 715,228 712,240
+       C 709,252 700,260 692,268 C 684,276 675,282 665,288
+       C 655,294 644,298 632,300 C 620,302 608,300 596,298
+       C 584,296 572,292 560,290 C 548,288 536,288 524,290
+       C 512,292 500,298 488,300 C 476,302 464,300 452,296
+       C 440,292 428,285 416,280 C 404,275 392,272 380,270
+       C 368,268 356,268 344,270 C 332,272 320,278 308,282
+       C 296,286 284,288 272,286 C 260,284 248,278 236,274
+       C 224,270 212,268 200,270 C 188,272 176,278 165,282
+       C 154,286 143,288 133,284 C 123,280 115,270 108,260
+       C 101,250 97,238 92,228 C 87,218 80,210 60,200 Z"/>
+</svg>
+  <div class="hero-c">
+    <div class="htag">GADM 4.1 · WGS84 · Poligon Centroid</div>
+    <h1>Türkiye'nin Tam <em>Coğrafi Merkezi</em></h1>
+    <p class="hdesc">Eşrefpaşa, Yozgat — GADM 4.1 il sınır poligonunun geometrik merkezi.</p>
+    <div class="cbox">
+      <div class="ci"><div class="l">Enlem</div><div class="v">39.245472°N</div></div>
+      <div class="ci"><div class="l">Boylam</div><div class="v">35.487361°E</div></div>
     </div>
-    <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
-      <a class="btn btn-g" href="https://www.google.com/maps?q=39.245472,35.487361" target="_blank" rel="noopener" style="background:#E8192C;color:#fff;border:none">Haritada Gör</a>
+    <div class="hbtns">
+      <a class="btn btn-r" href="https://www.google.com/maps?q=39.245472,35.487361" target="_blank" rel="noopener">Haritada Gör</a>
       <a class="btn btn-g" href="iller.html">81 İlin Merkezi</a>
       <a class="btn btn-gh" href="veri.html">Veri & API</a>
     </div>
   </div>
 </div>
-
-<div style="background:#100505;border-top:1px solid #281010;border-bottom:1px solid #281010;padding:1.4rem 1.5rem">
-  <div style="max-width:900px;margin:0 auto;display:grid;
-       grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.7rem;text-align:center">
-    <div><div style="font-size:1.45rem;font-weight:700;color:#F5C842;font-family:'Courier New',monospace">39.245472°</div><div style="font-size:.6rem;color:#9a8878;text-transform:uppercase;margin-top:.12rem">Enlem (N)</div></div>
-    <div><div style="font-size:1.45rem;font-weight:700;color:#F5C842;font-family:'Courier New',monospace">35.487361°</div><div style="font-size:.6rem;color:#9a8878;text-transform:uppercase;margin-top:.12rem">Boylam (E)</div></div>
-    <div><div style="font-size:1.45rem;font-weight:700;color:#F5C842;font-family:'Courier New',monospace">81</div><div style="font-size:.6rem;color:#9a8878;text-transform:uppercase;margin-top:.12rem">İl Hesaplandı</div></div>
-    <div><div style="font-size:1.45rem;font-weight:700;color:#F5C842;font-family:'Courier New',monospace">929</div><div style="font-size:.6rem;color:#9a8878;text-transform:uppercase;margin-top:.12rem">İlçe Hesaplandı</div></div>
-    <div><div style="font-size:1.45rem;font-weight:700;color:#F5C842;font-family:'Courier New',monospace">GADM 4.1</div><div style="font-size:.6rem;color:#9a8878;text-transform:uppercase;margin-top:.12rem">Veri Kaynağı</div></div>
+<div class="stats">
+  <div class="sg">
+    <div><div class="sn">39.245472°</div><div class="sl">Enlem (N)</div></div>
+    <div><div class="sn">35.487361°</div><div class="sl">Boylam (E)</div></div>
+    <div><div class="sn">81</div><div class="sl">İl Hesaplandı</div></div>
+    <div><div class="sn">929</div><div class="sl">İlçe Hesaplandı</div></div>
+    <div><div class="sn">GADM 4.1</div><div class="sl">Veri Kaynağı</div></div>
   </div>
 </div>
-
-<div style="max-width:1050px;margin:2rem auto;padding:0 1.5rem;
-     display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem">
-  <a href="iller.html" style="text-decoration:none;background:#160808;border:1px solid #281010;
-     border-radius:10px;padding:1.2rem;display:flex;flex-direction:column;gap:.3rem;
-     transition:border-color .15s" onmouseover="this.style.borderColor='#E8192C'" onmouseout="this.style.borderColor='#281010'">
-    <div style="font-size:.88rem;font-weight:700;color:#ede8de">81 İl Coğrafi Merkezi</div>
-    <div style="font-size:.76rem;color:#9a8878;line-height:1.5">GADM poligon centroid. Harita, koordinat tablosu, ilçe geçişleri.</div>
-    <div style="font-size:.72rem;color:#E8192C;display:flex;align-items:center;gap:.3rem;margin-top:auto;padding-top:.4rem">İncele <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+<div class="cards">
+  <a class="card" href="iller.html">
+    <div class="card-title">81 İl Coğrafi Merkezi</div>
+    <div class="card-desc">GADM poligon centroid. İle tıklayınca il sınırı, ilçe sınırları ve centroid pin gösterilir.</div>
+    <div class="card-link">İncele <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
   </a>
-  <a href="ilceler.html" style="text-decoration:none;background:#160808;border:1px solid #281010;
-     border-radius:10px;padding:1.2rem;display:flex;flex-direction:column;gap:.3rem;
-     transition:border-color .15s" onmouseover="this.style.borderColor='#E8192C'" onmouseout="this.style.borderColor='#281010'">
-    <div style="font-size:.88rem;font-weight:700;color:#ede8de">929 İlçe Coğrafi Merkezi</div>
-    <div style="font-size:.76rem;color:#9a8878;line-height:1.5">İl seçerek ilçe arama, harita üzerinde centroid noktaları.</div>
-    <div style="font-size:.72rem;color:#E8192C;display:flex;align-items:center;gap:.3rem;margin-top:auto;padding-top:.4rem">İncele <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+  <a class="card" href="ilceler.html">
+    <div class="card-title">929 İlçe Coğrafi Merkezi</div>
+    <div class="card-desc">İl seçerek ilçe sınırları ve centroid noktaları harita üzerinde görüntülenir.</div>
+    <div class="card-link">İncele <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
   </a>
-  <a href="yontem.html" style="text-decoration:none;background:#160808;border:1px solid #281010;
-     border-radius:10px;padding:1.2rem;display:flex;flex-direction:column;gap:.3rem;
-     transition:border-color .15s" onmouseover="this.style.borderColor='#E8192C'" onmouseout="this.style.borderColor='#281010'">
-    <div style="font-size:.88rem;font-weight:700;color:#ede8de">Hesaplama Yöntemi</div>
-    <div style="font-size:.76rem;color:#9a8878;line-height:1.5">GADM vs Nominatim, Shoelace formülü, akademik kaynak.</div>
-    <div style="font-size:.72rem;color:#E8192C;display:flex;align-items:center;gap:.3rem;margin-top:auto;padding-top:.4rem">Oku <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+  <a class="card" href="yontem.html">
+    <div class="card-title">Hesaplama Yöntemi</div>
+    <div class="card-desc">GADM vs Nominatim farkı, Shoelace formülü, Shapely, Ankara örneği.</div>
+    <div class="card-link">Oku <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
   </a>
-  <a href="veri.html" style="text-decoration:none;background:#160808;border:1px solid #281010;
-     border-radius:10px;padding:1.2rem;display:flex;flex-direction:column;gap:.3rem;
-     transition:border-color .15s" onmouseover="this.style.borderColor='#E8192C'" onmouseout="this.style.borderColor='#281010'">
-    <div style="font-size:.88rem;font-weight:700;color:#ede8de">Veri & API</div>
-    <div style="font-size:.76rem;color:#9a8878;line-height:1.5">JSON/CSV indir, raw GitHub API, Python + JS örnekleri.</div>
-    <div style="font-size:.72rem;color:#E8192C;display:flex;align-items:center;gap:.3rem;margin-top:auto;padding-top:.4rem">İncele <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+  <a class="card" href="veri.html">
+    <div class="card-title">Veri & API</div>
+    <div class="card-desc">JSON/CSV indirme, raw GitHub API, Python ve JavaScript kod örnekleri.</div>
+    <div class="card-link">İncele <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
   </a>
 </div>
-
+<footer>
+<div class="ffl">
+  <a href="index.html">Ana Sayfa</a><a href="iller.html">81 İl</a>
+  <a href="ilceler.html">İlçeler</a><a href="yontem.html">Yöntem</a>
+  <a href="veri.html">Veri & API</a>
+  <a href="https://github.com/turkiyeninortasi" target="_blank">GitHub</a>
+  <a href="https://middleofcountries.github.io" target="_blank">Middle of Countries</a>
+</div>
+<p>Türkiye'nin Ortası Projesi · GADM 4.1 · MIT Lisansı</p>
+</footer>
 <script>
 (function(){
   var cvs=document.getElementById('cvs');
@@ -179,12 +238,9 @@ footer a{color:var(--mu);text-decoration:none;transition:color .15s}footer a:hov
     var h=cvs.parentElement;
     cvs.width=h.offsetWidth||window.innerWidth;
     cvs.height=h.offsetHeight||Math.round(window.innerHeight*.92);
-    A=P.map(function(p,i){return{
-      sx:p[0]*cvs.width,sy:p[1]*cvs.height,
-      tx:cvs.width*.5,ty:cvs.height*.46,
-      r:R[i%R.length],h:.003+Math.random()*.003,
-      f:Math.random()*Math.PI*2,k:.8+Math.random()*.7
-    };});
+    A=P.map(function(p,i){return{sx:p[0]*cvs.width,sy:p[1]*cvs.height,
+      tx:cvs.width*.5,ty:cvs.height*.46,r:R[i%R.length],
+      h:.003+Math.random()*.003,f:Math.random()*Math.PI*2,k:.8+Math.random()*.7};});
   }
   function draw(){
     ctx.clearRect(0,0,cvs.width,cvs.height);t+=.016;
@@ -213,16 +269,5 @@ footer a{color:var(--mu);text-decoration:none;transition:color .15s}footer a:hov
   setTimeout(start,100);
 })();
 </script>
-
-<footer>
-<div class="ffl">
-  <a href="index.html">Ana Sayfa</a><a href="iller.html">81 İl</a>
-  <a href="ilceler.html">İlçeler</a><a href="yontem.html">Yöntem</a>
-  <a href="veri.html">Veri & API</a>
-  <a href="https://github.com/turkiyeninortasi" target="_blank">GitHub</a>
-  <a href="https://middleofcountries.github.io" target="_blank">Middle of Countries</a>
-</div>
-<p>Türkiye'nin Ortası Projesi · GADM 4.1 · MIT Lisansı</p>
-</footer>
 </body>
 </html>
