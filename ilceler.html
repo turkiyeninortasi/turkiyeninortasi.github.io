@@ -273,7 +273,7 @@ function ilSec(ilAdi){
   // İl sınırı kırmızı
   var ilFeat=gjIL.features.find(function(f){return f.properties.il===ilAdi;});
   if(ilFeat){
-    aktifIlLayer=L.geoJSON(ilFeat,{style:{color:'#E8192C',weight:2.5,fillColor:'#E8192C',fillOpacity:.08}}).addTo(map);
+    aktifIlLayer=L.geoJSON(ilFeat,{style:{color:'#FF6B2B',weight:2.5,fillColor:'#FF6B2B',fillOpacity:.1}}).addTo(map);
     map.fitBounds(aktifIlLayer.getBounds(),{padding:[30,30],animate:true,duration:.6});
   }
 
