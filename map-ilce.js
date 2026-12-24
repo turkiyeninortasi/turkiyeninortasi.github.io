@@ -154,9 +154,12 @@
   };
 
   // Dropdown
-  document.getElementById('il-sec').addEventListener('change', function() {
-    secIl(this.value);
-  });
+  // Dropdown — hem addEventListener hem global (onchange için)
+  window.ilcelerSecIl = secIl;
+  var selEl = document.getElementById('il-sec');
+  if (selEl) {
+    selEl.addEventListener('change', function() { secIl(this.value); });
+  }
 
   // Arama
   document.getElementById('ilce-ara').addEventListener('input', function() {
