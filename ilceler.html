@@ -98,6 +98,24 @@ footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
   white-space:nowrap;
   pointer-events:none;
 }
+
+/* Mobil uyum */
+@media (max-width: 600px) {
+  nav { padding: 0 .8rem; }
+  .nl a { padding: .3rem .4rem; font-size: .72rem; }
+  .ph h1 { font-size: 1.4rem; }
+  #map { height: 320px !important; }
+  .fr { padding: .6rem .8rem; }
+  .fi { font-size: .75rem; padding: .4rem .6rem; }
+  .ig { grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .ik { padding: .6rem .7rem; }
+  .ik-ad { font-size: .82rem; }
+  .map-info { max-width: calc(100vw - 40px); font-size: .7rem; }
+  .leaflet-popup-content { margin: .5rem .7rem; }
+}
+@media (max-width: 400px) {
+  .ig { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
