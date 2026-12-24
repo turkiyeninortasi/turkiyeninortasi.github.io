@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>İlçe Coğrafi Merkezleri | GADM 4.1 | Türkiye'nin Ortası</title>
-<meta name="description" content="Türkiye 929 ilçenin GADM 4.1 poligon centroid koordinatları.">
+<meta name="description" content="Türkiye 929 ilçenin GADM 4.1 poligon centroid koordinatları. Harita üzerinde tüm ilçe sınırları.">
 <link rel="canonical" href="https://turkiyeninortasi.github.io/ilceler.html">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>*{box-sizing:border-box;margin:0;padding:0}
@@ -76,8 +76,28 @@ footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
 .leaflet-tooltip{background:#160808;border:1px solid #281010;color:#ede8de;font-size:.7rem;padding:.18rem .5rem;border-radius:4px;white-space:nowrap}
 @keyframes merkez-pulse{0%,100%{box-shadow:0 0 0 4px rgba(232,25,44,.3),0 0 18px rgba(232,25,44,.7)}50%{box-shadow:0 0 0 8px rgba(232,25,44,.1),0 0 28px rgba(232,25,44,.5)}}
 @keyframes ilce-pulse{0%,100%{box-shadow:0 0 0 3px rgba(245,200,66,.3),0 0 14px rgba(245,200,66,.7)}50%{box-shadow:0 0 0 6px rgba(245,200,66,.1),0 0 20px rgba(245,200,66,.5)}}
-.leaflet-tooltip-ilce{background:#160808;border:1px solid #281010;color:#F5C842;
-  font-size:.78rem;font-weight:600;padding:.2rem .55rem;border-radius:5px;white-space:nowrap;}
+.leaflet-tooltip-ilce{
+  background:rgba(8,3,3,.9);
+  border:1px solid #F5C842;
+  color:#F5C842;
+  font-size:.78rem;
+  font-weight:600;
+  padding:.25rem .6rem;
+  border-radius:5px;
+  white-space:nowrap;
+  pointer-events:none;
+}
+.leaflet-tooltip-il{
+  background:rgba(8,3,3,.9);
+  border:1px solid #FF6B2B;
+  color:#FF6B2B;
+  font-size:.8rem;
+  font-weight:700;
+  padding:.25rem .6rem;
+  border-radius:5px;
+  white-space:nowrap;
+  pointer-events:none;
+}
 </style>
 </head>
 <body>
@@ -85,11 +105,11 @@ footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
 <div class="ph">
   <div class="stag">GADM 4.1 · 929 İlçe · Poligon Centroid</div>
   <h1>İlçe Coğrafi Merkezleri</h1>
-  <p>İl seçin — üzerine gelin ilçe adı görün, tıklayın koordinat gelsin.</p>
+  <p>Üzerine gelin ilçe adı görün — tıklayın koordinat ve harita linki gelsin.</p>
 </div>
 <div class="mw">
   <div class="map-box">
-    <div id="map" style="height:520px;width:100%"></div>
+    <div id="map" style="height:580px;width:100%"></div>
     <div class="map-info gizli" id="map-info">
       <div class="mi-adi" id="mi-adi"></div>
       <div class="mi-koord" id="mi-koord"></div>
@@ -97,14 +117,14 @@ footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
     </div>
   </div>
 </div>
-<div class="legend">
+<div class="legend" style="margin-top:.5rem">
   <div class="leg-item"><div class="leg-box" style="background:#FF6B2B"></div>İl sınırı</div>
   <div class="leg-item"><div class="leg-box" style="background:#F5C842;height:2px"></div>İlçe sınırları</div>
-  <div class="leg-item"><div style="width:10px;height:10px;background:#F5C842;border:2px solid #E8192C;border-radius:50%"></div>Centroid</div>
+  <div class="leg-item"><div style="width:10px;height:10px;background:#F5C842;border:2px solid #E8192C;border-radius:50%"></div>Seçili ilçe</div>
 </div>
 <div class="fr">
-  <select class="fi" id="il-sec" onchange="window.ilcelerSecIl&&window.ilcelerSecIl(this.value)">
-    <option value="">— İl Seçin —</option>
+  <select class="fi" id="il-sec" onchange="window._ilcelerSecIl(this.value)">
+    <option value="">— Tüm İlçeler (Türkiye) —</option>
     <option value="Adana">Adana</option>
 <option value="Adıyaman">Adıyaman</option>
 <option value="Afyonkarahisar">Afyonkarahisar</option>
@@ -189,9 +209,10 @@ footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
   </select>
   <div style="position:relative;display:flex;align-items:center;flex:1;min-width:140px">
     <span style="position:absolute;left:.65rem;color:#9a8878;pointer-events:none;line-height:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-    <input class="fi" id="ilce-ara" style="padding-left:2rem;width:100%" type="search" placeholder="İlçe ara…">
+    <input class="fi" id="ilce-ara" style="padding-left:2rem;width:100%" type="search"
+           placeholder="İlçe ara…" oninput="window._ilcelerAra(this.value)">
   </div>
-  <span class="fl" id="sayi">— ilçe</span>
+  <span class="fl" id="sayi">929 ilçe</span>
   <a style="text-decoration:none;background:rgba(255,255,255,.05);color:#9a8878;border:1px solid #281010;padding:.42rem .8rem;border-radius:7px;font-size:.74rem" href="iller.html">← İller</a>
 </div>
 <div class="gw"><div class="ig" id="grid"></div></div>
