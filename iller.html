@@ -181,16 +181,16 @@ function initMap(){
     gjIL = gj;
     // Tüm il sınırlarını soluk göster
     L.geoJSON(gj,{
-      style:function(){return{color:'#3a1515',weight:1,fillColor:'#1a0808',fillOpacity:.3};},
+      style:function(){return{color:'#FF6B2B',weight:1,fillColor:'#2a1200',fillOpacity:.15};},
       onEachFeature: function(feat,layer){
         layer.on('click', function(){ ilSec(feat.properties.il); });
         layer.on('mouseover', function(){
           if(aktifIl===feat.properties.il)return;
-          layer.setStyle({color:'#5a2020',weight:1.5,fillOpacity:.4});
+          layer.setStyle({color:'#FF8C42',weight:2,fillOpacity:.22});
         });
         layer.on('mouseout', function(){
           if(aktifIl===feat.properties.il)return;
-          layer.setStyle({color:'#3a1515',weight:1,fillOpacity:.3});
+          layer.setStyle({color:'#FF6B2B',weight:1,fillOpacity:.15});
         });
       }
     }).addTo(map);
@@ -221,7 +221,7 @@ function ilSec(ilAdi){
   var ilFeat = gjIL.features.find(function(f){return f.properties.il===ilAdi;});
   if(ilFeat){
     aktifIlLayer = L.geoJSON(ilFeat,{
-      style:{color:'#E8192C',weight:2.5,fillColor:'#E8192C',fillOpacity:.12,dashArray:null}
+      style:{color:'#FF6B2B',weight:2.5,fillColor:'#FF6B2B',fillOpacity:.12,dashArray:null}
     }).addTo(map);
     // Bounds'a zoom
     var bounds = aktifIlLayer.getBounds();
