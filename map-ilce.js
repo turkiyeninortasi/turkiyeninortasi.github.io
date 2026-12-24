@@ -1,6 +1,11 @@
 // map-ilce.js — ilceler.html harita kodu
+// ILCELER_VERI, GJ_IL_URL, GJ_ILCE_URL parent sayfada tanımlı
+// Leaflet de parent sayfada yüklendi — L garantili
+
 (function() {
   if (typeof L === 'undefined') { console.error('Leaflet yok!'); return; }
+  var mapEl = document.getElementById('map');
+  if (!mapEl) { console.error('#map yok!'); return; }
 
   var map = L.map('map', {center: [39.1, 35.5], zoom: 6, scrollWheelZoom: true});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -18,7 +23,11 @@
     .then(function(gj) {
       gjILCE = gj;
       var hash = decodeURIComponent(window.location.hash.replace('#', ''));
-      if (hash) { document.getElementById('il-sec').value = hash; window.ilSec(hash); }
+      if (hash) {
+        var sel = document.getElementById('il-sec');
+        if (sel) sel.value = hash;
+        secIl(hash);
+      }
     })
     .catch(function(e) { console.error('ILCE GJ:', e); });
 
@@ -30,11 +39,12 @@
     digerPinler = [];
   }
 
-  window.ilSec = function(ilAdi) {
-    if (!gjILCE) { setTimeout(function() { window.ilSec(ilAdi); }, 400); return; }
+  function secIl(ilAdi) {
+    if (!gjILCE) { setTimeout(function() { secIl(ilAdi); }, 400); return; }
     temizle();
     if (!ilAdi) return;
 
+    // İl sınırı — turuncu
     if (gjIL) {
       var ilFeat = gjIL.features.find(function(f) { return f.properties.il === ilAdi; });
       if (ilFeat) {
@@ -45,86 +55,117 @@
       }
     }
 
-    var ilceler = gjILCE.features.filter(function(f) { return f.properties.il === ilAdi; });
-    aktifIlceLayer = L.geoJSON({type: 'FeatureCollection', features: ilceler}, {
-      style: {color: '#3a8a3a', weight: 1.5, fillColor: 'transparent', fillOpacity: 0},
-      onEachFeature: function(feat, layer) {
-        layer.on('click', function(e) {
-          L.DomEvent.stopPropagation(e);
-          window.ilceTikla(feat.properties.ilce, ilAdi);
-        });
-        layer.on('mouseover', function() { layer.setStyle({fillColor: '#3a8a3a', fillOpacity: 0.18, color: '#5aaa5a', weight: 2}); });
-        layer.on('mouseout',  function() { layer.setStyle({fillColor: 'transparent', fillOpacity: 0, color: '#3a8a3a', weight: 1.5}); });
-      }
-    }).addTo(map);
+    // İlçe sınırları — sarı, tooltip + tıklanabilir
+    var ilceFeatler = gjILCE.features.filter(function(f) { return f.properties.il === ilAdi; });
+    if (ilceFeatler.length > 0) {
+      aktifIlceLayer = L.geoJSON({type: 'FeatureCollection', features: ilceFeatler}, {
+        style: {color: '#F5C842', weight: 1.5, fillColor: 'transparent', fillOpacity: 0, opacity: 0.7},
+        onEachFeature: function(feat, layer) {
+          var ilceAdi = feat.properties.ilce;
+          var ilce = ILCELER_VERI.find(function(x) { return x.ilce === ilceAdi && x.il === ilAdi; });
 
+          // Tooltip — üzerine gelince ilçe adı
+          layer.bindTooltip(ilceAdi, {
+            permanent: false,
+            direction: 'center',
+            className: 'leaflet-tooltip-ilce',
+            opacity: 1
+          });
+
+          layer.on('click', function(e) {
+            L.DomEvent.stopPropagation(e);
+            if (aktifPin) { map.removeLayer(aktifPin); aktifPin = null; }
+            if (ilce) {
+              var ico = L.divIcon({className: '', iconSize: [14, 14], iconAnchor: [7, 7],
+                html: '<div style="width:14px;height:14px;background:#F5C842;border:2.5px solid #E8192C;border-radius:50%;box-shadow:0 0 10px rgba(245,200,66,.8)"></div>'});
+              aktifPin = L.marker([ilce.lat, ilce.lon], {icon: ico}).addTo(map)
+                .bindPopup(
+                  '<b style="color:#F5C842;font-size:.9rem">' + ilceAdi + '</b><br>' +
+                  '<span style="color:#9a8878;font-size:.8rem">' + ilAdi + '</span><br>' +
+                  '<span style="font-family:monospace;font-size:.86rem">' + ilce.lat.toFixed(6) + '&deg;N, ' + ilce.lon.toFixed(6) + '&deg;E</span><br>' +
+                  '<i style="font-size:.78rem;color:#9a8878">GADM 4.1 Poligon Centroid</i><br>' +
+                  '<a href="' + ilce.gm + '" target="_blank" style="color:#E8192C;font-size:.78rem">Google Maps &#x2197;</a>',
+                  {autoPan: true}
+                ).openPopup();
+              document.getElementById('mi-adi').textContent = ilceAdi + ' (' + ilAdi + ')';
+              document.getElementById('mi-koord').textContent = ilce.lat.toFixed(6) + '°N, ' + ilce.lon.toFixed(6) + '°E';
+              document.getElementById('map-info').classList.remove('gizli');
+            }
+            aktifIlceLayer.eachLayer(function(l) {
+              if (l === layer) {
+                l.setStyle({color: '#F5C842', weight: 2.5, fillColor: '#F5C842', fillOpacity: 0.18});
+              } else {
+                l.setStyle({color: '#F5C842', weight: 1.5, fillColor: 'transparent', fillOpacity: 0, opacity: 0.7});
+              }
+            });
+          });
+
+          layer.on('mouseover', function() {
+            layer.setStyle({fillColor: '#F5C842', fillOpacity: 0.1, weight: 2, opacity: 1});
+          });
+          layer.on('mouseout', function() {
+            layer.setStyle({fillColor: 'transparent', fillOpacity: 0, color: '#F5C842', weight: 1.5, opacity: 0.7});
+          });
+        }
+      }).addTo(map);
+    }
+
+    // Küçük centroid pinleri
     ILCELER_VERI.filter(function(x) { return x.il === ilAdi; }).forEach(function(ilce) {
       var ico = L.divIcon({className: '', iconSize: [8, 8], iconAnchor: [4, 4],
         html: '<div style="width:8px;height:8px;background:#F5C842;border:1.5px solid #E8192C;border-radius:50%;opacity:.85"></div>'});
       var m = L.marker([ilce.lat, ilce.lon], {icon: ico, title: ilce.ilce}).addTo(map);
-      m.bindTooltip(ilce.ilce, {permanent: false, direction: 'top', offset: [0, -6]});
       digerPinler.push(m);
     });
 
     renderGrid(ILCELER_VERI.filter(function(x) { return x.il === ilAdi; }));
-  };
-
-  window.ilceTikla = function(ilceAdi, ilAdi) {
-    if (aktifIlceLayer) { map.removeLayer(aktifIlceLayer); aktifIlceLayer = null; }
-    if (aktifPin)       { map.removeLayer(aktifPin);       aktifPin = null; }
-
-    if (gjILCE) {
-      var feat = gjILCE.features.find(function(f) {
-        return f.properties.ilce === ilceAdi && f.properties.il === ilAdi;
-      });
-      if (feat) {
-        aktifIlceLayer = L.geoJSON(feat, {
-          style: {color: '#F5C842', weight: 2.5, fillColor: '#F5C842', fillOpacity: 0.18}
-        }).addTo(map);
-        map.fitBounds(aktifIlceLayer.getBounds(), {padding: [50, 50], animate: true, duration: 0.5});
-      }
-    }
-
-    var ilce = ILCELER_VERI.find(function(x) { return x.ilce === ilceAdi && x.il === ilAdi; });
-    if (ilce) {
-      var ico = L.divIcon({className: '', iconSize: [16, 16], iconAnchor: [8, 8],
-        html: '<div style="width:16px;height:16px;background:#F5C842;border:3px solid #E8192C;border-radius:50%;animation:ilce-pulse 1.5s infinite"></div>'});
-      aktifPin = L.marker([ilce.lat, ilce.lon], {icon: ico}).addTo(map)
-        .bindPopup('<b style="color:#F5C842">' + ilceAdi + '</b><br>' +
-          '<small style="color:#9a8878">' + ilAdi + '</small><br>' +
-          '<span style="font-family:monospace;font-size:.85em">' + ilce.lat.toFixed(6) + '°N, ' + ilce.lon.toFixed(6) + '°E</span><br>' +
-          '<i style="font-size:.78em;color:#9a8878">GADM 4.1 Poligon Centroid</i><br>' +
-          '<a href="' + ilce.gm + '" target="_blank" style="color:#E8192C;font-size:.78em">Google Maps ↗</a>')
-        .openPopup();
-      document.getElementById('mi-adi').textContent = ilceAdi + ' — ' + ilAdi;
-      document.getElementById('mi-koord').textContent = ilce.lat.toFixed(6) + '°N, ' + ilce.lon.toFixed(6) + '°E';
-      document.getElementById('map-info').classList.remove('gizli');
-    }
-
-    document.querySelectorAll('.ik').forEach(function(el) {
-      el.classList.toggle('aktif', el.dataset.ilce === ilceAdi);
-    });
-    document.querySelector('.mw').scrollIntoView({behavior: 'smooth', block: 'start'});
-  };
+  }
 
   function renderGrid(lst) {
     document.getElementById('sayi').textContent = lst.length + ' ilçe';
     document.getElementById('grid').innerHTML = lst.map(function(ilce) {
-      var il = ilce.il.replace(/'/g, "\'"), ilcen = ilce.ilce.replace(/'/g, "\'");
-      return '<div class="ik" data-ilce="' + ilce.ilce + '" onclick="ilceTikla(\'' + ilcen + '\',\'' + il + '\')">' +
+      var lat = ilce.lat, lon = ilce.lon;
+      return '<div class="ik" onclick="kartTikla(\'' + ilce.ilce.replace(/'/g, "\\'") + '\',\'' + ilce.il.replace(/'/g, "\\'") + '\',' + lat + ',' + lon + ',\'' + ilce.gm + '\')">' +
         '<div class="ik-ad">' + ilce.ilce + '</div>' +
         '<div style="font-size:.66rem;color:var(--mu);margin-bottom:.12rem">' + ilce.il + '</div>' +
-        '<div class="ik-kr">' + ilce.lat.toFixed(5) + '°N &nbsp;' + ilce.lon.toFixed(5) + '°E</div>' +
+        '<div class="ik-kr">' + lat.toFixed(5) + '&deg;N &nbsp;' + lon.toFixed(5) + '&deg;E</div>' +
         '<div class="ik-lnk"><a href="' + ilce.gm + '" target="_blank" onclick="event.stopPropagation()">Google Maps</a></div>' +
         '</div>';
     }).join('');
   }
 
-  window.araIlce = function(q) {
+  window.kartTikla = function(ilceAdi, ilAdi, lat, lon, gm) {
+    if (aktifPin) { map.removeLayer(aktifPin); aktifPin = null; }
+    var ico = L.divIcon({className: '', iconSize: [14, 14], iconAnchor: [7, 7],
+      html: '<div style="width:14px;height:14px;background:#F5C842;border:2.5px solid #E8192C;border-radius:50%;box-shadow:0 0 10px rgba(245,200,66,.8)"></div>'});
+    aktifPin = L.marker([lat, lon], {icon: ico}).addTo(map)
+      .bindPopup(
+        '<b style="color:#F5C842;font-size:.9rem">' + ilceAdi + '</b><br>' +
+        '<span style="color:#9a8878;font-size:.8rem">' + ilAdi + '</span><br>' +
+        '<span style="font-family:monospace;font-size:.86rem">' + lat.toFixed(6) + '&deg;N, ' + lon.toFixed(6) + '&deg;E</span><br>' +
+        '<a href="' + gm + '" target="_blank" style="color:#E8192C;font-size:.78rem">Google Maps &#x2197;</a>',
+        {autoPan: true}
+      ).openPopup();
+    map.setView([lat, lon], 11, {animate: true, duration: 0.5});
+    document.getElementById('mi-adi').textContent = ilceAdi + ' (' + ilAdi + ')';
+    document.getElementById('mi-koord').textContent = lat.toFixed(6) + '°N, ' + lon.toFixed(6) + '°E';
+    document.getElementById('map-info').classList.remove('gizli');
+    document.querySelector('.mw').scrollIntoView({behavior: 'smooth', block: 'start'});
+  };
+
+  // Dropdown
+  document.getElementById('il-sec').addEventListener('change', function() {
+    secIl(this.value);
+  });
+
+  // Arama
+  document.getElementById('ilce-ara').addEventListener('input', function() {
+    var q = this.value;
     var il = document.getElementById('il-sec').value;
     var src = il ? ILCELER_VERI.filter(function(x) { return x.il === il; }) : ILCELER_VERI;
     renderGrid(q ? src.filter(function(x) {
       return x.ilce.toLowerCase().indexOf(q.toLowerCase()) > -1;
     }) : src);
-  };
+  });
+
 })();
