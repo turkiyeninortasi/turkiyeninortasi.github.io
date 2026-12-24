@@ -7,7 +7,6 @@
 <meta name="description" content="İl seçip ilçelere tıklayarak ilçe sınırı ve centroid noktasını haritada görün. GADM 4.1.">
 <link rel="canonical" href="https://turkiyeninortasi.github.io/ilceler.html">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--k:#E8192C;--a:#F5C842;--bg:#080303;--s1:#100505;--s2:#160808;
@@ -364,18 +363,12 @@ function araIlce(q){
 }
 
 
-var _mapReady=false;
-function tryInitMap(){
-  if(_mapReady)return;
-  if(typeof L==='undefined'){setTimeout(tryInitMap,300);return;}
-  var el=document.getElementById('map');
-  if(!el||el.offsetHeight<10){setTimeout(tryInitMap,300);return;}
-  _mapReady=true;
-  initMap();
-}
-document.addEventListener('DOMContentLoaded',function(){setTimeout(tryInitMap,200);});
-window.addEventListener('load',function(){setTimeout(tryInitMap,100);});
-setTimeout(tryInitMap,1200);
+window.onload = function() {
+  var el = document.getElementById('map');
+  if (el && el.offsetHeight > 0 && typeof L !== 'undefined') {
+    initMap();
+  }
+};
 
 
 // Leaflet tooltip dark stili
@@ -393,5 +386,6 @@ document.head.appendChild(s);
 </div>
 <p>Türkiye'nin Ortası Projesi · GADM 4.1 · MIT Lisansı</p>
 </footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </body>
 </html>
