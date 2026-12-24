@@ -1,3 +1,18 @@
+
+function ilPopupPaylasim(ilAdi, lat, lon, gm) {
+  var metin = ilAdi + ' — ' + lat.toFixed(6) + '°N, ' + lon.toFixed(6) + '°E | Türkiye\'nin Ortası';
+  var url   = encodeURIComponent('https://turkiyeninortasi.github.io/iller.html');
+  var text  = encodeURIComponent(metin);
+  return '<div style="margin-top:.7rem;padding-top:.6rem;border-top:1px solid #281010">' +
+    '<div style="font-size:.7rem;color:#9a8878;margin-bottom:.45rem">Paylaş / Share</div>' +
+    '<div style="display:flex;gap:.4rem;flex-wrap:wrap">' +
+    '<a href="https://wa.me/?text=' + text + '%20' + url + '" target="_blank" style="display:inline-flex;align-items:center;gap:.25rem;background:#25D366;color:#fff;padding:.28rem .6rem;border-radius:5px;font-size:.7rem;text-decoration:none;font-weight:600">WhatsApp</a>' +
+    '<a href="https://twitter.com/intent/tweet?text=' + text + '&url=' + url + '" target="_blank" style="display:inline-flex;align-items:center;gap:.25rem;background:#000;color:#fff;padding:.28rem .6rem;border-radius:5px;font-size:.7rem;text-decoration:none;font-weight:600">X</a>' +
+    '<a href="https://www.linkedin.com/sharing/share-offsite/?url=' + url + '" target="_blank" style="display:inline-flex;align-items:center;gap:.25rem;background:#0A66C2;color:#fff;padding:.28rem .6rem;border-radius:5px;font-size:.7rem;text-decoration:none;font-weight:600">LinkedIn</a>' +
+    '<a href="mailto:?subject=' + encodeURIComponent(ilAdi) + '&body=' + text + '" style="display:inline-flex;align-items:center;gap:.25rem;background:#EA4335;color:#fff;padding:.28rem .6rem;border-radius:5px;font-size:.7rem;text-decoration:none;font-weight:600">Mail</a>' +
+    '<button onclick="navigator.clipboard.writeText(\'' + metin.replace(/'/g,"\\'") + '\').then(function(){this.textContent=\'Kopyalandı ✓\';var b=this;setTimeout(function(){b.textContent=\'Kopyala\';},2000)}.bind(this))" style="display:inline-flex;align-items:center;gap:.25rem;background:rgba(245,200,66,.15);color:#F5C842;border:1px solid rgba(245,200,66,.3);padding:.28rem .6rem;border-radius:5px;font-size:.7rem;cursor:pointer;font-weight:600">Kopyala</button>' +
+    '</div></div>';
+}
 // map-il.js — iller.html harita kodu
 // ILLER_VERI, ILCELER_VERI, GJ_IL_URL, GJ_ILCE_URL parent sayfada tanımlı
 // Leaflet de parent sayfada yüklendi
