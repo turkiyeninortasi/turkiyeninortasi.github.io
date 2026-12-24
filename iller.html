@@ -75,7 +75,21 @@ footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
 .leaflet-control-attribution{background:rgba(8,3,3,.7) !important;color:#555 !important;font-size:.6rem}
 .leaflet-tooltip{background:#160808;border:1px solid #281010;color:#ede8de;font-size:.7rem;padding:.18rem .5rem;border-radius:4px;white-space:nowrap}
 @keyframes merkez-pulse{0%,100%{box-shadow:0 0 0 4px rgba(232,25,44,.3),0 0 18px rgba(232,25,44,.7)}50%{box-shadow:0 0 0 8px rgba(232,25,44,.1),0 0 28px rgba(232,25,44,.5)}}
-@keyframes ilce-pulse{0%,100%{box-shadow:0 0 0 3px rgba(245,200,66,.3),0 0 14px rgba(245,200,66,.7)}50%{box-shadow:0 0 0 6px rgba(245,200,66,.1),0 0 20px rgba(245,200,66,.5)}}</style>
+@keyframes ilce-pulse{0%,100%{box-shadow:0 0 0 3px rgba(245,200,66,.3),0 0 14px rgba(245,200,66,.7)}50%{box-shadow:0 0 0 6px rgba(245,200,66,.1),0 0 20px rgba(245,200,66,.5)}}
+@media (max-width:600px){
+  nav{padding:0 .8rem}
+  .nl a{padding:.3rem .4rem;font-size:.72rem}
+  .ph h1{font-size:1.4rem}
+  #map{height:320px!important}
+  .fr{padding:.6rem .8rem}
+  .fi{font-size:.75rem;padding:.4rem .6rem}
+  .ig{grid-template-columns:1fr 1fr;gap:.5rem}
+  .ik{padding:.6rem .7rem}
+  .ik-ad{font-size:.82rem}
+  .map-info{max-width:calc(100vw - 40px);font-size:.7rem}
+}
+@media(max-width:400px){.ig{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <nav><a class="logo" href="index.html">Türkiye'nin <b>Ortası</b></a><div class="nl"><a href="index.html" class="">Ana Sayfa</a><a href="iller.html" class="on">81 İl</a><a href="ilceler.html" class="">İlçeler</a><a href="yontem.html" class="">Yöntem</a><a href="veri.html" class="">Veri & API</a></div></nav>
