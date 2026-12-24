@@ -1,5 +1,21 @@
 
 function ilPopupPaylasim(ilAdi, lat, lon, gm) {
+  var metin = ilAdi + ' — ' + lat.toFixed(6) + '\u00b0N, ' + lon.toFixed(6) + '\u00b0E | Türkiye\'nin Ortası';
+  var url = encodeURIComponent('https://turkiyeninortasi.github.io/iller.html');
+  var text = encodeURIComponent(metin);
+  return '<div style="margin-top:.7rem;padding-top:.6rem;border-top:1px solid #281010">' +
+    '<div style="font-size:.7rem;color:#9a8878;margin-bottom:.45rem">Paylaş / Share</div>' +
+    '<div style="display:flex;gap:.4rem;flex-wrap:wrap">' +
+    '<a href="https://wa.me/?text=' + text + '%20' + url + '" target="_blank" style="background:#25D366;color:#fff;padding:.28rem .6rem;border-radius:5px;font-size:.7rem;text-decoration:none;font-weight:600">WhatsApp</a>' +
+    '<a href="https://twitter.com/intent/tweet?text=' + text + '&url=' + url + '" target="_blank" style="background:#000;color:#fff;padding:.28rem .6rem;border-radius:5px;font-size:.7rem;text-decoration:none;font-weight:600">X</a>' +
+    '<a href="https://www.linkedin.com/sharing/share-offsite/?url=' + url + '" target="_blank" style="background:#0A66C2;color:#fff;padding:.28rem .6rem;border-radius:5px;font-size:.7rem;text-decoration:none;font-weight:600">LinkedIn</a>' +
+    '<a href="mailto:?subject=' + encodeURIComponent(ilAdi) + '&body=' + text + '" style="background:#EA4335;color:#fff;padding:.28rem .6rem;border-radius:5px;font-size:.7rem;text-decoration:none;font-weight:600">Mail</a>' +
+    '<button onclick="navigator.clipboard.writeText(\'' + metin.replace(/'/g, "\\'") + '\').then(function(){this.textContent=\'Kopyalandı ✓\';var b=this;setTimeout(function(){b.textContent=\'Kopyala\';},2000)}.bind(this))" style="background:rgba(245,200,66,.15);color:#F5C842;border:1px solid rgba(245,200,66,.3);padding:.28rem .6rem;border-radius:5px;font-size:.7rem;cursor:pointer;font-weight:600">Kopyala</button>' +
+    '</div></div>';
+}
+
+
+function ilPopupPaylasim(ilAdi, lat, lon, gm) {
   var metin = ilAdi + ' — ' + lat.toFixed(6) + '°N, ' + lon.toFixed(6) + '°E | Türkiye\'nin Ortası';
   var url   = encodeURIComponent('https://turkiyeninortasi.github.io/iller.html');
   var text  = encodeURIComponent(metin);
@@ -118,7 +134,8 @@ function ilPopupPaylasim(ilAdi, lat, lon, gm) {
           '<span style="font-family:monospace;font-size:.85em">' + il.lat.toFixed(6) + '°N, ' + il.lon.toFixed(6) + '°E</span><br>' +
           '<i style="font-size:.78em;color:#9a8878">GADM 4.1 Poligon Centroid</i><br>' +
           '<a href="' + il.gm + '" target="_blank" style="color:#E8192C;font-size:.78em">Google Maps ↗</a>&nbsp;&nbsp;' +
-          '<a href="ilceler.html#' + encodeURIComponent(ilAdi) + '" style="color:#F5C842;font-size:.78em">İlçeler →</a>',
+          '<a href="ilceler.html#' + encodeURIComponent(ilAdi) + '" style="color:#F5C842;font-size:.78em">İlçeler →</a>' +
+          ilPopupPaylasim(ilAdi, il.lat, il.lon, il.gm),
           {autoPan: true}).openPopup();
 
       document.getElementById('mi-adi').textContent = ilAdi;
