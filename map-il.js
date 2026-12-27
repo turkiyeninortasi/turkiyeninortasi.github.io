@@ -85,12 +85,12 @@ function ilPopupPaylasim(ilAdi, lat, lon, gm) {
         }
       }).addTo(map);
     })
-    .catch(function(e) { console.error('IL GJ:', e); });
+
 
   fetch(GJ_ILCE_URL)
     .then(function(r) { return r.json(); })
     .then(function(gj) { gjILCE = gj; })
-    .catch(function(e) { console.error('ILCE GJ:', e); });
+
 
   window.ilSec = function(ilAdi) {
     aktifIl = ilAdi;
