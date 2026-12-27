@@ -105,29 +105,6 @@ footer a{color:var(--mu);text-decoration:none;transition:color .15s}footer a:hov
   border-radius:5px;color:var(--mu,#9a8878);text-decoration:none;font-size:.78rem;
   transition:all .15s;cursor:pointer}
 .lang-dropdown a:hover,.lang-dropdown a.aktif{color:var(--a,#F5C842);background:rgba(245,200,66,.08)}
-
-/* ── Dil Seçici ── */
-.lang-wrap{position:relative;margin-left:.4rem}
-.lang-toggle{display:flex;align-items:center;gap:.4rem;padding:.3rem .6rem;
-  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
-  border-radius:6px;cursor:pointer;font-size:.78rem;color:var(--mu,#9a8878);
-  white-space:nowrap;user-select:none;transition:all .15s}
-.lang-toggle:hover{color:var(--a,#F5C842);border-color:rgba(245,200,66,.3)}
-.lang-toggle .flag{font-size:.9rem}
-.lang-toggle .caret{width:8px;height:8px;fill:none;stroke:currentColor;stroke-width:2.5;transition:transform .2s}
-.lang-wrap.open .caret{transform:rotate(180deg)}
-.lang-menu{position:absolute;top:calc(100% + 6px);right:0;
-  background:#0d0505;border:1px solid #281010;border-radius:9px;
-  padding:.3rem;min-width:155px;z-index:999;
-  box-shadow:0 8px 28px rgba(0,0,0,.7);
-  display:none;max-height:340px;overflow-y:auto}
-.lang-wrap.open .lang-menu{display:block}
-.lang-menu button{width:100%;display:flex;align-items:center;gap:.5rem;
-  padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;
-  color:#9a8878;font-size:.78rem;cursor:pointer;text-align:left;transition:all .15s}
-.lang-menu button:hover,.lang-menu button.aktif{color:var(--a,#F5C842);background:rgba(245,200,66,.08)}
-.lang-menu button .flag{font-size:.88rem}
-@media(max-width:600px){.lang-menu{right:auto;left:0}}
 </style>
 </head>
 <body>
@@ -196,46 +173,6 @@ GADM Centroid → 39.796°N  32.617°E  (Etimesgut-Polatlı arası — il sını
   <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" style="color:var(--a,#F5C842)">SylAmbar</a> ·
   <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" style="color:var(--mu,#9a8878)">Mustafa Soylu</a>
 </p>
-
-<div style="margin-top:.8rem;padding-top:.7rem;border-top:1px solid rgba(255,255,255,.08);font-size:.68rem;color:#666;line-height:1.9;text-align:left;max-width:860px;margin-left:auto;margin-right:auto">
-  <div style="display:flex;flex-wrap:wrap;gap:.3rem .8rem;margin-bottom:.45rem;justify-content:center">
-    <span style="color:#888;font-size:.66rem;text-transform:uppercase;letter-spacing:1px;width:100%;text-align:center;margin-bottom:.2rem">Kullanılan Teknolojiler · Technologies Used</span>
-    <span>🐍 <a href="https://python.org" target="_blank" style="color:#9a8878">Python 3</a></span>
-    <span>·</span>
-    <span>📦 <a href="https://github.com/mustafa-soylu-full-stack-developer/syl" target="_blank" style="color:#F5C842">SYL</a> — Bilingual scripting language</span>
-    <span>·</span>
-    <span>🗄️ <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" style="color:#F5C842">SylAmbar</a> — JSON document store</span>
-    <span>·</span>
-    <span>🔒 <a href="https://github.com/mustafa-soylu-full-stack-developer/sylsir" target="_blank" style="color:#F5C842">SylSir</a> — Encryption engine</span>
-    <span>·</span>
-    <span>🗺️ <a href="https://leafletjs.com" target="_blank" style="color:#9a8878">Leaflet.js</a> — Interactive maps</span>
-    <span>·</span>
-    <span>📊 <a href="https://gadm.org" target="_blank" style="color:#9a8878">GADM 4.1</a> — Administrative boundaries</span>
-    <span>·</span>
-    <span>🌍 <a href="https://openstreetmap.org" target="_blank" style="color:#9a8878">OpenStreetMap</a> — Map tiles</span>
-    <span>·</span>
-    <span>📐 <a href="https://shapely.readthedocs.io" target="_blank" style="color:#9a8878">Shapely</a> — Polygon centroid</span>
-    <span>·</span>
-    <span>📋 <a href="https://geojson.org" target="_blank" style="color:#9a8878">GeoJSON</a> — Spatial data format</span>
-    <span>·</span>
-    <span>⚡ <a href="https://pages.github.com" target="_blank" style="color:#9a8878">GitHub Pages</a> — Hosting</span>
-  </div>
-  <p style="text-align:center;color:#555">
-    Bu proje <strong style="color:#666">açık kaynaklı (MIT)</strong>, eğitim ve araştırma amaçlıdır.
-    Tüm veri dosyaları serbestçe indirilebilir ve kullanılabilir. ·
-    This project is <strong style="color:#666">open source (MIT)</strong>, for educational and research purposes.
-  </p>
-  <p style="text-align:center;margin-top:.35rem;color:#444">
-    <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" style="color:#F5C842">SYL Ekosistemi</a> geliştirici
-    <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" style="color:#9a8878">Mustafa Soylu</a>'ya teşekkürlerimizle. ·
-    With thanks to <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" style="color:#9a8878">Mustafa Soylu</a> for the SYL Ecosystem.
-  </p>
-  <p style="text-align:center;margin-top:.3rem;color:#444">
-    Koordinat hesabı: GADM 4.1 → Shapely centroid → WGS84 ·
-    Coordinate method: GADM 4.1 → Shapely centroid → WGS84 ·
-    <a href="https://zenodo.org/deposit/25677768" target="_blank" style="color:#666">Zenodo Dataset</a>
-  </p>
-</div>
 </footer>
 <script>
 (function() {
