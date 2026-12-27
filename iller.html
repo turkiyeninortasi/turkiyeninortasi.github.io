@@ -97,14 +97,32 @@ footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
 .ld-spin{width:38px;height:38px;border:3px solid #281010;
   border-top-color:#F5C842;border-radius:50%;animation:ld-spin .8s linear infinite}
 @keyframes ld-spin{to{transform:rotate(360deg)}}
+
+/* Dil seçici */
+.lang-sel{position:relative;display:inline-flex;align-items:center}
+.lang-btn{background:rgba(255,255,255,.07);border:1px solid var(--bd,#281010);
+  border-radius:6px;padding:.3rem .65rem;color:var(--mu,#9a8878);
+  font-size:.75rem;cursor:pointer;display:flex;align-items:center;gap:.35rem;
+  transition:all .15s;white-space:nowrap}
+.lang-btn:hover{color:var(--a,#F5C842);background:rgba(245,200,66,.09)}
+.lang-dropdown{position:absolute;top:calc(100% + 6px);right:0;
+  background:#0d0505;border:1px solid var(--bd,#281010);border-radius:8px;
+  padding:.35rem;min-width:160px;z-index:500;display:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.6);max-height:320px;overflow-y:auto}
+.lang-dropdown.open{display:block}
+.lang-dropdown a{display:flex;align-items:center;gap:.5rem;padding:.35rem .6rem;
+  border-radius:5px;color:var(--mu,#9a8878);text-decoration:none;font-size:.78rem;
+  transition:all .15s;cursor:pointer}
+.lang-dropdown a:hover,.lang-dropdown a.aktif{color:var(--a,#F5C842);background:rgba(245,200,66,.08)}
+@media(max-width:600px){.lang-dropdown{right:auto;left:0}}
 </style>
 </head>
 <body>
 <nav><a class="logo" href="index.html">Türkiye'nin <b>Ortası</b></a><div class="nl"><a href="index.html" class="">Ana Sayfa</a><a href="iller.html" class="on">81 İl</a><a href="ilceler.html" class="">İlçeler</a><a href="yontem.html" class="">Yöntem</a><a href="veri.html" class="">Veri & API</a></div></nav>
 <div class="ph">
   <div class="stag">GADM 4.1 · Poligon Centroid · WGS84</div>
-  <h1>81 İl Coğrafi Merkezi</h1>
-  <p>İle tıklayın — il sınırı, ilçe sınırları ve centroid haritada gösterilir.</p>
+  <h1><span data-i18n="ph_iller_title">81 İl Coğrafi Merkezi</span></h1>
+  <p><span data-i18n="ph_iller_desc">İle tıklayın — il sınırı, ilçe sınırları ve centroid haritada gösterilir.</span></p>
 </div>
 <div class="mw">
   <div class="map-box">
@@ -146,6 +164,631 @@ var GJ_IL_URL = "https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-m
 var GJ_ILCE_URL = "https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/sinirlar_ilce.json";
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+// SylAmbar GeoJSON Cache — harita hızlandırma
+// GeoJSON verilerini localStorage'da önbellekle
+var _CACHE_VERSION = 'tno_v2';
+var _CACHE_TTL = 7 * 24 * 60 * 60 * 1000; // 7 gün
+
+function cacheGet(key) {
+  try {
+    var item = localStorage.getItem(_CACHE_VERSION + '_' + key);
+    if (!item) return null;
+    var parsed = JSON.parse(item);
+    if (Date.now() - parsed.ts > _CACHE_TTL) {
+      localStorage.removeItem(_CACHE_VERSION + '_' + key);
+      return null;
+    }
+    return parsed.data;
+  } catch(e) { return null; }
+}
+
+function cacheSet(key, data) {
+  try {
+    localStorage.setItem(_CACHE_VERSION + '_' + key, JSON.stringify({
+      ts: Date.now(), data: data
+    }));
+  } catch(e) {
+    // localStorage dolu olabilir, temizle
+    try { localStorage.clear(); } catch(e2) {}
+  }
+}
+
+function fetchWithCache(url, cacheKey, cb) {
+  var cached = cacheGet(cacheKey);
+  if (cached) {
+    cb(cached);
+    return;
+  }
+  fetch(url)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      cacheSet(cacheKey, data);
+      cb(data);
+    })
+    .catch(function(e) { console.error('Fetch hata:', url, e); });
+}
+</script>
 <script src="map-il.js"></script>
+<script>
+// ── Çok Dil Sistemi ──────────────────────────────────
+var DILLER = {
+  "tr": {
+    "code": "tr",
+    "name": "Türkçe",
+    "dir": "ltr",
+    "flag": "🇹🇷",
+    "nav_home": "Ana Sayfa",
+    "nav_iller": "81 İl",
+    "nav_ilceler": "İlçeler",
+    "nav_yontem": "Yöntem",
+    "nav_veri": "Veri & API",
+    "hero_badge": "GADM 4.1 · WGS84 · Poligon Centroid",
+    "hero_h1a": "Türkiye'nin Tam",
+    "hero_h1b": "Coğrafi Merkezi",
+    "hero_desc": "Eşrefpaşa, Yozgat — GADM 4.1 il sınır poligonunun geometrik merkezi.",
+    "btn_map": "Haritada Gör",
+    "btn_iller": "81 İlin Merkezi",
+    "btn_veri": "Veri & API",
+    "stat_lat": "Enlem (N)",
+    "stat_lon": "Boylam (E)",
+    "stat_il": "İl Hesaplandı",
+    "stat_ilce": "İlçe Hesaplandı",
+    "stat_src": "Veri Kaynağı",
+    "card1_title": "81 İl Coğrafi Merkezi",
+    "card1_desc": "GADM poligon centroid. İle tıklayınca il sınırı, ilçe sınırları ve centroid pin gösterilir.",
+    "card2_title": "929 İlçe Coğrafi Merkezi",
+    "card2_desc": "İl seçerek ilçe sınırları ve centroid noktaları harita üzerinde görüntülenir.",
+    "card3_title": "Hesaplama Yöntemi",
+    "card3_desc": "GADM vs Nominatim farkı, Shoelace formülü, Shapely, Ankara örneği.",
+    "card4_title": "Veri & API",
+    "card4_desc": "JSON/CSV indirme, raw GitHub API, Python ve JavaScript kod örnekleri.",
+    "footer_copy": "Türkiye'nin Ortası Projesi · GADM 4.1 · MIT Lisansı",
+    "powered_by": "SYL Ekosistemi ile geliştirilmiştir",
+    "ph_iller_title": "81 İl Coğrafi Merkezi",
+    "ph_iller_desc": "İle tıklayın — il sınırı, ilçe sınırları ve centroid haritada gösterilir.",
+    "ph_ilce_title": "İlçe Coğrafi Merkezleri",
+    "ph_ilce_desc": "Üzerine gelin ilçe adı görün — tıklayın koordinat ve harita linki gelsin.",
+    "share_text": "Paylaş / Share",
+    "copy_text": "Kopyala",
+    "copied_text": "Kopyalandı ✓",
+    "google_maps": "Google Maps ↗",
+    "districts": "İlçeler",
+    "back_to_iller": "← İller",
+    "search_il": "İl ara…",
+    "search_ilce": "İlçe ara…",
+    "select_il": "— İl Seçin —",
+    "il_count": "il",
+    "ilce_count": "ilçe",
+    "source": "GADM 4.1 Poligon Centroid",
+    "meta_desc_index": "Türkiye'nin tam coğrafi merkezi 39.245472°N 35.487361°E, Eşrefpaşa Yozgat. 81 il 929 ilçe GADM 4.1 poligon centroid."
+  },
+  "en": {
+    "code": "en",
+    "name": "English",
+    "dir": "ltr",
+    "flag": "🇬🇧",
+    "nav_home": "Home",
+    "nav_iller": "81 Provinces",
+    "nav_ilceler": "Districts",
+    "nav_yontem": "Method",
+    "nav_veri": "Data & API",
+    "hero_badge": "GADM 4.1 · WGS84 · Polygon Centroid",
+    "hero_h1a": "Geographic Center",
+    "hero_h1b": "of Turkey",
+    "hero_desc": "Eşrefpaşa, Yozgat — geometric centroid of GADM 4.1 province boundary polygon.",
+    "btn_map": "View on Map",
+    "btn_iller": "81 Province Centers",
+    "btn_veri": "Data & API",
+    "stat_lat": "Latitude (N)",
+    "stat_lon": "Longitude (E)",
+    "stat_il": "Provinces Computed",
+    "stat_ilce": "Districts Computed",
+    "stat_src": "Data Source",
+    "card1_title": "81 Province Centroids",
+    "card1_desc": "GADM polygon centroid. Click a province to see boundaries, district lines and centroid pin.",
+    "card2_title": "929 District Centroids",
+    "card2_desc": "Select a province to view district boundaries and centroid points on the map.",
+    "card3_title": "Computation Method",
+    "card3_desc": "GADM vs Nominatim, Shoelace formula, Shapely, Ankara example.",
+    "card4_title": "Data & API",
+    "card4_desc": "JSON/CSV download, raw GitHub API, Python and JavaScript code examples.",
+    "footer_copy": "Geographic Center of Turkey · GADM 4.1 · MIT License",
+    "powered_by": "Built with SYL Ecosystem",
+    "ph_iller_title": "81 Province Geographic Centers",
+    "ph_iller_desc": "Click a province — boundary, district lines and centroid are shown on map.",
+    "ph_ilce_title": "District Geographic Centers",
+    "ph_ilce_desc": "Hover to see district name — click for coordinates and map link.",
+    "share_text": "Share",
+    "copy_text": "Copy",
+    "copied_text": "Copied ✓",
+    "google_maps": "Google Maps ↗",
+    "districts": "Districts",
+    "back_to_iller": "← Provinces",
+    "search_il": "Search province…",
+    "search_ilce": "Search district…",
+    "select_il": "— Select Province —",
+    "il_count": "provinces",
+    "ilce_count": "districts",
+    "source": "GADM 4.1 Polygon Centroid",
+    "meta_desc_index": "Geographic center of Turkey: 39.245472°N 35.487361°E, Eşrefpaşa Yozgat. 81 provinces, 929 districts. GADM 4.1 polygon centroid."
+  },
+  "es": {
+    "code": "es",
+    "name": "Español",
+    "dir": "ltr",
+    "flag": "🇪🇸",
+    "nav_home": "Inicio",
+    "nav_iller": "81 Provincias",
+    "nav_ilceler": "Distritos",
+    "nav_yontem": "Método",
+    "nav_veri": "Datos & API",
+    "hero_badge": "GADM 4.1 · WGS84 · Centroide Poligonal",
+    "hero_h1a": "Centro Geográfico",
+    "hero_h1b": "de Turquía",
+    "hero_desc": "Eşrefpaşa, Yozgat — centroide geométrico del polígono GADM 4.1.",
+    "btn_map": "Ver en Mapa",
+    "btn_iller": "81 Centros Provinciales",
+    "btn_veri": "Datos & API",
+    "stat_lat": "Latitud (N)",
+    "stat_lon": "Longitud (E)",
+    "stat_il": "Provincias",
+    "stat_ilce": "Distritos",
+    "stat_src": "Fuente de Datos",
+    "card1_title": "81 Centros Provinciales",
+    "card1_desc": "Centroide poligonal GADM. Haga clic en una provincia para ver límites y centroide.",
+    "card2_title": "929 Centros de Distrito",
+    "card2_desc": "Seleccione una provincia para ver los límites de distritos en el mapa.",
+    "card3_title": "Método de Cálculo",
+    "card3_desc": "GADM vs Nominatim, fórmula Shoelace, Shapely.",
+    "card4_title": "Datos & API",
+    "card4_desc": "Descarga JSON/CSV, API GitHub, ejemplos Python y JavaScript.",
+    "footer_copy": "Centro Geográfico de Turquía · GADM 4.1 · Licencia MIT",
+    "powered_by": "Desarrollado con SYL Ecosystem",
+    "ph_iller_title": "81 Centros Geográficos Provinciales",
+    "ph_iller_desc": "Haga clic en una provincia — se muestran límites y centroide.",
+    "ph_ilce_title": "Centros Geográficos de Distrito",
+    "ph_ilce_desc": "Pase el cursor para ver el nombre — haga clic para obtener coordenadas.",
+    "share_text": "Compartir",
+    "copy_text": "Copiar",
+    "copied_text": "Copiado ✓",
+    "google_maps": "Google Maps ↗",
+    "districts": "Distritos",
+    "back_to_iller": "← Provincias",
+    "search_il": "Buscar provincia…",
+    "search_ilce": "Buscar distrito…",
+    "select_il": "— Seleccione Provincia —",
+    "il_count": "provincias",
+    "ilce_count": "distritos",
+    "source": "GADM 4.1 Centroide Poligonal",
+    "meta_desc_index": "Centro geográfico de Turquía: 39.245472°N 35.487361°E, Eşrefpaşa Yozgat. GADM 4.1."
+  },
+  "fr": {
+    "code": "fr",
+    "name": "Français",
+    "dir": "ltr",
+    "flag": "🇫🇷",
+    "nav_home": "Accueil",
+    "nav_iller": "81 Provinces",
+    "nav_ilceler": "Districts",
+    "nav_yontem": "Méthode",
+    "nav_veri": "Données & API",
+    "hero_badge": "GADM 4.1 · WGS84 · Centroïde Polygonal",
+    "hero_h1a": "Centre Géographique",
+    "hero_h1b": "de la Turquie",
+    "hero_desc": "Eşrefpaşa, Yozgat — centroïde géométrique du polygone GADM 4.1.",
+    "btn_map": "Voir sur la Carte",
+    "btn_iller": "81 Centres Provinciaux",
+    "btn_veri": "Données & API",
+    "stat_lat": "Latitude (N)",
+    "stat_lon": "Longitude (E)",
+    "stat_il": "Provinces",
+    "stat_ilce": "Districts",
+    "stat_src": "Source des Données",
+    "card1_title": "81 Centres Provinciaux",
+    "card1_desc": "Centroïde polygonal GADM. Cliquez sur une province pour voir les limites.",
+    "card2_title": "929 Centres de District",
+    "card2_desc": "Sélectionnez une province pour voir les limites des districts sur la carte.",
+    "card3_title": "Méthode de Calcul",
+    "card3_desc": "GADM vs Nominatim, formule de Shoelace, Shapely.",
+    "card4_title": "Données & API",
+    "card4_desc": "Téléchargement JSON/CSV, API GitHub, exemples Python et JavaScript.",
+    "footer_copy": "Centre Géographique de Turquie · GADM 4.1 · Licence MIT",
+    "powered_by": "Développé avec SYL Ecosystem",
+    "ph_iller_title": "81 Centres Géographiques Provinciaux",
+    "ph_iller_desc": "Cliquez sur une province — les limites et le centroïde s'affichent.",
+    "ph_ilce_title": "Centres Géographiques des Districts",
+    "ph_ilce_desc": "Survolez pour voir le nom — cliquez pour les coordonnées.",
+    "share_text": "Partager",
+    "copy_text": "Copier",
+    "copied_text": "Copié ✓",
+    "google_maps": "Google Maps ↗",
+    "districts": "Districts",
+    "back_to_iller": "← Provinces",
+    "search_il": "Rechercher province…",
+    "search_ilce": "Rechercher district…",
+    "select_il": "— Sélectionner Province —",
+    "il_count": "provinces",
+    "ilce_count": "districts",
+    "source": "GADM 4.1 Centroïde Polygonal",
+    "meta_desc_index": "Centre géographique de Turquie: 39.245472°N 35.487361°E. GADM 4.1."
+  },
+  "ar": {
+    "code": "ar",
+    "name": "العربية",
+    "dir": "rtl",
+    "flag": "🇸🇦",
+    "nav_home": "الرئيسية",
+    "nav_iller": "81 محافظة",
+    "nav_ilceler": "المناطق",
+    "nav_yontem": "المنهجية",
+    "nav_veri": "البيانات والواجهة",
+    "hero_badge": "GADM 4.1 · WGS84 · مركز المضلع",
+    "hero_h1a": "المركز الجغرافي",
+    "hero_h1b": "لتركيا",
+    "hero_desc": "إيشرفباشا، يوزغات — مركز هندسي لمضلع حدود المحافظة GADM 4.1.",
+    "btn_map": "عرض على الخريطة",
+    "btn_iller": "مراكز 81 محافظة",
+    "btn_veri": "البيانات والواجهة",
+    "stat_lat": "خط العرض (ش)",
+    "stat_lon": "خط الطول (ش)",
+    "stat_il": "المحافظات",
+    "stat_ilce": "المناطق",
+    "stat_src": "مصدر البيانات",
+    "card1_title": "مراكز 81 محافظة",
+    "card1_desc": "مركز مضلع GADM. انقر على محافظة لرؤية الحدود والمركز.",
+    "card2_title": "مراكز 929 منطقة",
+    "card2_desc": "حدد محافظة لعرض حدود المناطق على الخريطة.",
+    "card3_title": "منهجية الحساب",
+    "card3_desc": "GADM مقابل Nominatim، معادلة Shoelace، Shapely.",
+    "card4_title": "البيانات والواجهة",
+    "card4_desc": "تحميل JSON/CSV، واجهة GitHub، أمثلة Python وJavaScript.",
+    "footer_copy": "المركز الجغرافي لتركيا · GADM 4.1 · رخصة MIT",
+    "powered_by": "مبني بنظام SYL Ecosystem",
+    "ph_iller_title": "المراكز الجغرافية لـ81 محافظة",
+    "ph_iller_desc": "انقر على محافظة — تظهر الحدود والمركز على الخريطة.",
+    "ph_ilce_title": "المراكز الجغرافية للمناطق",
+    "ph_ilce_desc": "مرر فوق المنطقة لرؤية الاسم — انقر للحصول على الإحداثيات.",
+    "share_text": "مشاركة",
+    "copy_text": "نسخ",
+    "copied_text": "تم النسخ ✓",
+    "google_maps": "خرائط جوجل ↗",
+    "districts": "المناطق",
+    "back_to_iller": "← المحافظات",
+    "search_il": "ابحث عن محافظة…",
+    "search_ilce": "ابحث عن منطقة…",
+    "select_il": "— اختر المحافظة —",
+    "il_count": "محافظة",
+    "ilce_count": "منطقة",
+    "source": "GADM 4.1 مركز المضلع",
+    "meta_desc_index": "المركز الجغرافي لتركيا: 39.245472°ش 35.487361°ش. GADM 4.1."
+  },
+  "ru": {
+    "code": "ru",
+    "name": "Русский",
+    "dir": "ltr",
+    "flag": "🇷🇺",
+    "nav_home": "Главная",
+    "nav_iller": "81 провинция",
+    "nav_ilceler": "Районы",
+    "nav_yontem": "Методология",
+    "nav_veri": "Данные & API",
+    "hero_badge": "GADM 4.1 · WGS84 · Центроид полигона",
+    "hero_h1a": "Географический центр",
+    "hero_h1b": "Турции",
+    "hero_desc": "Эшрефпаша, Йозгат — геометрический центроид полигона GADM 4.1.",
+    "btn_map": "Показать на карте",
+    "btn_iller": "81 провинциальный центр",
+    "btn_veri": "Данные & API",
+    "stat_lat": "Широта (с.ш.)",
+    "stat_lon": "Долгота (в.д.)",
+    "stat_il": "Провинций",
+    "stat_ilce": "Районов",
+    "stat_src": "Источник данных",
+    "card1_title": "81 провинциальный центр",
+    "card1_desc": "Центроид полигона GADM. Нажмите на провинцию для отображения границ.",
+    "card2_title": "929 районных центров",
+    "card2_desc": "Выберите провинцию для отображения границ районов на карте.",
+    "card3_title": "Метод расчёта",
+    "card3_desc": "GADM vs Nominatim, формула Шнура, Shapely.",
+    "card4_title": "Данные & API",
+    "card4_desc": "Загрузка JSON/CSV, API GitHub, примеры Python и JavaScript.",
+    "footer_copy": "Географический центр Турции · GADM 4.1 · Лицензия MIT",
+    "powered_by": "Создано с SYL Ecosystem",
+    "ph_iller_title": "81 географический центр провинции",
+    "ph_iller_desc": "Нажмите на провинцию — граница и центроид отображаются на карте.",
+    "ph_ilce_title": "Географические центры районов",
+    "ph_ilce_desc": "Наведите курсор для просмотра названия — нажмите для получения координат.",
+    "share_text": "Поделиться",
+    "copy_text": "Копировать",
+    "copied_text": "Скопировано ✓",
+    "google_maps": "Google Maps ↗",
+    "districts": "Районы",
+    "back_to_iller": "← Провинции",
+    "search_il": "Поиск провинции…",
+    "search_ilce": "Поиск района…",
+    "select_il": "— Выберите провинцию —",
+    "il_count": "провинций",
+    "ilce_count": "районов",
+    "source": "GADM 4.1 Центроид полигона",
+    "meta_desc_index": "Географический центр Турции: 39.245472°с.ш. 35.487361°в.д. GADM 4.1."
+  },
+  "zh": {
+    "code": "zh",
+    "name": "中文",
+    "dir": "ltr",
+    "flag": "🇨🇳",
+    "nav_home": "首页",
+    "nav_iller": "81个省",
+    "nav_ilceler": "区县",
+    "nav_yontem": "计算方法",
+    "nav_veri": "数据与API",
+    "hero_badge": "GADM 4.1 · WGS84 · 多边形质心",
+    "hero_h1a": "土耳其",
+    "hero_h1b": "地理中心",
+    "hero_desc": "埃什雷夫帕沙，约兹加特 — GADM 4.1省界多边形的几何质心。",
+    "btn_map": "在地图上查看",
+    "btn_iller": "81个省中心",
+    "btn_veri": "数据与API",
+    "stat_lat": "纬度 (N)",
+    "stat_lon": "经度 (E)",
+    "stat_il": "已计算省份",
+    "stat_ilce": "已计算区县",
+    "stat_src": "数据来源",
+    "card1_title": "81个省地理中心",
+    "card1_desc": "GADM多边形质心。点击省份查看边界和质心标记。",
+    "card2_title": "929个区县地理中心",
+    "card2_desc": "选择省份在地图上查看区县边界和质心。",
+    "card3_title": "计算方法",
+    "card3_desc": "GADM与Nominatim对比，鞋带公式，Shapely。",
+    "card4_title": "数据与API",
+    "card4_desc": "JSON/CSV下载，GitHub原始API，Python和JavaScript示例。",
+    "footer_copy": "土耳其地理中心 · GADM 4.1 · MIT许可证",
+    "powered_by": "基于SYL生态系统构建",
+    "ph_iller_title": "81个省地理中心",
+    "ph_iller_desc": "点击省份 — 边界和质心显示在地图上。",
+    "ph_ilce_title": "区县地理中心",
+    "ph_ilce_desc": "悬停查看名称 — 点击获取坐标和地图链接。",
+    "share_text": "分享",
+    "copy_text": "复制",
+    "copied_text": "已复制 ✓",
+    "google_maps": "谷歌地图 ↗",
+    "districts": "区县",
+    "back_to_iller": "← 返回省份",
+    "search_il": "搜索省份…",
+    "search_ilce": "搜索区县…",
+    "select_il": "— 选择省份 —",
+    "il_count": "个省",
+    "ilce_count": "个区县",
+    "source": "GADM 4.1 多边形质心",
+    "meta_desc_index": "土耳其地理中心：北纬39.245472°，东经35.487361°。GADM 4.1。"
+  },
+  "hi": {
+    "code": "hi",
+    "name": "हिन्दी",
+    "dir": "ltr",
+    "flag": "🇮🇳",
+    "nav_home": "होम",
+    "nav_iller": "81 प्रांत",
+    "nav_ilceler": "जिले",
+    "nav_yontem": "विधि",
+    "nav_veri": "डेटा और API",
+    "hero_badge": "GADM 4.1 · WGS84 · बहुभुज केन्द्रक",
+    "hero_h1a": "तुर्की का",
+    "hero_h1b": "भौगोलिक केंद्र",
+    "hero_desc": "एश्रेफ़पाशा, योज़गात — GADM 4.1 प्रांत सीमा बहुभुज का ज्यामितीय केन्द्रक।",
+    "btn_map": "मानचित्र पर देखें",
+    "btn_iller": "81 प्रांत केंद्र",
+    "btn_veri": "डेटा और API",
+    "stat_lat": "अक्षांश (N)",
+    "stat_lon": "देशांतर (E)",
+    "stat_il": "प्रांत गणना",
+    "stat_ilce": "जिले गणना",
+    "stat_src": "डेटा स्रोत",
+    "card1_title": "81 प्रांत भौगोलिक केंद्र",
+    "card1_desc": "GADM बहुभुज केन्द्रक। सीमाएं और केन्द्रक देखने के लिए प्रांत पर क्लिक करें।",
+    "card2_title": "929 जिला भौगोलिक केंद्र",
+    "card2_desc": "मानचित्र पर जिला सीमाएं देखने के लिए प्रांत चुनें।",
+    "card3_title": "गणना विधि",
+    "card3_desc": "GADM बनाम Nominatim, Shoelace सूत्र, Shapely।",
+    "card4_title": "डेटा और API",
+    "card4_desc": "JSON/CSV डाउनलोड, GitHub API, Python और JavaScript उदाहरण।",
+    "footer_copy": "तुर्की का भौगोलिक केंद्र · GADM 4.1 · MIT लाइसेंस",
+    "powered_by": "SYL Ecosystem के साथ बनाया गया",
+    "ph_iller_title": "81 प्रांत भौगोलिक केंद्र",
+    "ph_iller_desc": "प्रांत पर क्लिक करें — सीमाएं और केन्द्रक मानचित्र पर दिखाई देती हैं।",
+    "ph_ilce_title": "जिला भौगोलिक केंद्र",
+    "ph_ilce_desc": "नाम देखने के लिए होवर करें — निर्देशांक के लिए क्लिक करें।",
+    "share_text": "साझा करें",
+    "copy_text": "कॉपी करें",
+    "copied_text": "कॉपी हो गया ✓",
+    "google_maps": "Google Maps ↗",
+    "districts": "जिले",
+    "back_to_iller": "← प्रांत",
+    "search_il": "प्रांत खोजें…",
+    "search_ilce": "जिला खोजें…",
+    "select_il": "— प्रांत चुनें —",
+    "il_count": "प्रांत",
+    "ilce_count": "जिले",
+    "source": "GADM 4.1 बहुभुज केन्द्रक",
+    "meta_desc_index": "तुर्की का भौगोलिक केंद्र: 39.245472°N 35.487361°E। GADM 4.1।"
+  },
+  "de": {
+    "code": "de",
+    "name": "Deutsch",
+    "dir": "ltr",
+    "flag": "🇩🇪",
+    "nav_home": "Startseite",
+    "nav_iller": "81 Provinzen",
+    "nav_ilceler": "Bezirke",
+    "nav_yontem": "Methode",
+    "nav_veri": "Daten & API",
+    "hero_badge": "GADM 4.1 · WGS84 · Polygon-Schwerpunkt",
+    "hero_h1a": "Geographischer Mittelpunkt",
+    "hero_h1b": "der Türkei",
+    "hero_desc": "Eşrefpaşa, Yozgat — geometrischer Schwerpunkt des GADM 4.1-Polygons.",
+    "btn_map": "Auf Karte anzeigen",
+    "btn_iller": "81 Provinzzentren",
+    "btn_veri": "Daten & API",
+    "stat_lat": "Breitengrad (N)",
+    "stat_lon": "Längengrad (O)",
+    "stat_il": "Provinzen",
+    "stat_ilce": "Bezirke",
+    "stat_src": "Datenquelle",
+    "card1_title": "81 Provinz-Schwerpunkte",
+    "card1_desc": "GADM-Polygon-Schwerpunkt. Klicken Sie auf eine Provinz für Grenzen und Mittelpunkt.",
+    "card2_title": "929 Bezirks-Schwerpunkte",
+    "card2_desc": "Wählen Sie eine Provinz, um Bezirksgrenzen auf der Karte anzuzeigen.",
+    "card3_title": "Berechnungsmethode",
+    "card3_desc": "GADM vs. Nominatim, Shoelace-Formel, Shapely.",
+    "card4_title": "Daten & API",
+    "card4_desc": "JSON/CSV-Download, GitHub-API, Python- und JavaScript-Beispiele.",
+    "footer_copy": "Geographischer Mittelpunkt der Türkei · GADM 4.1 · MIT-Lizenz",
+    "powered_by": "Entwickelt mit SYL Ecosystem",
+    "ph_iller_title": "81 Geographische Provinzzentren",
+    "ph_iller_desc": "Klicken Sie auf eine Provinz — Grenzen und Schwerpunkt werden auf der Karte angezeigt.",
+    "ph_ilce_title": "Geographische Bezirkszentren",
+    "ph_ilce_desc": "Hover für den Namen — klicken für Koordinaten und Kartenlink.",
+    "share_text": "Teilen",
+    "copy_text": "Kopieren",
+    "copied_text": "Kopiert ✓",
+    "google_maps": "Google Maps ↗",
+    "districts": "Bezirke",
+    "back_to_iller": "← Provinzen",
+    "search_il": "Provinz suchen…",
+    "search_ilce": "Bezirk suchen…",
+    "select_il": "— Provinz auswählen —",
+    "il_count": "Provinzen",
+    "ilce_count": "Bezirke",
+    "source": "GADM 4.1 Polygon-Schwerpunkt",
+    "meta_desc_index": "Geographischer Mittelpunkt der Türkei: 39.245472°N 35.487361°O. GADM 4.1."
+  },
+  "pt": {
+    "code": "pt",
+    "name": "Português",
+    "dir": "ltr",
+    "flag": "🇧🇷",
+    "nav_home": "Início",
+    "nav_iller": "81 Províncias",
+    "nav_ilceler": "Distritos",
+    "nav_yontem": "Método",
+    "nav_veri": "Dados & API",
+    "hero_badge": "GADM 4.1 · WGS84 · Centroide do Polígono",
+    "hero_h1a": "Centro Geográfico",
+    "hero_h1b": "da Turquia",
+    "hero_desc": "Eşrefpaşa, Yozgat — centroide geométrico do polígono GADM 4.1.",
+    "btn_map": "Ver no Mapa",
+    "btn_iller": "81 Centros Provinciais",
+    "btn_veri": "Dados & API",
+    "stat_lat": "Latitude (N)",
+    "stat_lon": "Longitude (L)",
+    "stat_il": "Províncias",
+    "stat_ilce": "Distritos",
+    "stat_src": "Fonte de Dados",
+    "card1_title": "81 Centros Provinciais",
+    "card1_desc": "Centroide poligonal GADM. Clique numa província para ver limites e centroide.",
+    "card2_title": "929 Centros de Distrito",
+    "card2_desc": "Selecione uma província para ver os limites dos distritos no mapa.",
+    "card3_title": "Método de Cálculo",
+    "card3_desc": "GADM vs Nominatim, fórmula do Shoelace, Shapely.",
+    "card4_title": "Dados & API",
+    "card4_desc": "Download JSON/CSV, API GitHub, exemplos Python e JavaScript.",
+    "footer_copy": "Centro Geográfico da Turquia · GADM 4.1 · Licença MIT",
+    "powered_by": "Desenvolvido com SYL Ecosystem",
+    "ph_iller_title": "81 Centros Geográficos Provinciais",
+    "ph_iller_desc": "Clique numa província — os limites e o centroide são mostrados no mapa.",
+    "ph_ilce_title": "Centros Geográficos dos Distritos",
+    "ph_ilce_desc": "Passe o cursor para ver o nome — clique para obter coordenadas.",
+    "share_text": "Partilhar",
+    "copy_text": "Copiar",
+    "copied_text": "Copiado ✓",
+    "google_maps": "Google Maps ↗",
+    "districts": "Distritos",
+    "back_to_iller": "← Províncias",
+    "search_il": "Pesquisar província…",
+    "search_ilce": "Pesquisar distrito…",
+    "select_il": "— Selecionar Província —",
+    "il_count": "províncias",
+    "ilce_count": "distritos",
+    "source": "GADM 4.1 Centroide Poligonal",
+    "meta_desc_index": "Centro geográfico da Turquia: 39.245472°N 35.487361°L. GADM 4.1."
+  }
+};
+var _lang = localStorage.getItem('tno_lang') || 
+  (navigator.language || 'tr').slice(0,2);
+if (!DILLER[_lang]) _lang = 'tr';
+
+function dilUygula(kod) {
+  _lang = kod;
+  localStorage.setItem('tno_lang', kod);
+  var d = DILLER[kod];
+  if (!d) return;
+  
+  // dir attribute
+  document.documentElement.lang = kod;
+  document.documentElement.dir = d.dir;
+  
+  // data-i18n attribute'lu elementleri güncelle
+  document.querySelectorAll('[data-i18n]').forEach(function(el) {
+    var key = el.getAttribute('data-i18n');
+    if (d[key] !== undefined) el.textContent = d[key];
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(function(el) {
+    var key = el.getAttribute('data-i18n-ph');
+    if (d[key] !== undefined) el.placeholder = d[key];
+  });
+  
+  // Aktif dil dropdown
+  document.querySelectorAll('.lang-dropdown a').forEach(function(a) {
+    a.classList.toggle('aktif', a.dataset.lang === kod);
+  });
+  document.querySelectorAll('.lang-current').forEach(function(el) {
+    el.textContent = d.flag + ' ' + d.name;
+  });
+}
+
+function dilSeciciOlustur() {
+  var html = '<div class="lang-sel">' +
+    '<button class="lang-btn" onclick="this.nextElementSibling.classList.toggle('open')">' +
+    '<span class="lang-current">' + DILLER[_lang].flag + ' ' + DILLER[_lang].name + '</span>' +
+    '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>' +
+    '</button>' +
+    '<div class="lang-dropdown">';
+  Object.keys(DILLER).forEach(function(kod) {
+    var d = DILLER[kod];
+    html += '<a data-lang="' + kod + '" onclick="dilSec(''+kod+'')">' +
+      d.flag + ' ' + d.name + '</a>';
+  });
+  html += '</div></div>';
+  return html;
+}
+
+function dilSec(kod) {
+  dilUygula(kod);
+  document.querySelectorAll('.lang-dropdown').forEach(function(el) {
+    el.classList.remove('open');
+  });
+}
+
+// Dışarı tıklayınca kapat
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.lang-sel')) {
+    document.querySelectorAll('.lang-dropdown').forEach(function(el) {
+      el.classList.remove('open');
+    });
+  }
+});
+
+// Nav'a dil seçiciyi ekle
+document.addEventListener('DOMContentLoaded', function() {
+  var navLinks = document.querySelector('.nl');
+  if (navLinks) {
+    var div = document.createElement('div');
+    div.innerHTML = dilSeciciOlustur();
+    navLinks.appendChild(div.firstChild);
+  }
+  dilUygula(_lang);
+});
+</script>
 </body>
 </html>
