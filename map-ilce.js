@@ -55,6 +55,17 @@ function paylasimHTML(ilceAdi, ilAdi, lat, lon, gm) {
     attribution: '&copy; <a href="https://openstreetmap.org">OSM</a>', maxZoom: 19
   }).addTo(map);
 
+  // Türkiye'nin Ortası merkez pini
+  var merkezIkon = L.divIcon({className: '', iconSize: [22,22], iconAnchor: [11,11],
+    html: '<div style="width:22px;height:22px;background:#E8192C;border:3px solid #F5C842;border-radius:50%;box-shadow:0 0 0 4px rgba(232,25,44,.25),0 0 18px rgba(232,25,44,.7);animation:merkez-pulse 2s infinite"></div>'});
+  L.marker([39.245472, 35.487361], {icon: merkezIkon, zIndexOffset: 1000}).addTo(map)
+    .bindPopup('<div style="min-width:200px"><b style="color:#F5C842;font-size:.9rem">Türkiye'nin Tam Ortası</b><br>' +
+      '<span style="font-size:.82rem">Eşrefpaşa, Yozgat</span><br>' +
+      '<span style="font-size:.78rem;color:#9a8878">Yakın köy: Çandır, Yozgat</span><br>' +
+      '<span style="font-family:monospace;font-size:.86rem">39.245472°N &nbsp;35.487361°E</span><br>' +
+      '<a href="https://www.google.com/maps?q=39.245472,35.487361" target="_blank" style="color:#E8192C;font-size:.75rem">Google Maps ↗</a></div>',
+      {autoPan:true});
+
   var gjIL = null, gjILCE = null;
   var tumIlceler = null;        // tüm ilçe layer
   var aktifIlLayer = null;      // seçili il sınırı
@@ -180,6 +191,8 @@ function paylasimHTML(ilceAdi, ilAdi, lat, lon, gm) {
   fetch(GJ_ILCE_URL).then(function(r) { return r.json(); })
     .then(function(gj) {
       gjILCE = gj;
+      var ldEl = document.getElementById('map-loading');
+      if (ldEl) ldEl.classList.add('gizli');
       ilceSinirlariniYukle(gj);
       // URL hash
       var hash = decodeURIComponent(window.location.hash.replace('#', ''));
