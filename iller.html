@@ -116,6 +116,32 @@ footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
 .lang-dropdown a:hover,.lang-dropdown a.aktif{color:var(--a,#F5C842);background:rgba(245,200,66,.08)}
 @media(max-width:600px){.lang-dropdown{right:auto;left:0}}
 </style>
+<style id="lang-css">
+.tno-lang{position:relative;display:inline-flex;align-items:center;margin-left:.5rem}
+.tno-lang-btn{display:flex;align-items:center;gap:.35rem;padding:.28rem .6rem;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:6px;cursor:pointer;font-size:.76rem;color:#9a8878;
+  user-select:none;transition:all .15s;white-space:nowrap;line-height:1}
+.tno-lang-btn:hover{color:#F5C842;border-color:rgba(245,200,66,.3)}
+.tno-lang-btn .tno-flag{font-size:.85rem;line-height:1}
+.tno-lang-btn .tno-name{font-size:.74rem}
+.tno-lang-btn .tno-caret{width:8px;height:8px;transition:transform .2s;
+  flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2.5}
+.tno-lang.open .tno-caret{transform:rotate(180deg)}
+.tno-lang-menu{position:absolute;top:calc(100% + 5px);right:0;
+  background:#0d0505;border:1px solid #281010;border-radius:9px;
+  padding:.3rem;min-width:148px;z-index:9999;
+  box-shadow:0 8px 28px rgba(0,0,0,.8);
+  display:none;max-height:320px;overflow-y:auto}
+.tno-lang.open .tno-lang-menu{display:block}
+.tno-lang-menu button{width:100%;display:flex;align-items:center;gap:.45rem;
+  padding:.36rem .62rem;border-radius:6px;border:none;background:transparent;
+  color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left;transition:all .15s;
+  white-space:nowrap}
+.tno-lang-menu button:hover,.tno-lang-menu button.tno-aktif{color:#F5C842;background:rgba(245,200,66,.09)}
+.tno-lang-menu button .tno-flag{font-size:.82rem}
+@media(max-width:600px){.tno-name{display:none}.tno-lang-menu{right:auto;left:0}}
+</style>
 </head>
 <body>
 <nav><a class="logo" href="index.html">Türkiye'nin <b>Ortası</b></a><div class="nl"><a href="index.html" class="">Ana Sayfa</a><a href="iller.html" class="on">81 İl</a><a href="ilceler.html" class="">İlçeler</a><a href="yontem.html" class="">Yöntem</a><a href="veri.html" class="">Veri & API</a></div></nav>
@@ -844,6 +870,107 @@ document.addEventListener('DOMContentLoaded', function() {
       nl.appendChild(wrap.firstChild);
     }
     uygula(_lang);
+  });
+})();
+</script>
+<script id="lang-js">
+(function(){
+  var LANGS = [
+    {c:'tr',f:'🇹🇷',n:'Türkçe'},
+    {c:'en',f:'🇬🇧',n:'English'},
+    {c:'es',f:'🇪🇸',n:'Español'},
+    {c:'fr',f:'🇫🇷',n:'Français'},
+    {c:'ar',f:'🇸🇦',n:'العربية'},
+    {c:'ru',f:'🇷🇺',n:'Русский'},
+    {c:'zh',f:'🇨🇳',n:'中文'},
+    {c:'hi',f:'🇮🇳',n:'हिन्दी'},
+    {c:'de',f:'🇩🇪',n:'Deutsch'},
+    {c:'pt',f:'🇧🇷',n:'Português'},
+  ];
+
+  var cur = localStorage.getItem('tno_lang')
+    || (navigator.language || 'tr').slice(0,2);
+  if (!LANGS.find(function(l){return l.c===cur;})) cur='tr';
+
+  function getLang() {
+    return LANGS.find(function(l){return l.c===cur;}) || LANGS[0];
+  }
+
+  function setLang(c) {
+    cur = c;
+    localStorage.setItem('tno_lang', c);
+    // Butonu güncelle
+    var btn = document.querySelector('.tno-lang-btn');
+    if (btn) {
+      btn.querySelector('.tno-flag').textContent = getLang().f;
+      btn.querySelector('.tno-name').textContent = getLang().n;
+    }
+    // Aktif işaret
+    document.querySelectorAll('.tno-lang-menu button').forEach(function(b){
+      b.classList.toggle('tno-aktif', b.dataset.c === c);
+    });
+    // Kapat
+    document.querySelectorAll('.tno-lang').forEach(function(w){w.classList.remove('open');});
+    // HTML lang ve dir
+    document.documentElement.lang = c;
+    document.documentElement.dir = (c === 'ar') ? 'rtl' : 'ltr';
+  }
+
+  function buildDropdown() {
+    var d = getLang();
+    var wrap = document.createElement('div');
+    wrap.className = 'tno-lang';
+
+    var btns = LANGS.map(function(l){
+      return '<button data-c="'+l.c+'" class="'+(l.c===cur?'tno-aktif':'')+'">'
+        + '<span class="tno-flag">'+l.f+'</span>'
+        + '<span>'+l.n+'</span>'
+        + '</button>';
+    }).join('');
+
+    wrap.innerHTML =
+      '<div class="tno-lang-btn">'
+      + '<span class="tno-flag">'+d.f+'</span>'
+      + '<span class="tno-name">'+d.n+'</span>'
+      + '<svg class="tno-caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>'
+      + '</div>'
+      + '<div class="tno-lang-menu">'+btns+'</div>';
+
+    // Buton tıklama
+    wrap.querySelector('.tno-lang-btn').addEventListener('click', function(e){
+      e.stopPropagation();
+      wrap.classList.toggle('open');
+    });
+
+    // Menü butonu tıklama
+    wrap.querySelectorAll('.tno-lang-menu button').forEach(function(b){
+      b.addEventListener('click', function(e){
+        e.stopPropagation();
+        setLang(b.dataset.c);
+      });
+    });
+
+    return wrap;
+  }
+
+  // Dışarı tıklayınca kapat
+  document.addEventListener('click', function(){
+    document.querySelectorAll('.tno-lang').forEach(function(w){w.classList.remove('open');});
+  });
+
+  document.addEventListener('DOMContentLoaded', function(){
+    // .nl (nav links) div'ine ekle
+    var nl = document.querySelector('.nl');
+    if (nl) {
+      nl.appendChild(buildDropdown());
+    } else {
+      // nav içine ekle
+      var nav = document.querySelector('nav');
+      if (nav) nav.appendChild(buildDropdown());
+    }
+    // HTML lang ayarla
+    document.documentElement.lang = cur;
+    document.documentElement.dir = (cur === 'ar') ? 'rtl' : 'ltr';
   });
 })();
 </script>
