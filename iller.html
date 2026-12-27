@@ -89,6 +89,14 @@ footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
   .map-info{max-width:calc(100vw - 40px);font-size:.7rem}
 }
 @media(max-width:400px){.ig{grid-template-columns:1fr}}
+
+#map-loading{position:absolute;inset:0;background:#0d0505;
+  display:flex;align-items:center;justify-content:center;
+  z-index:400;border-radius:10px;transition:opacity .5s ease}
+#map-loading.gizli{opacity:0;pointer-events:none}
+.ld-spin{width:38px;height:38px;border:3px solid #281010;
+  border-top-color:#F5C842;border-radius:50%;animation:ld-spin .8s linear infinite}
+@keyframes ld-spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -101,6 +109,7 @@ footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
 <div class="mw">
   <div class="map-box">
     <div id="map" style="height:520px;width:100%"></div>
+    <div id="map-loading"><div class="ld-spin"></div></div>
     <div class="map-info gizli" id="map-info">
       <div class="mi-adi" id="mi-adi"></div>
       <div class="mi-koord" id="mi-koord"></div>
