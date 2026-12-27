@@ -790,5 +790,62 @@ document.addEventListener('DOMContentLoaded', function() {
   dilUygula(_lang);
 });
 </script>
+<script>
+(function() {
+  var DILLER = {"tr": {"name": "Türkçe", "flag": "🇹🇷", "dir": "ltr", "veri_title": "Veri & API", "veri_desc": "JSON/CSV indirme, raw GitHub API, Python ve JavaScript kod örnekleri.", "yontem_title": "Hesaplama Yöntemi", "yontem_desc": "GADM 4.1 poligon centroid yöntemi — Nominatim'den neden farklı.", "powered": "SYL Ekosistemi ile geliştirilmiştir", "footer": "Türkiye'nin Ortası Projesi · GADM 4.1 · MIT Lisansı"}, "en": {"name": "English", "flag": "🇬🇧", "dir": "ltr", "veri_title": "Data & API", "veri_desc": "JSON/CSV download, raw GitHub API, Python and JavaScript code examples.", "yontem_title": "Computation Method", "yontem_desc": "GADM 4.1 polygon centroid — why it differs from Nominatim.", "powered": "Built with SYL Ecosystem", "footer": "Geographic Center of Turkey · GADM 4.1 · MIT License"}, "es": {"name": "Español", "flag": "🇪🇸", "dir": "ltr", "veri_title": "Datos & API", "veri_desc": "Descarga JSON/CSV, API GitHub, ejemplos Python y JavaScript.", "yontem_title": "Método de Cálculo", "yontem_desc": "Centroide poligonal GADM 4.1 — por qué difiere de Nominatim.", "powered": "Desarrollado con SYL Ecosystem", "footer": "Centro Geográfico de Turquía · GADM 4.1 · Licencia MIT"}, "fr": {"name": "Français", "flag": "🇫🇷", "dir": "ltr", "veri_title": "Données & API", "veri_desc": "Téléchargement JSON/CSV, API GitHub, exemples Python et JavaScript.", "yontem_title": "Méthode de Calcul", "yontem_desc": "Centroïde polygonal GADM 4.1 — pourquoi il diffère de Nominatim.", "powered": "Développé avec SYL Ecosystem", "footer": "Centre Géographique de Turquie · GADM 4.1 · Licence MIT"}, "ar": {"name": "العربية", "flag": "🇸🇦", "dir": "rtl", "veri_title": "البيانات والواجهة", "veri_desc": "تحميل JSON/CSV، واجهة GitHub، أمثلة Python وJavaScript.", "yontem_title": "منهجية الحساب", "yontem_desc": "مركز مضلع GADM 4.1 — لماذا يختلف عن Nominatim.", "powered": "مبني بنظام SYL Ecosystem", "footer": "المركز الجغرافي لتركيا · GADM 4.1 · رخصة MIT"}, "ru": {"name": "Русский", "flag": "🇷🇺", "dir": "ltr", "veri_title": "Данные & API", "veri_desc": "Загрузка JSON/CSV, API GitHub, примеры Python и JavaScript.", "yontem_title": "Метод расчёта", "yontem_desc": "Центроид полигона GADM 4.1 — почему отличается от Nominatim.", "powered": "Создано с SYL Ecosystem", "footer": "Географический центр Турции · GADM 4.1 · Лицензия MIT"}, "zh": {"name": "中文", "flag": "🇨🇳", "dir": "ltr", "veri_title": "数据与API", "veri_desc": "JSON/CSV下载，GitHub API，Python和JavaScript示例。", "yontem_title": "计算方法", "yontem_desc": "GADM 4.1多边形质心 — 与Nominatim的区别。", "powered": "基于SYL生态系统构建", "footer": "土耳其地理中心 · GADM 4.1 · MIT许可证"}, "hi": {"name": "हिन्दी", "flag": "🇮🇳", "dir": "ltr", "veri_title": "डेटा और API", "veri_desc": "JSON/CSV डाउनलोड, GitHub API, Python और JavaScript उदाहरण।", "yontem_title": "गणना विधि", "yontem_desc": "GADM 4.1 बहुभुज केन्द्रक — Nominatim से अंतर।", "powered": "SYL Ecosystem के साथ बनाया गया", "footer": "तुर्की का भौगोलिक केंद्र · GADM 4.1 · MIT लाइसेंस"}, "de": {"name": "Deutsch", "flag": "🇩🇪", "dir": "ltr", "veri_title": "Daten & API", "veri_desc": "JSON/CSV-Download, GitHub-API, Python- und JavaScript-Beispiele.", "yontem_title": "Berechnungsmethode", "yontem_desc": "GADM 4.1 Polygon-Schwerpunkt — Unterschied zu Nominatim.", "powered": "Entwickelt mit SYL Ecosystem", "footer": "Geographischer Mittelpunkt der Türkei · GADM 4.1 · MIT-Lizenz"}, "pt": {"name": "Português", "flag": "🇧🇷", "dir": "ltr", "veri_title": "Dados & API", "veri_desc": "Download JSON/CSV, API GitHub, exemplos Python e JavaScript.", "yontem_title": "Método de Cálculo", "yontem_desc": "Centroide poligonal GADM 4.1 — por que difere do Nominatim.", "powered": "Desenvolvido com SYL Ecosystem", "footer": "Centro Geográfico da Turquia · GADM 4.1 · Licença MIT"}};
+  var _lang = localStorage.getItem('tno_lang') ||
+    (navigator.language||'tr').slice(0,2);
+  if (!DILLER[_lang]) _lang = 'tr';
+
+  function uygula(kod) {
+    var d = DILLER[kod]; if (!d) return;
+    document.documentElement.lang = kod;
+    document.documentElement.dir  = d.dir || 'ltr';
+    document.querySelectorAll('[data-i18n]').forEach(function(el) {
+      var k = el.getAttribute('data-i18n');
+      if (d[k] !== undefined) el.textContent = d[k];
+    });
+    document.querySelectorAll('.lang-dropdown a').forEach(function(a) {
+      a.classList.toggle('aktif', a.dataset.lang === kod);
+    });
+    document.querySelectorAll('.lang-current').forEach(function(el) {
+      el.textContent = d.flag + ' ' + d.name;
+    });
+  }
+
+  window._dilSec = function(kod) {
+    localStorage.setItem('tno_lang', kod);
+    document.querySelectorAll('.lang-dropdown').forEach(function(el) {
+      el.classList.remove('open');
+    });
+    uygula(kod);
+  };
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.lang-sel'))
+      document.querySelectorAll('.lang-dropdown').forEach(function(el) {
+        el.classList.remove('open');
+      });
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var nl = document.querySelector('.nl');
+    if (nl) {
+      var opts = Object.keys(DILLER).map(function(k) {
+        return '<a data-lang="'+k+'" onclick="_dilSec(''+k+'')" style="display:flex;align-items:center;gap:.5rem;padding:.35rem .6rem;border-radius:5px;color:var(--mu,#9a8878);text-decoration:none;font-size:.78rem;cursor:pointer">'+
+          DILLER[k].flag+' '+DILLER[k].name+'</a>';
+      }).join('');
+      var wrap = document.createElement('div');
+      wrap.innerHTML = '<div class="lang-sel">'+
+        '<button class="lang-btn" onclick="this.nextElementSibling.classList.toggle('open')">'+
+        '<span class="lang-current">'+(DILLER[_lang]||DILLER.tr).flag+' '+(DILLER[_lang]||DILLER.tr).name+'</span>'+
+        '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>'+
+        '</button><div class="lang-dropdown">'+opts+'</div></div>';
+      nl.appendChild(wrap.firstChild);
+    }
+    uygula(_lang);
+  });
+})();
+</script>
 </body>
 </html>
