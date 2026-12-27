@@ -155,6 +155,29 @@ footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
   transition:all .15s;cursor:pointer}
 .lang-dropdown a:hover,.lang-dropdown a.aktif{color:var(--a,#F5C842);background:rgba(245,200,66,.08)}
 @media(max-width:600px){.lang-dropdown{right:auto;left:0}}
+
+/* ── Dil Seçici ── */
+.lang-wrap{position:relative;margin-left:.4rem}
+.lang-toggle{display:flex;align-items:center;gap:.4rem;padding:.3rem .6rem;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:6px;cursor:pointer;font-size:.78rem;color:var(--mu,#9a8878);
+  white-space:nowrap;user-select:none;transition:all .15s}
+.lang-toggle:hover{color:var(--a,#F5C842);border-color:rgba(245,200,66,.3)}
+.lang-toggle .flag{font-size:.9rem}
+.lang-toggle .caret{width:8px;height:8px;fill:none;stroke:currentColor;stroke-width:2.5;transition:transform .2s}
+.lang-wrap.open .caret{transform:rotate(180deg)}
+.lang-menu{position:absolute;top:calc(100% + 6px);right:0;
+  background:#0d0505;border:1px solid #281010;border-radius:9px;
+  padding:.3rem;min-width:155px;z-index:999;
+  box-shadow:0 8px 28px rgba(0,0,0,.7);
+  display:none;max-height:340px;overflow-y:auto}
+.lang-wrap.open .lang-menu{display:block}
+.lang-menu button{width:100%;display:flex;align-items:center;gap:.5rem;
+  padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;
+  color:#9a8878;font-size:.78rem;cursor:pointer;text-align:left;transition:all .15s}
+.lang-menu button:hover,.lang-menu button.aktif{color:var(--a,#F5C842);background:rgba(245,200,66,.08)}
+.lang-menu button .flag{font-size:.88rem}
+@media(max-width:600px){.lang-menu{right:auto;left:0}}
 </style>
 </head>
 <body>
@@ -336,6 +359,46 @@ footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
   <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" style="color:var(--a)">SylAmbar</a> ·
   <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" style="color:var(--mu)">Mustafa Soylu</a>
 </p>
+
+<div style="margin-top:.8rem;padding-top:.7rem;border-top:1px solid rgba(255,255,255,.08);font-size:.68rem;color:#666;line-height:1.9;text-align:left;max-width:860px;margin-left:auto;margin-right:auto">
+  <div style="display:flex;flex-wrap:wrap;gap:.3rem .8rem;margin-bottom:.45rem;justify-content:center">
+    <span style="color:#888;font-size:.66rem;text-transform:uppercase;letter-spacing:1px;width:100%;text-align:center;margin-bottom:.2rem">Kullanılan Teknolojiler · Technologies Used</span>
+    <span>🐍 <a href="https://python.org" target="_blank" style="color:#9a8878">Python 3</a></span>
+    <span>·</span>
+    <span>📦 <a href="https://github.com/mustafa-soylu-full-stack-developer/syl" target="_blank" style="color:#F5C842">SYL</a> — Bilingual scripting language</span>
+    <span>·</span>
+    <span>🗄️ <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" style="color:#F5C842">SylAmbar</a> — JSON document store</span>
+    <span>·</span>
+    <span>🔒 <a href="https://github.com/mustafa-soylu-full-stack-developer/sylsir" target="_blank" style="color:#F5C842">SylSir</a> — Encryption engine</span>
+    <span>·</span>
+    <span>🗺️ <a href="https://leafletjs.com" target="_blank" style="color:#9a8878">Leaflet.js</a> — Interactive maps</span>
+    <span>·</span>
+    <span>📊 <a href="https://gadm.org" target="_blank" style="color:#9a8878">GADM 4.1</a> — Administrative boundaries</span>
+    <span>·</span>
+    <span>🌍 <a href="https://openstreetmap.org" target="_blank" style="color:#9a8878">OpenStreetMap</a> — Map tiles</span>
+    <span>·</span>
+    <span>📐 <a href="https://shapely.readthedocs.io" target="_blank" style="color:#9a8878">Shapely</a> — Polygon centroid</span>
+    <span>·</span>
+    <span>📋 <a href="https://geojson.org" target="_blank" style="color:#9a8878">GeoJSON</a> — Spatial data format</span>
+    <span>·</span>
+    <span>⚡ <a href="https://pages.github.com" target="_blank" style="color:#9a8878">GitHub Pages</a> — Hosting</span>
+  </div>
+  <p style="text-align:center;color:#555">
+    Bu proje <strong style="color:#666">açık kaynaklı (MIT)</strong>, eğitim ve araştırma amaçlıdır.
+    Tüm veri dosyaları serbestçe indirilebilir ve kullanılabilir. ·
+    This project is <strong style="color:#666">open source (MIT)</strong>, for educational and research purposes.
+  </p>
+  <p style="text-align:center;margin-top:.35rem;color:#444">
+    <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" style="color:#F5C842">SYL Ekosistemi</a> geliştirici
+    <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" style="color:#9a8878">Mustafa Soylu</a>'ya teşekkürlerimizle. ·
+    With thanks to <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" style="color:#9a8878">Mustafa Soylu</a> for the SYL Ecosystem.
+  </p>
+  <p style="text-align:center;margin-top:.3rem;color:#444">
+    Koordinat hesabı: GADM 4.1 → Shapely centroid → WGS84 ·
+    Coordinate method: GADM 4.1 → Shapely centroid → WGS84 ·
+    <a href="https://zenodo.org/deposit/25677768" target="_blank" style="color:#666">Zenodo Dataset</a>
+  </p>
+</div>
 </footer>
 <script>
 (function(){
@@ -962,6 +1025,75 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   dilUygula(_lang);
 });
+</script>
+<script>
+(function(){
+  var LD={"tr": {"flag": "🇹🇷", "name": "Türkçe", "home": "Ana Sayfa", "iller": "81 İl", "ilceler": "İlçeler", "yontem": "Yöntem", "veri": "Veri & API"}, "en": {"flag": "🇬🇧", "name": "English", "home": "Home", "iller": "81 Provinces", "ilceler": "Districts", "yontem": "Method", "veri": "Data & API"}, "es": {"flag": "🇪🇸", "name": "Español", "home": "Inicio", "iller": "81 Provincias", "ilceler": "Distritos", "yontem": "Método", "veri": "Datos & API"}, "fr": {"flag": "🇫🇷", "name": "Français", "home": "Accueil", "iller": "81 Provinces", "ilceler": "Districts", "yontem": "Méthode", "veri": "Données & API"}, "ar": {"flag": "🇸🇦", "name": "العربية", "home": "الرئيسية", "iller": "81 محافظة", "ilceler": "المناطق", "yontem": "المنهجية", "veri": "البيانات"}, "ru": {"flag": "🇷🇺", "name": "Русский", "home": "Главная", "iller": "81 провинция", "ilceler": "Районы", "yontem": "Метод", "veri": "Данные"}, "zh": {"flag": "🇨🇳", "name": "中文", "home": "首页", "iller": "81省", "ilceler": "区县", "yontem": "方法", "veri": "数据"}, "hi": {"flag": "🇮🇳", "name": "हिन्दी", "home": "होम", "iller": "81 प्रांत", "ilceler": "जिले", "yontem": "विधि", "veri": "डेटा"}, "de": {"flag": "🇩🇪", "name": "Deutsch", "home": "Startseite", "iller": "81 Provinzen", "ilceler": "Bezirke", "yontem": "Methode", "veri": "Daten"}, "pt": {"flag": "🇧🇷", "name": "Português", "home": "Início", "iller": "81 Províncias", "ilceler": "Distritos", "yontem": "Método", "veri": "Dados"}};
+  var _l=localStorage.getItem('tno_lang')||(navigator.language||'tr').slice(0,2);
+  if(!LD[_l])_l='tr';
+
+  function uygula(k){
+    _l=k;localStorage.setItem('tno_lang',k);
+    var d=LD[k];if(!d)return;
+    document.documentElement.lang=k;
+    document.documentElement.dir=(k==='ar')?'rtl':'ltr';
+    // Nav linkleri
+    var links=document.querySelectorAll('[data-nav]');
+    links.forEach(function(el){
+      var key=el.getAttribute('data-nav');
+      if(d[key])el.textContent=d[key];
+    });
+    // data-i18n
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var key=el.getAttribute('data-i18n');
+      if(d[key])el.textContent=d[key];
+    });
+    // Toggle buton
+    var tog=document.querySelector('.lang-toggle');
+    if(tog){
+      tog.querySelector('.flag').textContent=d.flag;
+      tog.querySelector('.lname').textContent=d.name;
+    }
+    // Aktif
+    document.querySelectorAll('.lang-menu button').forEach(function(b){
+      b.classList.toggle('aktif',b.dataset.lang===k);
+    });
+  }
+
+  function olustur(){
+    var wrap=document.createElement('div');
+    wrap.className='lang-wrap';
+    var d=LD[_l]||LD.tr;
+    var btns=Object.keys(LD).map(function(k){
+      return '<button data-lang="'+k+'" onclick="window._dilSec(''+k+'')">'
+        +'<span class="flag">'+LD[k].flag+'</span>'
+        +'<span>'+LD[k].name+'</span></button>';
+    }).join('');
+    wrap.innerHTML='<div class="lang-toggle" onclick="this.parentElement.classList.toggle('open')">'
+      +'<span class="flag">'+d.flag+'</span>'
+      +'<span class="lname">'+d.name+'</span>'
+      +'<svg class="caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>'
+      +'</div>'
+      +'<div class="lang-menu">'+btns+'</div>';
+    return wrap;
+  }
+
+  window._dilSec=function(k){
+    uygula(k);
+    document.querySelectorAll('.lang-wrap').forEach(function(w){w.classList.remove('open');});
+  };
+
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('.lang-wrap'))
+      document.querySelectorAll('.lang-wrap').forEach(function(w){w.classList.remove('open');});
+  });
+
+  document.addEventListener('DOMContentLoaded',function(){
+    var nl=document.querySelector('.nl');
+    if(nl)nl.appendChild(olustur());
+    uygula(_l);
+  });
+})();
 </script>
 </body>
 </html>
