@@ -182,6 +182,65 @@ footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
 .tno-lang-menu button .tno-flag{font-size:.82rem}
 @media(max-width:600px){.tno-name{display:none}.tno-lang-menu{right:auto;left:0}}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Geographic Centers of Turkey: Province and District Centroids (GADM 4.1)",
+  "alternateName": "Türkiye İl ve İlçe Coğrafi Merkezleri — GADM 4.1 Poligon Centroid Koordinatları",
+  "description": "Polygon centroid coordinates for all 81 provinces and 929 districts of Turkey, computed from GADM 4.1 administrative boundary data using Shapely. Geographic center of Turkey: 39.245472°N, 35.487361°E.",
+  "url": "https://turkiyeninortasi.github.io",
+  "identifier": "https://doi.org/10.5281/zenodo.25677768",
+  "doi": "10.5281/zenodo.25677768",
+  "version": "1.1.0",
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "keywords": ["Turkey", "Türkiye", "geographic center", "centroid", "GADM 4.1", "WGS84", "GIS", "open data", "coordinates", "provinces", "districts"],
+  "creator": {
+    "@type": "Organization",
+    "name": "Türkiye'nin Ortası Araştırma Projesi",
+    "url": "https://turkiyeninortasi.github.io"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Zenodo",
+    "url": "https://zenodo.org"
+  },
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller_gadm.json",
+      "name": "Province Centroids JSON"
+    },
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_ilceler_gadm.json",
+      "name": "District Centroids JSON"
+    },
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller.csv",
+      "name": "Province Centroids CSV"
+    }
+  ],
+  "spatialCoverage": {
+    "@type": "Place",
+    "name": "Turkey",
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 39.245472,
+      "longitude": 35.487361
+    }
+  },
+  "isAccessibleForFree": true,
+  "measurementTechnique": "GADM 4.1 polygon centroid computed with Shapely Python library",
+  "variableMeasured": "Geographic centroid coordinates (WGS84)"
+}
+</script>
 </head>
 <body>
 <nav><a class="logo" href="index.html">Türkiye'nin <b>Ortası</b></a><div class="nl"><a href="index.html" class="on">Ana Sayfa</a><a href="iller.html" class="">81 İl</a><a href="ilceler.html" class="">İlçeler</a><a href="yontem.html" class="">Yöntem</a><a href="veri.html" class=""><span data-i18n="btn_veri">Veri & API</span></a></div></nav>
