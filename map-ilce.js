@@ -188,11 +188,10 @@ function paylasimHTML(ilceAdi, ilAdi, lat, lon, gm) {
     .catch(function(e) { console.error('IL GJ:', e); });
 
   // İLÇE SINIRLARINI yükle — hepsini baştan
-  fetch(GJ_ILCE_URL).then(function(r) { return r.json(); })
-    .then(function(gj) {
-      gjILCE = gj;
-      var ldEl = document.getElementById('map-loading');
-      if (ldEl) ldEl.classList.add('gizli');
+  fetchWithCache(GJ_ILCE_URL, 'gj_ilce', function(gj) {
+    gjILCE = gj;
+    var ldEl = document.getElementById('map-loading');
+    if (ldEl) ldEl.classList.add('gizli');
       ilceSinirlariniYukle(gj);
       // URL hash
       var hash = decodeURIComponent(window.location.hash.replace('#', ''));
