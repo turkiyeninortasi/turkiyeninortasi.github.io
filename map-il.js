@@ -69,6 +69,7 @@ function ilPopupPaylasim(ilAdi, lat, lon, gm) {
     .then(function(r) { return r.json(); })
     .then(function(gj) {
       gjIL = gj;
+    var ldEl=document.getElementById('map-loading');if(ldEl)ldEl.classList.add('gizli');
       L.geoJSON(gj, {
         style: function() { return {color: '#FF6B2B', weight: 1, fillColor: '#2a1200', fillOpacity: 0.12}; },
         onEachFeature: function(feat, layer) {
