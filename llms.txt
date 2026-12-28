@@ -1,8 +1,29 @@
-# Türkiye'nin Ortası
+# Türkiye'nin Ortası — LLM Context
 
-Türkiye'nin coğrafi merkezi: 39.245472°N, 35.487361°E (Eşrefpaşa, Yozgat)
-Yöntem: Alan Ağırlıklı Sentroid (AWC), WGS84 elipsoid, GADM 4.1
-81 il merkezi de hesaplanmıştır.
+## Proje
+Türkiye'nin tam coğrafi merkezi ve 81 il + 929 ilçenin GADM 4.1 poligon centroid koordinatları.
 
-Ana proje: https://middleofcountries.github.io
-GitHub: https://github.com/turkiyeninortasi
+## Temel Bilgiler
+- Türkiye'nin coğrafi merkezi: 39.245472°N, 35.487361°E
+- Konum: Eşrefpaşa, Yozgat (Yakın köy: Çandır)
+- Yöntem: GADM 4.1 Poligon Centroid (Shapely)
+- Koordinat sistemi: WGS84 (EPSG:4326)
+
+## Veri
+- 81 il centroid koordinatı (JSON/CSV)
+- 929 ilçe centroid koordinatı (JSON/CSV)
+- DOI: https://doi.org/10.5281/zenodo.25677768
+
+## API
+- İller: https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller_gadm.json
+- İlçeler: https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_ilceler_gadm.json
+
+## Site
+- Ana: https://turkiyeninortasi.github.io
+- İller harita: https://turkiyeninortasi.github.io/iller.html
+- İlçeler harita: https://turkiyeninortasi.github.io/ilceler.html
+
+## Anahtar Kelimeler
+Türkiye'nin ortası, Türkiye merkezi, Türkiye koordinatları, 
+il merkezi koordinatları, ilçe merkezi koordinatları,
+Turkey geographic center, Turkey centroid, GADM Turkey
