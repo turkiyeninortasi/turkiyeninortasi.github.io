@@ -104,6 +104,7 @@ h1.hero-h1 em{color:var(--a);font-style:normal}
 .card-desc{font-size:.78rem;color:var(--mu);line-height:1.5}
 .card-link{font-size:.74rem;color:var(--k);margin-top:auto;padding-top:.4rem}</style>
 
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 </head>
 <body>
 <nav><a class="logo" href="index.html">Türkiye'nin <b>Ortası</b></a><div class="nl"><a href="index.html" class="">Ana Sayfa</a><a href="iller.html" class="on">81 İl</a><a href="ilceler.html" class="">İlçeler</a><a href="yontem.html" class="">Yöntem</a><a href="veri.html" class="">Veri & API</a></div><div style="position:relative;display:inline-flex;align-items:center;flex-shrink:0;margin-left:.4rem" id="tno-dil-wrap">
@@ -198,9 +199,9 @@ var ILCELER=[{"il":"Adana","ilce":"Aladağ","lat":37.666715,"lon":35.387797,"gm"
 var GJ_IL_URL="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/sinirlar_il.json";
 var GJ_ILCE_URL="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/sinirlar_ilce.json";
 </script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="map-il.js"></script>
+
+
+
 <footer>
 <div class="ffl">
   <a href="index.html">Ana Sayfa</a><a href="iller.html">81 İl</a>
@@ -218,5 +219,8 @@ var GJ_ILCE_URL="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-m
 </footer>
 
 
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="map-il.js"></script>
 </body>
 </html>
