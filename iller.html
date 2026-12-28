@@ -7,27 +7,7 @@
 <meta name="description" content="Türkiye 81 ilin GADM 4.1 poligon centroid koordinatları. İnteraktif harita, koordinat tablosu.">
 <link rel="canonical" href="https://turkiyeninortasi.github.io/iller.html">
 
-<style id="tno-lang-css">
-.tno-lang{position:relative;display:inline-flex;align-items:center;margin-left:.4rem;flex-shrink:0}
-.tno-lang-btn{display:flex;align-items:center;gap:.35rem;padding:.28rem .6rem;
-  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
-  border-radius:6px;cursor:pointer;font-size:.76rem;color:#9a8878;
-  user-select:none;transition:all .15s;white-space:nowrap;line-height:1.3}
-.tno-lang-btn:hover{color:#F5C842;border-color:rgba(245,200,66,.3)}
-.tno-flag{font-size:.85rem}.tno-name{font-size:.74rem}
-.tno-caret{width:8px;height:8px;transition:transform .2s;fill:none;stroke:currentColor;stroke-width:2.5;flex-shrink:0}
-.tno-lang.open .tno-caret{transform:rotate(180deg)}
-.tno-menu{position:absolute;top:calc(100% + 5px);right:0;
-  background:#0d0505;border:1px solid #281010;border-radius:9px;
-  padding:.3rem;min-width:148px;z-index:9999;display:none;
-  box-shadow:0 8px 28px rgba(0,0,0,.8);max-height:320px;overflow-y:auto}
-.tno-lang.open .tno-menu{display:block}
-.tno-menu button{width:100%;display:flex;align-items:center;gap:.45rem;
-  padding:.36rem .62rem;border-radius:6px;border:none;background:transparent;
-  color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left;transition:all .15s;white-space:nowrap}
-.tno-menu button:hover,.tno-menu button.aktif{color:#F5C842;background:rgba(245,200,66,.09)}
-@media(max-width:600px){.tno-name{display:none}.tno-menu{right:auto;left:0}}
-</style>
+
 <style>*{box-sizing:border-box;margin:0;padding:0}
 :root{--k:#E8192C;--a:#F5C842;--bg:#080303;--s1:#100505;--s2:#160808;--txt:#ede8de;--mu:#9a8878;--bd:#281010;--rad:10px}
 html{scroll-behavior:smooth}
@@ -123,6 +103,29 @@ h1.hero-h1 em{color:var(--a);font-style:normal}
 .card-title{font-size:.9rem;font-weight:700;color:var(--txt)}
 .card-desc{font-size:.78rem;color:var(--mu);line-height:1.5}
 .card-link{font-size:.74rem;color:var(--k);margin-top:auto;padding-top:.4rem}</style>
+<style id="tno-dil-css">
+.tno-dil{position:relative;display:inline-flex;align-items:center;flex-shrink:0;margin-left:.3rem}
+.tno-dil-btn{display:flex;align-items:center;gap:.3rem;padding:.26rem .55rem;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  border-radius:6px;cursor:pointer;font-size:.74rem;color:#9a8878;
+  user-select:none;transition:all .15s;white-space:nowrap;line-height:1.3}
+.tno-dil-btn:hover{color:#F5C842;border-color:rgba(245,200,66,.35)}
+.tno-dil-btn .tf{font-size:.88rem;line-height:1}
+.tno-dil-btn .tn{font-size:.72rem}
+.tno-dil-btn .tc{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:2.5;transition:transform .2s;flex-shrink:0}
+.tno-dil.open .tc{transform:rotate(180deg)}
+.tno-dil-menu{position:absolute;top:calc(100% + 6px);right:0;
+  background:#0a0202;border:1px solid #281010;border-radius:9px;
+  padding:.3rem;min-width:150px;z-index:9999;display:none;
+  box-shadow:0 10px 30px rgba(0,0,0,.85);max-height:330px;overflow-y:auto}
+.tno-dil.open .tno-dil-menu{display:block}
+.tno-dil-menu button{width:100%;display:flex;align-items:center;gap:.45rem;
+  padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;
+  color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left;transition:all .15s;white-space:nowrap}
+.tno-dil-menu button:hover,.tno-dil-menu button.tno-ak{color:#F5C842;background:rgba(245,200,66,.09)}
+.tno-dil-menu button .tf{font-size:.85rem}
+@media(max-width:600px){.tn{display:none!important}.tno-dil-menu{right:auto;left:0}}
+</style>
 </head>
 <body>
 <nav><a class="logo" href="index.html">Türkiye'nin <b>Ortası</b></a><div class="nl"><a href="index.html" class="">Ana Sayfa</a><a href="iller.html" class="on">81 İl</a><a href="ilceler.html" class="">İlçeler</a><a href="yontem.html" class="">Yöntem</a><a href="veri.html" class="">Veri & API</a></div></nav>
@@ -192,48 +195,66 @@ var GJ_ILCE_URL="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-m
   <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" style="color:var(--mu)">Mustafa Soylu</a>
 </p>
 </footer>
-<script id="tno-lang-js">
+
+<script id="tno-dil-js">
 (function(){
-  var LD={"tr": {"flag": "🇹🇷", "name": "Türkçe"}, "en": {"flag": "🇬🇧", "name": "English"}, "es": {"flag": "🇪🇸", "name": "Español"}, "fr": {"flag": "🇫🇷", "name": "Français"}, "ar": {"flag": "🇸🇦", "name": "العربية"}, "ru": {"flag": "🇷🇺", "name": "Русский"}, "zh": {"flag": "🇨🇳", "name": "中文"}, "hi": {"flag": "🇮🇳", "name": "हिन्दी"}, "de": {"flag": "🇩🇪", "name": "Deutsch"}, "pt": {"flag": "🇧🇷", "name": "Português"}};
+  var LD=[
+    {c:'tr',f:'🇹🇷',n:'Türkçe'},
+    {c:'en',f:'🇬🇧',n:'English'},
+    {c:'es',f:'🇪🇸',n:'Español'},
+    {c:'fr',f:'🇫🇷',n:'Français'},
+    {c:'ar',f:'🇸🇦',n:'العربية'},
+    {c:'ru',f:'🇷🇺',n:'Русский'},
+    {c:'zh',f:'🇨🇳',n:'中文'},
+    {c:'hi',f:'🇮🇳',n:'हिन्दी'},
+    {c:'de',f:'🇩🇪',n:'Deutsch'},
+    {c:'pt',f:'🇧🇷',n:'Português'},
+  ];
   var _l=localStorage.getItem('tno_lang')||(navigator.language||'tr').slice(0,2);
-  if(!LD[_l])_l='tr';
-  function cur(){return LD[_l]||LD.tr;}
-  function set(k){
+  if(!LD.find(function(d){return d.c===_l;}))_l='tr';
+  function cur(){return LD.find(function(d){return d.c===_l;})||LD[0];}
+
+  window._dilSec=function(k){
     _l=k;localStorage.setItem('tno_lang',k);
     document.documentElement.lang=k;
     document.documentElement.dir=(k==='ar')?'rtl':'ltr';
-    document.querySelectorAll('.tno-lang-btn').forEach(function(b){
-      b.querySelector('.tno-flag').textContent=cur().flag;
-      b.querySelector('.tno-name').textContent=cur().name;
-    });
-    document.querySelectorAll('.tno-menu button').forEach(function(b){
-      b.classList.toggle('aktif',b.dataset.l===k);
-    });
-    document.querySelectorAll('.tno-lang').forEach(function(w){w.classList.remove('open');});
-  }
-  window._dilSec=set;
-  function build(){
-    var w=document.createElement('div');w.className='tno-lang';
-    var btns=Object.keys(LD).map(function(k){
-      return '<button data-l="'+k+'" class="'+(k===_l?'aktif':'')+'" onclick="_dilSec(''+k+'')">'
-        +'<span class="tno-flag">'+LD[k].flag+'</span><span>'+LD[k].name+'</span></button>';
+    document.querySelectorAll('.tno-dil-btn .tf').forEach(function(el){el.textContent=cur().f;});
+    document.querySelectorAll('.tno-dil-btn .tn').forEach(function(el){el.textContent=cur().n;});
+    document.querySelectorAll('.tno-dil-menu button').forEach(function(b){b.classList.toggle('tno-ak',b.dataset.c===k);});
+    document.querySelectorAll('.tno-dil').forEach(function(w){w.classList.remove('open');});
+  };
+
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('.tno-dil'))
+      document.querySelectorAll('.tno-dil').forEach(function(w){w.classList.remove('open');});
+  });
+
+  function olustur(){
+    var w=document.createElement('div');
+    w.className='tno-dil';
+    var d=cur();
+    var btns=LD.map(function(x){
+      return '<button data-c="'+x.c+'" class="'+(x.c===_l?'tno-ak':'')+'" onclick="_dilSec(''+x.c+'')">'
+        +'<span class="tf">'+x.f+'</span><span>'+x.n+'</span></button>';
     }).join('');
-    w.innerHTML='<div class="tno-lang-btn" onclick="this.parentElement.classList.toggle('open')">'
-      +'<span class="tno-flag">'+cur().flag+'</span>'
-      +'<span class="tno-name">'+cur().name+'</span>'
-      +'<svg class="tno-caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>'
-      +'</div><div class="tno-menu">'+btns+'</div>';
+    w.innerHTML='<div class="tno-dil-btn" onclick="this.parentElement.classList.toggle('open')">'
+      +'<span class="tf">'+d.f+'</span>'
+      +'<span class="tn">'+d.n+'</span>'
+      +'<svg class="tc" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>'
+      +'</div>'
+      +'<div class="tno-dil-menu">'+btns+'</div>';
     return w;
   }
-  document.addEventListener('click',function(e){
-    if(!e.target.closest('.tno-lang'))
-      document.querySelectorAll('.tno-lang').forEach(function(w){w.classList.remove('open');});
-  });
+
   document.addEventListener('DOMContentLoaded',function(){
-    var nl=document.querySelector('.nl');
-    if(nl&&!nl.querySelector('.tno-lang'))nl.appendChild(build());
+    // Nav'ın en sağına ekle
+    var nav=document.querySelector('nav');
+    if(nav&&!nav.querySelector('.tno-dil')){
+      nav.style.gap='.5rem';
+      nav.appendChild(olustur());
+    }
     document.documentElement.lang=_l;
-    document.documentElement.dir=(_l==='ar')?'rtl':'ltr';
+    if(_l==='ar')document.documentElement.dir='rtl';
   });
 })();
 </script>
