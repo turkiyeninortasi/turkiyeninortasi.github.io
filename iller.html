@@ -3,64 +3,140 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>81 Il Cografi Merkezi | Turkiyenin Ortasi</title>
+<title>81 İl Coğrafi Merkezi | Türkiye'nin Ortası</title>
+<meta name="description" content="Türkiye 81 ilin GADM 4.1 poligon centroid koordinatları. İnteraktif harita, koordinat ve Google Maps bağlantısı.">
+<link rel="canonical" href="https://turkiyeninortasi.github.io/iller.html">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:sans-serif;background:#0a0404;color:#ede8de}
-nav{height:50px;background:#0a0404;border-bottom:1px solid #281010;
-    display:flex;align-items:center;padding:0 1rem;gap:1rem}
-nav a{color:#9a8878;text-decoration:none;font-size:.85rem}
-nav a.logo{color:#F5C842;font-weight:700}
-nav a:hover{color:#F5C842}
-h1{text-align:center;padding:1rem;font-size:1.5rem}
-p.sub{text-align:center;color:#9a8878;font-size:.85rem;margin-bottom:.5rem}
-#info{margin:.5rem 1rem;padding:.4rem .8rem;background:#160808;
-      border:1px solid #281010;border-radius:6px;font-size:.8rem;min-height:1.8rem}
-#map{margin:0 1rem 1rem;height:500px;border-radius:8px;border:1px solid #281010}
+:root{--k:#E8192C;--a:#F5C842;--bg:#0a0404;--txt:#ede8de;--mu:#9a8878;--bd:#281010}
+html,body{background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.6}
+nav{position:sticky;top:0;z-index:300;height:48px;
+  background:rgba(10,4,4,.96);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;padding:0 1.2rem;gap:1rem}
+.logo{font-size:.95rem;font-weight:700;color:var(--a);text-decoration:none}
+.logo b{color:var(--k)}
+nav a{color:var(--mu);text-decoration:none;padding:.3rem .6rem;
+  border-radius:5px;font-size:.8rem;transition:all .15s}
+nav a:hover,nav a.on{color:var(--a);background:rgba(245,200,66,.09)}
+h1{text-align:center;padding:1rem 1rem .2rem;font-size:clamp(1.2rem,3vw,1.8rem)}
+p.sub{text-align:center;color:var(--mu);font-size:.78rem;margin-bottom:.6rem}
+#info{margin:.4rem 1rem;padding:.5rem .9rem;background:#160808;
+  border:1px solid var(--bd);border-radius:7px;font-size:.82rem;min-height:2rem;
+  display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+#info b{color:var(--a)}
+#info .coord{font-family:'Courier New',monospace;font-size:.78rem;color:#ccc}
+#info .btns{display:flex;gap:.5rem;margin-left:auto}
+#info .btn{padding:.28rem .7rem;border-radius:5px;font-size:.75rem;font-weight:600;
+  text-decoration:none;cursor:pointer;border:none;transition:opacity .15s}
+#info .btn:hover{opacity:.8}
+.btn-maps{background:#4285f4;color:#fff}
+.btn-share{background:var(--k);color:#fff}
+.btn-kopi{background:#2a2a2a;color:var(--a);border:1px solid var(--bd)}
+#map{margin:0 1rem 1rem;height:520px;border-radius:8px;border:1px solid var(--bd)}
+.merkez-label{background:transparent;border:none;color:#fff;font-weight:700;
+  font-size:.7rem;text-shadow:0 0 4px #000;white-space:nowrap}
 </style>
 </head>
 <body>
 <nav>
-  <a class="logo" href="/">Turkiyenin Ortasi</a>
-  <a href="/iller.html">81 Il</a>
-  <a href="/ilceler.html">Ilceler</a>
-  <a href="/yontem.html">Yontem</a>
+  <a class="logo" href="/"><b>Türkiye'nin</b> Ortası</a>
+  <a href="/iller.html" id="nl-il">81 İl</a>
+  <a href="/ilceler.html" id="nl-ilc">İlçeler</a>
+  <a href="/yontem.html">Yöntem</a>
 </nav>
-<h1>81 Il Cografi Merkezi</h1>
-<p class="sub">GADM 4.1 — Poligon Centroid — WGS84</p>
-<div id="info">Harita yukleniyor...</div>
+<h1>81 İl Coğrafi Merkezi</h1>
+<p class="sub">GADM 4.1 · Poligon Centroid · WGS84 — Bir ile tıklayın</p>
+<div id="info"><span style="color:var(--mu)">Bir ile tıklayın — koordinat ve bağlantılar görünür.</span></div>
 <div id="map"></div>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-var map = L.map('map').setView([39.1, 35.5], 6);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenStreetMap', maxZoom: 18
-}).addTo(map);
+var map = L.map('map').setView([39.1,35.5],6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  attribution:'© OpenStreetMap',maxZoom:18}).addTo(map);
 
-var info = document.getElementById('info');
+
+// Türkiye coğrafi merkezi — sabit büyük daire
+var merkezLat=39.245472, merkezLon=35.487361;
+L.circle([merkezLat, merkezLon], {
+  radius: 25000,
+  color: '#E8192C', weight: 3,
+  fillColor: '#E8192C', fillOpacity: 0.25
+}).addTo(map).bindTooltip('Türkiye\'nin Coğrafi Merkezi<br>39.245472°N 35.487361°E', {permanent:false,direction:'top'});
+
+// Merkez ikonu
+L.marker([merkezLat, merkezLon], {
+  icon: L.divIcon({
+    className:'',
+    html:'<div style="width:18px;height:18px;background:#E8192C;border:3px solid #FFD700;border-radius:50%;box-shadow:0 0 12px rgba(232,25,44,.8)"></div>',
+    iconSize:[18,18], iconAnchor:[9,9]
+  })
+}).addTo(map).bindPopup('<b style="color:#E8192C">Türkiye\'nin Coğrafi Merkezi</b><br>Eşrefpaşa, Yozgat<br><span style="font-family:monospace">39.245472°N 35.487361°E</span>');
+
+
+function kopyala(txt){
+  navigator.clipboard.writeText(txt).then(function(){
+    var el=document.getElementById('info');
+    var eski=el.querySelector('.btn-kopi').textContent;
+    el.querySelector('.btn-kopi').textContent='Kopyalandı!';
+    setTimeout(function(){el.querySelector('.btn-kopi').textContent=eski;},1500);
+  }).catch(function(){alert(txt);});
+}
+function paylas(ad, lat, lon){
+  var url = window.location.href;
+  var txt = ad + ' — ' + lat + '°N, ' + lon + '°E — ' + url;
+  if(navigator.share){
+    navigator.share({title:ad, text:txt, url:url});
+  } else {
+    kopyala(txt);
+    alert('Bağlantı kopyalandı!');
+  }
+}
+
+
+var info=document.getElementById('info');
+
+function setInfo(ad, lat, lon){
+  var gm='https://www.google.com/maps?q='+lat+','+lon;
+  var latFmt=parseFloat(lat).toFixed(6);
+  var lonFmt=parseFloat(lon).toFixed(6);
+  info.innerHTML=
+    '<b>'+ad+'</b>'+
+    '<span class="coord">'+latFmt+'°N, '+lonFmt+'°E</span>'+
+    '<div class="btns">'+
+      '<a class="btn btn-maps" href="'+gm+'" target="_blank" rel="noopener">📍 Google Maps</a>'+
+      '<button class="btn btn-share" onclick="paylas(\''+ad+'\',\''+latFmt+'\',\''+lonFmt+'\')">🔗 Paylaş</button>'+
+      '<button class="btn btn-kopi" onclick="kopyala(\''+latFmt+', '+lonFmt+'\')">📋 Koordinat</button>'+
+    '</div>';
+}
 
 fetch('/data/il_sinirlar.json')
-  .then(function(r){ return r.json(); })
+  .then(function(r){return r.json();})
   .then(function(gj){
-    info.textContent = 'Bir ile tiklayin.';
-    var layer = L.geoJSON(gj, {
-      style: { color: '#E8192C', weight: 1.5, fillColor: '#F5C842', fillOpacity: 0.1 },
-      onEachFeature: function(feat, lyr){
-        var ad = feat.properties.il || feat.properties.NAME_1 || feat.properties.name || '?';
-        lyr.bindTooltip(ad);
-        lyr.on('click', function(){
-          map.fitBounds(lyr.getBounds(), { padding: [20,20] });
-          info.innerHTML = '<strong>' + ad + '</strong> — ' +
-            '<a href="/ilceler.html?il=' + encodeURIComponent(ad) + '" style="color:#F5C842">Ilceleri gor</a>';
+    var layer=L.geoJSON(gj,{
+      style:{color:'#E8192C',weight:1.5,fillColor:'#F5C842',fillOpacity:0.1},
+      onEachFeature:function(feat,lyr){
+        var ad=feat.properties.il||feat.properties.NAME_1||feat.properties.name||'?';
+        var c=lyr.getBounds().getCenter();
+        var lat=(feat.properties.latitude||c.lat.toFixed(5));
+        var lon=(feat.properties.longitude||c.lng.toFixed(5));
+        lyr.bindTooltip('<b>'+ad+'</b>', {direction:'center',className:''});
+        lyr.on('click',function(){
+          map.fitBounds(lyr.getBounds(),{padding:[30,30]});
+          lyr.setStyle({fillOpacity:0.35});
+          setTimeout(function(){lyr.setStyle({fillOpacity:0.1});},800);
+          setInfo(ad,lat,lon);
         });
-        lyr.on('mouseover', function(){ lyr.setStyle({ fillOpacity: 0.3 }); });
-        lyr.on('mouseout',  function(){ lyr.setStyle({ fillOpacity: 0.1 }); });
+        lyr.on('mouseover',function(){lyr.setStyle({fillOpacity:0.3});});
+        lyr.on('mouseout', function(){lyr.setStyle({fillOpacity:0.1});});
       }
     }).addTo(map);
     map.fitBounds(layer.getBounds());
   })
-  .catch(function(e){ info.textContent = 'Hata: ' + e.message; });
+  .catch(function(e){info.textContent='Hata: '+e.message;});
+
+document.getElementById('nl-il')&&document.getElementById('nl-il').classList.add('on');
 </script>
-</body>
-</html>
+</body></html>
