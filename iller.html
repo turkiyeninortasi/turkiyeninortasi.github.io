@@ -3,269 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>81 İl Coğrafi Merkezi | GADM 4.1 | Türkiye'nin Ortası</title>
-<meta name="description" content="Türkiye 81 ilin GADM 4.1 poligon centroid koordinatları. İnteraktif harita, koordinat tablosu.">
-<link rel="canonical" href="https://turkiyeninortasi.github.io/iller.html">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<style>*{box-sizing:border-box;margin:0;padding:0}
-:root{--k:#E8192C;--a:#F5C842;--bg:#080303;--s1:#100505;--s2:#160808;--txt:#ede8de;--mu:#9a8878;--bd:#281010;--rad:10px}
-html{scroll-behavior:smooth}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;line-height:1.65}
-nav{position:sticky;top:0;z-index:300;height:52px;background:rgba(8,3,3,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;gap:.8rem}
-.logo{font-size:1rem;font-weight:700;color:var(--a);text-decoration:none;white-space:nowrap}.logo b{color:var(--k)}
-.nl{display:flex;align-items:center;gap:.05rem;overflow-x:auto;flex:1}.nl::-webkit-scrollbar{display:none}
-.nl a{color:var(--mu);text-decoration:none;padding:.35rem .65rem;border-radius:6px;font-size:.79rem;white-space:nowrap;transition:all .15s}
+<title>81 İl Coğrafi Merkezi | Türkiye'nin Ortası</title>
+<meta name="description" content="Türkiye 81 ilin GADM 4.1 poligon centroid koordinatları. İnteraktif Leaflet haritası.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--k:#E8192C;--a:#F5C842;--bg:#0a0404;--txt:#ede8de;--mu:#9a8878;--bd:#281010}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+     background:var(--bg);color:var(--txt);line-height:1.6}
+nav{position:sticky;top:0;z-index:300;height:52px;
+    background:rgba(10,4,4,.96);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--bd);
+    display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;gap:.8rem}
+.logo{font-size:1rem;font-weight:700;color:var(--a);text-decoration:none}
+.logo b{color:var(--k)}
+.nl{display:flex;align-items:center;gap:.05rem}
+.nl a{color:var(--mu);text-decoration:none;padding:.35rem .65rem;
+      border-radius:6px;font-size:.8rem;transition:all .15s}
 .nl a:hover,.nl a.on{color:var(--a);background:rgba(245,200,66,.09)}
-.ph{padding:2rem 1.5rem 1rem;text-align:center;background:linear-gradient(180deg,rgba(232,25,44,.06),transparent)}
-.ph .stag{font-size:.6rem;text-transform:uppercase;letter-spacing:2px;color:var(--k);margin-bottom:.35rem}
-.ph h1{font-size:clamp(1.3rem,3.5vw,2rem);margin-bottom:.4rem}
-.ph p{color:var(--mu);font-size:.82rem;max-width:520px;margin:0 auto}
-.mw{padding:0 1.5rem 1rem;max-width:1100px;margin:0 auto}
-.map-box{border-radius:var(--rad);border:1px solid var(--bd);overflow:hidden;background:#0d0505;position:relative}
-.map-info{position:absolute;bottom:10px;left:10px;z-index:500;background:rgba(8,3,3,.88);border:1px solid var(--bd);border-radius:8px;padding:.6rem .9rem;font-size:.75rem;color:var(--txt);max-width:280px;pointer-events:none;backdrop-filter:blur(8px)}
-.mi-adi{font-weight:700;font-size:.85rem;color:var(--a);margin-bottom:.25rem}
-.mi-koord{font-family:'Courier New',monospace;font-size:.72rem;color:var(--txt);margin-bottom:.18rem}
-.mi-kaynak{font-size:.64rem;color:var(--mu)}.gizli{display:none}
-.legend{display:flex;gap:.8rem;flex-wrap:wrap;padding:.5rem 1.5rem;max-width:1100px;margin:0 auto;align-items:center}
-.leg-item{display:flex;align-items:center;gap:.35rem;font-size:.7rem;color:var(--mu)}.leg-box{width:14px;height:4px;border-radius:2px}
-.fr{padding:.8rem 1.5rem;max-width:1100px;margin:0 auto;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
-.fi{background:var(--s2);border:1px solid var(--bd);border-radius:7px;padding:.5rem .85rem;color:var(--txt);font-size:.81rem;outline:none}
-input.fi{flex:1;min-width:160px}input.fi:focus{border-color:var(--k)}input.fi::placeholder{color:#444}
-select.fi{cursor:pointer;min-width:155px}select.fi option{background:#160808}
-.fl{color:var(--mu);font-size:.72rem;white-space:nowrap}
-.gw{padding:.4rem 1.5rem 1.5rem;max-width:1100px;margin:0 auto}
-.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.6rem}
-.ik{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rad);padding:.8rem .9rem;cursor:pointer;transition:border-color .15s,transform .15s}
-.ik:hover{border-color:var(--k);transform:translateY(-2px)}.ik.aktif{border-color:var(--a);background:rgba(245,200,66,.05)}
-.ik-ad{font-size:.86rem;font-weight:700;margin-bottom:.16rem}
-.ik-kr{font-size:.68rem;font-family:'Courier New',monospace;color:var(--a);margin-bottom:.28rem}
-.ik-lnk{display:flex;gap:.4rem;align-items:center}
-.ik-lnk a{color:var(--mu);font-size:.66rem;text-decoration:none;transition:color .15s}.ik-lnk a:hover{color:var(--k)}.sp{color:var(--bd);font-size:.6rem}
-.tw{padding:0 1.5rem 2.5rem;max-width:1100px;margin:0 auto;overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:.79rem}
-th{background:rgba(232,25,44,.14);color:var(--a);padding:.48rem .72rem;text-align:left;font-size:.67rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
-td{padding:.4rem .72rem;border-bottom:1px solid var(--bd);color:var(--mu)}
-tr:hover td{background:rgba(245,200,66,.025)}
-.mn{font-family:'Courier New',monospace;color:var(--a);font-size:.77rem}.nm{color:var(--txt);font-weight:600}
-td a{color:var(--k);text-decoration:none;font-size:.7rem}td a:hover{color:var(--a)}
-.leaflet-container{background:#0d0505 !important}
-.leaflet-popup-content-wrapper{background:#160808;color:#ede8de;border:1px solid #281010;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.6)}
-.leaflet-popup-tip{background:#160808}.leaflet-popup-content{font-size:.8rem;line-height:1.55;margin:.7rem .9rem}
-.leaflet-control-zoom a{background:#160808 !important;color:#F5C842 !important;border-color:#281010 !important}
-.leaflet-control-attribution{background:rgba(8,3,3,.7) !important;color:#555 !important;font-size:.6rem}
-.leaflet-tooltip{background:#160808;border:1px solid #F5C842;color:#F5C842;font-size:.78rem;font-weight:600;padding:.22rem .55rem;border-radius:5px;white-space:nowrap}
-@keyframes merkez-pulse{0%,100%{box-shadow:0 0 0 4px rgba(232,25,44,.3),0 0 18px rgba(232,25,44,.7)}50%{box-shadow:0 0 0 8px rgba(232,25,44,.1),0 0 28px rgba(232,25,44,.5)}}
-@keyframes ilce-pulse{0%,100%{box-shadow:0 0 0 3px rgba(245,200,66,.3),0 0 14px rgba(245,200,66,.7)}50%{box-shadow:0 0 0 6px rgba(245,200,66,.1),0 0 20px rgba(245,200,66,.5)}}
-footer{background:var(--s1);border-top:1px solid var(--bd);padding:1.5rem 2rem;text-align:center;font-size:.72rem;color:var(--mu)}
-footer .ffl{display:flex;justify-content:center;gap:1.1rem;flex-wrap:wrap;margin-bottom:.5rem}
-footer a{color:var(--mu);text-decoration:none}footer a:hover{color:var(--a)}
-@media(max-width:600px){nav{padding:0 .8rem}#map{height:320px!important}.ig{grid-template-columns:1fr 1fr;gap:.5rem}}
-@media(max-width:400px){.ig{grid-template-columns:1fr}}</style>
-<script>
-// GeoJSON dış dosyadan yükleniyor
-var GJ_IL = null, GJ_ILC = null, GJ_ILCE = null;
-function yukle(cb){
-  var bekleyen = 2;
-  function bitti(){ bekleyen--; if(bekleyen===0) cb(); }
-  fetch('/data/il_sinirlar.json')
-    .then(function(r){return r.json();})
-    .then(function(d){GJ_IL=d; GJ_ILC=d; bitti();})
-    .catch(function(){GJ_IL={type:"FeatureCollection",features:[]}; GJ_ILC=GJ_IL; bitti();});
-  fetch('/data/ilce_sinirlar.json')
-    .then(function(r){return r.json();})
-    .then(function(d){GJ_ILCE=d; bitti();})
-    .catch(function(){GJ_ILCE={type:"FeatureCollection",features:[]}; bitti();});
-}
-</script>
+.hero{padding:1.6rem 1.5rem .8rem;text-align:center;
+      background:linear-gradient(180deg,rgba(232,25,44,.06),transparent)}
+.hero small{font-size:.6rem;text-transform:uppercase;letter-spacing:2px;color:var(--k)}
+.hero h1{font-size:clamp(1.3rem,3.5vw,2rem);margin:.3rem 0}
+.hero p{color:var(--mu);font-size:.82rem;max-width:520px;margin:0 auto}
+.mw{max-width:1100px;margin:0 auto;padding:0 1.2rem 1.5rem}
+#map{width:100%;height:520px;border-radius:8px;border:1px solid var(--bd);
+     background:#0d0505;margin-top:.8rem}
+.info-box{margin:.6rem 0;padding:.5rem .9rem;background:#160808;
+          border:1px solid var(--bd);border-radius:7px;font-size:.78rem;min-height:2.4rem}
+.info-box b{color:var(--a)}
+</style>
 </head>
 <body>
-<nav><a class="logo" href="index.html">Türkiye'nin <b>Ortası</b></a><div class="nl"><a href="index.html" class="">Ana Sayfa</a><a href="iller.html" class="on">81 İl</a><a href="ilceler.html" class="">İlçeler</a><a href="yontem.html" class="">Yöntem</a><a href="veri.html" class="">Veri & API</a></div><div style="position:relative;display:inline-flex;align-items:center;flex-shrink:0;margin-left:.4rem" id="tno-dil-wrap">
-<button onclick="document.getElementById('tno-dil-wrap').classList.toggle('open')"
-  style="display:flex;align-items:center;gap:.35rem;padding:.28rem .6rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:6px;cursor:pointer;font-size:.76rem;color:#9a8878;white-space:nowrap;transition:all .15s" id="tno-dil-btn">
-  <span id="tno-flag" style="font-size:.88rem">🇹🇷</span>
-  <span id="tno-name" style="font-size:.72rem">Türkçe</span>
-  <svg style="width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:2.5;transition:transform .2s" id="tno-caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-</button>
-<div id="tno-dil-menu" style="position:absolute;top:calc(100% + 6px);right:0;background:#0a0202;border:1px solid #281010;border-radius:9px;padding:.3rem;min-width:150px;z-index:9999;display:none;box-shadow:0 10px 30px rgba(0,0,0,.85);max-height:330px;overflow-y:auto">
-  <button onclick="_ds('tr')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#F5C842;font-size:.76rem;cursor:pointer;text-align:left">🇹🇷 Türkçe</button>
-  <button onclick="_ds('en')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇬🇧 English</button>
-  <button onclick="_ds('es')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇪🇸 Español</button>
-  <button onclick="_ds('fr')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇫🇷 Français</button>
-  <button onclick="_ds('ar')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇸🇦 العربية</button>
-  <button onclick="_ds('ru')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇷🇺 Русский</button>
-  <button onclick="_ds('zh')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇨🇳 中文</button>
-  <button onclick="_ds('hi')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇮🇳 हिन्दी</button>
-  <button onclick="_ds('de')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇩🇪 Deutsch</button>
-  <button onclick="_ds('pt')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇧🇷 Português</button>
-</div>
-</div>
-<style>#tno-dil-wrap.open #tno-dil-menu{display:block!important}#tno-dil-wrap.open #tno-caret{transform:rotate(180deg)}#tno-dil-btn:hover{color:#F5C842!important;border-color:rgba(245,200,66,.35)!important}@media(max-width:600px){#tno-name{display:none}}</style>
-<script>
-var _dm={tr:['🇹🇷','Türkçe'],en:['🇬🇧','English'],es:['🇪🇸','Español'],fr:['🇫🇷','Français'],ar:['🇸🇦','العربية'],ru:['🇷🇺','Русский'],zh:['🇨🇳','中文'],hi:['🇮🇳','हिन्दी'],de:['🇩🇪','Deutsch'],pt:['🇧🇷','Português']};
-function _ds(k){localStorage.setItem('tno_lang',k);document.documentElement.lang=k;document.documentElement.dir=(k==='ar')?'rtl':'ltr';var m=_dm[k]||_dm.tr;document.getElementById('tno-flag').textContent=m[0];document.getElementById('tno-name').textContent=m[1];document.getElementById('tno-dil-wrap').classList.remove('open');if(window._applyLang)window._applyLang(k);}
-yukle(function(){
-(function(){var l=localStorage.getItem('tno_lang')||'tr';if(l!=='tr'){var m=_dm[l]||_dm.tr;if(document.getElementById('tno-flag'))document.getElementById('tno-flag').textContent=m[0];if(document.getElementById('tno-name'))document.getElementById('tno-name').textContent=m[1];}})();
-});
-document.addEventListener('click',function(e){if(!e.target.closest('#tno-dil-wrap')){var w=document.getElementById('tno-dil-wrap');if(w)w.classList.remove('open');}});
-</script>
+<nav>
+  <a class="logo" href="/"><b>Türkiye'nin</b> Ortası</a>
+  <div class="nl">
+    <a href="/index.html">Ana Sayfa</a>
+    <a href="/iller.html" id="nl-iller">81 İl</a>
+    <a href="/ilceler.html" id="nl-ilce">İlçeler</a>
+    <a href="/yontem.html">Yöntem</a>
+    <a href="/veri.html">Veri &amp; API</a>
+  </div>
 </nav>
-
-<div class="ph">
-  <div class="stag">GADM 4.1 · Poligon Centroid · WGS84</div>
-  <h1 data-i18n="ph_iller_title">81 İl Coğrafi Merkezi</h1>
-  <p data-i18n="ph_iller_desc">İle tıklayın — sınır ve centroid görün, ilçelere geçin.</p>
+<div class="hero">
+  <small>GADM 4.1 · Poligon Centroid · WGS84</small>
+  <h1>81 İl Coğrafi Merkezi</h1>
+  <p>Bir ile tıklayın — sınır ve centroid görün, ilçelere geçin.</p>
 </div>
 <div class="mw">
-  <div class="map-box">
-    <div id="map" style="height:520px;width:100%"></div>
-    <div class="map-info gizli" id="map-info">
-      <div class="mi-adi" id="mi-adi"></div>
-      <div class="mi-koord" id="mi-koord"></div>
-      <div class="mi-kaynak">GADM 4.1 Poligon Centroid</div>
-    </div>
-  </div>
+  <div class="info-box" id="info">Harita yükleniyor…</div>
+  <div id="map"></div>
 </div>
-<div class="legend">
-  <div class="leg-item"><div class="leg-box" style="background:#FF6B2B"></div><span data-i18n="leg_il">İl sınırı</span></div>
-  <div class="leg-item"><div class="leg-box" style="background:#F5C842;height:2px"></div><span data-i18n="leg_ilce">İlçe sınırları</span></div>
-  <div class="leg-item"><div style="width:10px;height:10px;background:#E8192C;border:2px solid #F5C842;border-radius:50%"></div><span data-i18n="leg_centroid">Centroid</span></div>
-</div>
-<div class="fr">
-  <div style="position:relative;display:flex;align-items:center;flex:1;min-width:160px">
-    <span style="position:absolute;left:.65rem;color:#9a8878;pointer-events:none;line-height:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-    <input class="fi" id="ara" style="padding-left:2rem;width:100%" type="search"
-           placeholder="İl ara…" data-i18n-ph="search_il" oninput="filtrele(this.value)">
-  </div>
-  <span class="fl" id="sayi">81 il</span>
-</div>
-<div class="gw"><div class="ig" id="grid"></div></div>
-<div class="tw">
-  <table>
-    <thead><tr><th>#</th><th>İl</th><th>Enlem</th><th>Boylam</th><th>İşlem</th></tr></thead>
-    <tbody id="tbl"></tbody>
-  </table>
-</div>
-
-
 <script>
 (function(){
-  var map=L.map('map',{center:[39.1,35.5],zoom:6,scrollWheelZoom:true});
+  // Haritayı hemen oluştur — div zaten DOM'da
+  var map = L.map('map', {center:[39.1,35.5], zoom:6, scrollWheelZoom:true});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    attribution:'&copy; <a href="https://openstreetmap.org">OSM</a>',maxZoom:19
+    attribution:'© OpenStreetMap', maxZoom:18
   }).addTo(map);
 
-  // Merkez pin
-  var mI=L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],
-    html:'<div style="width:22px;height:22px;background:#E8192C;border:3px solid #F5C842;border-radius:50%;animation:merkez-pulse 2s infinite"></div>'});
-  L.marker([39.245472,35.487361],{icon:mI}).addTo(map)
-    .bindPopup('<div style="min-width:200px"><b style="color:#F5C842">Türkiye'nin Tam Ortası</b><br>Eşrefpaşa, Yozgat<br><span style="font-family:monospace">39.245472°N 35.487361°E</span><br><a href="https://www.google.com/maps?q=39.245472,35.487361" target="_blank" style="color:#E8192C;font-size:.75rem">Google Maps ↗</a></div>');
+  var info = document.getElementById('info');
+  info.textContent = 'İl sınırları yükleniyor…';
 
-  var aktifIl=null,aktifIlLayer=null,aktifIlceLayer=null,aktifPin=null;
-
-  // Tüm il sınırları — inline data, anında
-  var ilLayer=L.geoJSON(GJ_IL,{
-    style:function(){return{color:'#FF6B2B',weight:1,fillColor:'#2a1200',fillOpacity:.12};},
-    onEachFeature:function(feat,layer){
-      layer.on('click',function(){ilSec(feat.properties.il);});
-      layer.on('mouseover',function(){if(aktifIl===feat.properties.il)return;layer.setStyle({color:'#FF8C42',weight:1.8,fillOpacity:.2});});
-      layer.on('mouseout',function(){if(aktifIl===feat.properties.il)return;layer.setStyle({color:'#FF6B2B',weight:1,fillOpacity:.12});});
-    }
-  }).addTo(map);
-
-  window.ilSec=function(ilAdi){
-    aktifIl=ilAdi;
-    if(aktifIlLayer){map.removeLayer(aktifIlLayer);aktifIlLayer=null;}
-    if(aktifIlceLayer){map.removeLayer(aktifIlceLayer);aktifIlceLayer=null;}
-    if(aktifPin){map.removeLayer(aktifPin);aktifPin=null;}
-    var il=ILLER.find(function(x){return x.il===ilAdi;});
-    var f=GJ_IL.features.find(function(f){return f.properties.il===ilAdi;});
-    if(f){
-      aktifIlLayer=L.geoJSON(f,{style:{color:'#FF6B2B',weight:2.5,fillColor:'#FF6B2B',fillOpacity:.14}}).addTo(map);
-      map.fitBounds(aktifIlLayer.getBounds(),{padding:[30,30],animate:true,duration:.6});
-    }
-    var fs=GJ_ILCE.features.filter(function(f){return f.properties.il===ilAdi;});
-    if(fs.length>0){
-      aktifIlceLayer=L.geoJSON({type:'FeatureCollection',features:fs},{
-        style:{color:'#F5C842',weight:1.5,fillColor:'transparent',fillOpacity:0,opacity:.7},
-        onEachFeature:function(feat,layer){
-          layer.bindTooltip(feat.properties.ilce,{permanent:false,direction:'center',opacity:1});
-          layer.on('click',function(e){L.DomEvent.stopPropagation(e);ilceSec(feat.properties.ilce,ilAdi);});
-          layer.on('mouseover',function(){layer.setStyle({fillColor:'#F5C842',fillOpacity:.15,weight:2});});
-          layer.on('mouseout',function(){layer.setStyle({fillColor:'transparent',fillOpacity:0,weight:1.5});});
+  fetch('/data/il_sinirlar.json')
+    .then(function(r){ return r.json(); })
+    .then(function(gj){
+      info.innerHTML = 'Bir ile tıklayın.';
+      var layer = L.geoJSON(gj, {
+        style: function(){ return {color:'#E8192C',weight:1.5,fillColor:'#F5C842',fillOpacity:.12}; },
+        onEachFeature: function(feat, lyr){
+          var ad = feat.properties.il || feat.properties.name || feat.properties.NAME_1 || '?';
+          lyr.on('click', function(){
+            map.fitBounds(lyr.getBounds(), {padding:[20,20]});
+            info.innerHTML = '<b>'+ad+'</b> — <a href="/ilceler.html?il='+encodeURIComponent(ad)+'" style="color:var(--a)">İlçeleri gör →</a>';
+          });
+          lyr.on('mouseover', function(){
+            lyr.setStyle({fillOpacity:.35});
+            info.innerHTML = '<b>'+ad+'</b>';
+          });
+          lyr.on('mouseout',  function(){ lyr.setStyle({fillOpacity:.12}); });
+          lyr.bindTooltip(ad, {permanent:false,direction:'center',className:''});
         }
       }).addTo(map);
-    }
-    if(il){
-      var pI=L.divIcon({className:'',iconSize:[16,16],iconAnchor:[8,8],
-        html:'<div style="width:16px;height:16px;background:#E8192C;border:3px solid #F5C842;border-radius:50%;animation:merkez-pulse 1.5s infinite"></div>'});
-      var paylas='<div style="margin-top:.6rem;padding-top:.5rem;border-top:1px solid #281010;display:flex;gap:.35rem;flex-wrap:wrap">'
-        +'<a href="https://wa.me/?text='+encodeURIComponent(ilAdi+' — '+il.lat.toFixed(6)+'°N, '+il.lon.toFixed(6)+'°E | Türkiye Coğrafi Merkezi')+'" target="_blank" style="background:#25D366;color:#fff;padding:.22rem .55rem;border-radius:4px;font-size:.68rem;text-decoration:none">WhatsApp</a>'
-        +'<a href="https://twitter.com/intent/tweet?text='+encodeURIComponent(ilAdi+' — '+il.lat.toFixed(6)+'°N, '+il.lon.toFixed(6)+'°E')+'" target="_blank" style="background:#000;color:#fff;padding:.22rem .55rem;border-radius:4px;font-size:.68rem;text-decoration:none">X</a>'
-        +'</div>';
-      aktifPin=L.marker([il.lat,il.lon],{icon:pI}).addTo(map)
-        .bindPopup('<b style="color:#F5C842">'+ilAdi+'</b><br>'
-          +'<span style="font-family:monospace;font-size:.85em">'+il.lat.toFixed(6)+'°N, '+il.lon.toFixed(6)+'°E</span><br>'
-          +'<i style="font-size:.78em;color:#9a8878">GADM 4.1 Poligon Centroid</i><br>'
-          +'<a href="'+il.gm+'" target="_blank" style="color:#E8192C;font-size:.78em">Google Maps ↗</a>'
-          +'&nbsp;&nbsp;<a href="ilceler.html#'+encodeURIComponent(ilAdi)+'" style="color:#F5C842;font-size:.78em">İlçeler →</a>'
-          +paylas,{autoPan:true,maxWidth:300}).openPopup();
-      document.getElementById('mi-adi').textContent=ilAdi;
-      document.getElementById('mi-koord').textContent=il.lat.toFixed(6)+'°N, '+il.lon.toFixed(6)+'°E';
-      document.getElementById('map-info').classList.remove('gizli');
-    }
-    document.querySelectorAll('.ik').forEach(function(el){el.classList.toggle('aktif',el.dataset.il===ilAdi);});
-    document.querySelector('.mw').scrollIntoView({behavior:'smooth',block:'start'});
-  };
+      map.fitBounds(layer.getBounds());
+    })
+    .catch(function(e){ info.textContent = 'Yükleme hatası: '+e.message; });
 
-  function ilceSec(ilceAdi,ilAdi){
-    if(aktifIlceLayer){map.removeLayer(aktifIlceLayer);aktifIlceLayer=null;}
-    if(aktifPin){map.removeLayer(aktifPin);aktifPin=null;}
-    var f=GJ_ILCE.features.find(function(f){return f.properties.ilce===ilceAdi&&f.properties.il===ilAdi;});
-    if(f){
-      aktifIlceLayer=L.geoJSON(f,{style:{color:'#F5C842',weight:2.5,fillColor:'#F5C842',fillOpacity:.18}}).addTo(map);
-      map.fitBounds(aktifIlceLayer.getBounds(),{padding:[40,40],animate:true,duration:.5});
-    }
-    var ilce=ILCELER.find(function(x){return x.ilce===ilceAdi&&x.il===ilAdi;});
-    if(ilce){
-      var ico=L.divIcon({className:'',iconSize:[14,14],iconAnchor:[7,7],
-        html:'<div style="width:14px;height:14px;background:#F5C842;border:2.5px solid #E8192C;border-radius:50%;animation:ilce-pulse 1.5s infinite"></div>'});
-      aktifPin=L.marker([ilce.lat,ilce.lon],{icon:ico}).addTo(map)
-        .bindPopup('<b style="color:#F5C842">'+ilceAdi+'</b><br>'
-          +'<small style="color:#9a8878">'+ilAdi+'</small><br>'
-          +'<span style="font-family:monospace;font-size:.85em">'+ilce.lat.toFixed(6)+'°N, '+ilce.lon.toFixed(6)+'°E</span><br>'
-          +'<a href="'+ilce.gm+'" target="_blank" style="color:#E8192C;font-size:.78em">Google Maps ↗</a>',
-          {autoPan:true,maxWidth:280}).openPopup();
-      document.getElementById('mi-adi').textContent=ilceAdi+' ('+ilAdi+')';
-      document.getElementById('mi-koord').textContent=ilce.lat.toFixed(6)+'°N, '+ilce.lon.toFixed(6)+'°E';
-      document.getElementById('map-info').classList.remove('gizli');
-    }
-  }
-
-  function render(lst){
-    document.getElementById('sayi').textContent=lst.length+' il';
-    document.getElementById('grid').innerHTML=lst.map(function(il){
-      return '<div class="ik" data-il="'+il.il+'" onclick="ilSec(''+il.il.replace(/'/g,"\'")+'')">'+
-        '<div class="ik-ad">'+il.il+'</div>'+
-        '<div class="ik-kr">'+il.lat.toFixed(5)+'°N &nbsp;'+il.lon.toFixed(5)+'°E</div>'+
-        '<div class="ik-lnk">'+
-        '<a href="'+il.gm+'" target="_blank" onclick="event.stopPropagation()">Google Maps</a>'+
-        '<span class="sp">·</span>'+
-        '<a href="ilceler.html#'+encodeURIComponent(il.il)+'" style="color:var(--a)" onclick="event.stopPropagation()">İlçeler →</a>'+
-        '</div></div>';
-    }).join('');
-    document.getElementById('tbl').innerHTML=lst.map(function(il,i){
-      return '<tr><td style="color:#444">'+(i+1)+'</td>'+
-        '<td class="nm" style="cursor:pointer" onclick="ilSec(''+il.il.replace(/'/g,"\'")+'')">'+il.il+'</td>'+
-        '<td class="mn">'+il.lat.toFixed(6)+'</td><td class="mn">'+il.lon.toFixed(6)+'</td>'+
-        '<td><a href="'+il.gm+'" target="_blank">Harita</a>&nbsp;'+
-        '<a href="ilceler.html#'+encodeURIComponent(il.il)+'" style="color:var(--a)">İlçeler</a></td></tr>';
-    }).join('');
-  }
-  render(ILLER);
-  window.filtrele=function(q){render(q?ILLER.filter(function(il){return il.il.toLowerCase().indexOf(q.toLowerCase())>-1;}):ILLER);};
+  // Aktif nav
+  document.getElementById('nl-iller') && document.getElementById('nl-iller').classList.add('on');
 })();
 </script>
-<footer><div class="ffl"><a href="index.html">Ana Sayfa</a><a href="iller.html">81 İl</a><a href="ilceler.html">İlçeler</a><a href="yontem.html">Yöntem</a><a href="veri.html">Veri & API</a><a href="https://github.com/turkiyeninortasi" target="_blank">GitHub</a></div><p data-i18n="footer_copy">Türkiye'nin Ortası Projesi · GADM 4.1 · MIT Lisansı</p><p style="margin-top:.35rem;font-size:.68rem">Built with <a href="https://github.com/mustafa-soylu-full-stack-developer/syl" target="_blank" style="color:var(--a)">SYL</a> · <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" style="color:var(--a)">SylAmbar</a> · <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" style="color:var(--mu)">Mustafa Soylu</a></p></footer>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </body>
 </html>
