@@ -21,20 +21,19 @@ nav{position:sticky;top:0;z-index:300;height:48px;
 nav a{color:var(--mu);text-decoration:none;padding:.3rem .6rem;
   border-radius:5px;font-size:.8rem;transition:all .15s}
 nav a:hover,nav a.on{color:var(--a);background:rgba(245,200,66,.09)}
-h1{text-align:center;padding:1rem 1rem .2rem;font-size:clamp(1.2rem,3vw,1.8rem)}
-p.sub{text-align:center;color:var(--mu);font-size:.78rem;margin-bottom:.4rem}
+h1{text-align:center;padding:.8rem 1rem .15rem;font-size:clamp(1.1rem,2.5vw,1.7rem)}
+p.sub{text-align:center;color:var(--mu);font-size:.75rem;margin-bottom:.3rem}
 
 /* Info bar */
 #bar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;
-  padding:.5rem 1rem;background:#110606;border-bottom:1px solid var(--bd);
-  min-height:46px}
-#bar-name{font-weight:700;color:var(--a);font-size:.95rem;white-space:nowrap}
-#bar-coord{font-family:'Courier New',monospace;font-size:.78rem;color:#ccc}
+  padding:.45rem 1rem;background:#110606;border-bottom:1px solid var(--bd);min-height:46px}
+#bar-name{font-weight:700;color:var(--a);font-size:.9rem;white-space:nowrap}
+#bar-coord{font-family:'Courier New',monospace;font-size:.76rem;color:#ccc}
 #bar-hint{color:var(--mu);font-size:.78rem;font-style:italic}
-.bar-btns{display:flex;gap:.4rem;margin-left:auto;flex-wrap:wrap}
-.btn{padding:.3rem .75rem;border-radius:5px;font-size:.76rem;font-weight:600;
+.bar-btns{display:flex;gap:.4rem;margin-left:auto;flex-wrap:wrap;align-items:center}
+.btn{padding:.28rem .72rem;border-radius:5px;font-size:.74rem;font-weight:600;
   text-decoration:none;cursor:pointer;border:none;white-space:nowrap;
-  transition:opacity .15s;display:inline-flex;align-items:center;gap:.3rem}
+  transition:opacity .15s;display:inline-flex;align-items:center;gap:.25rem;line-height:1.4}
 .btn:hover{opacity:.82}
 .btn-gm  {background:#4285f4;color:#fff}
 .btn-osm {background:#7ebc6f;color:#fff}
@@ -42,18 +41,30 @@ p.sub{text-align:center;color:var(--mu);font-size:.78rem;margin-bottom:.4rem}
 .btn-share{background:var(--k);color:#fff;position:relative}
 
 /* Paylaş dropdown */
-.share-menu{display:none;position:absolute;top:calc(100% + 4px);right:0;
+.share-wrap{position:relative}
+.share-menu{display:none;position:absolute;top:calc(100% + 5px);right:0;
   background:#1a0808;border:1px solid var(--bd);border-radius:7px;
-  min-width:170px;z-index:999;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+  min-width:175px;z-index:1000;overflow:hidden;
+  box-shadow:0 6px 24px rgba(0,0,0,.6)}
 .share-menu.open{display:block}
-.share-menu a,.share-menu button{display:flex;align-items:center;gap:.5rem;
-  width:100%;padding:.5rem .9rem;font-size:.8rem;color:var(--txt);
-  text-decoration:none;background:none;border:none;cursor:pointer;
-  border-bottom:1px solid var(--bd);transition:background .12s}
+.share-menu a,.share-menu button{display:flex;align-items:center;gap:.45rem;
+  width:100%;padding:.48rem .9rem;font-size:.79rem;color:var(--txt);
+  text-decoration:none;background:none;border:none;border-bottom:1px solid var(--bd);
+  cursor:pointer;transition:background .12s;text-align:left}
 .share-menu a:last-child,.share-menu button:last-child{border-bottom:none}
-.share-menu a:hover,.share-menu button:hover{background:rgba(255,255,255,.07)}
+.share-menu a:hover,.share-menu button:hover{background:rgba(255,255,255,.08)}
 
-#map{margin:0;height:calc(100vh - 112px);min-height:420px}
+/* Leaflet tooltip — kare kutu YOK */
+.leaflet-tooltip{
+  background:rgba(10,4,4,.88)!important;border:none!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.5)!important;
+  border-radius:7px!important;color:#ede8de!important;
+  font-size:.8rem!important;padding:.35rem .65rem!important}
+.leaflet-tooltip-top:before,.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{
+  border-top-color:rgba(10,4,4,.88)!important}
+
+#map{margin:0;height:calc(100vh - 125px);min-height:400px}
 </style>
 </head>
 <body>
@@ -65,151 +76,108 @@ p.sub{text-align:center;color:var(--mu);font-size:.78rem;margin-bottom:.4rem}
 </nav>
 <h1>81 İl Coğrafi Merkezi</h1>
 <p class="sub">GADM 4.1 · Poligon Centroid · WGS84</p>
-<div id="bar">
-  <span id="bar-hint">Harita üzerinde gez — tıklayarak detay gör</span>
-  <div class="bar-btns" id="bar-btns" style="display:none">
-    <a  class="btn btn-gm"   id="btn-gm"  href="#" target="_blank" rel="noopener">📍 Google Maps</a>
-    <a  class="btn btn-osm"  id="btn-osm" href="#" target="_blank" rel="noopener">🗺 OSM</a>
-    <a  class="btn btn-ilce" id="btn-ilce" href="#" style="display:none">İlçeleri Gör →</a>
-    <div style="position:relative">
-      <button class="btn btn-share" onclick="toggleShare(event)">🔗 Paylaş ▾</button>
-      <div class="share-menu" id="share-menu">
-        <a id="sh-wa"   href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
-        <a id="sh-mail" href="#" target="_blank" rel="noopener">✉️ E-posta</a>
-        <a id="sh-tw"   href="#" target="_blank" rel="noopener">🐦 Twitter/X</a>
-        <button onclick="kopyalaLink()">🔗 Bağlantıyı Kopyala</button>
-        <button onclick="kopyalaKoord()">📋 Koordinatı Kopyala</button>
-      </div>
-    </div>
-  </div>
-</div>
+<div id="bar"><span id="bar-hint">Harita üzerinde gez — tıklayarak detay gör</span></div>
 <div id="map"></div>
 <script>
 var map = L.map('map').setView([39.1,35.5],6);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
   attribution:'© OpenStreetMap',maxZoom:18}).addTo(map);
 
-
-// Türkiye coğrafi merkezi — Eşrefpaşa/Çandır, Yozgat — 1343 m
-L.circle([39.245472,35.487361],{radius:25000,color:'#E8192C',weight:3,
-  fillColor:'#E8192C',fillOpacity:.18}).addTo(map)
-  .bindTooltip('Türkiye\'nin Coğrafi Merkezi<br><b>Eşrefpaşa/Çandır, Yozgat</b><br>39.245472°N 35.487361°E · Rakım 1343 m',
-    {direction:'top',sticky:false});
+L.circle([39.245472,35.487361],{radius:22000,color:'#E8192C',weight:3,
+  fillColor:'#E8192C',fillOpacity:.18,interactive:true}).addTo(map)
+  .bindTooltip('<b>Türkiye\'nin Coğrafi Merkezi</b><br>Eşrefpaşa/Çandır, Yozgat<br>39.245472°N · 35.487361°E<br>Rakım: 1343 m',
+    {direction:'top',sticky:false,className:'leaflet-tooltip'});
 L.marker([39.245472,35.487361],{icon:L.divIcon({
   className:'',
-  html:'<div style="width:20px;height:20px;background:#E8192C;border:3px solid #FFD700;border-radius:50%;box-shadow:0 0 14px rgba(232,25,44,.9)"></div>',
-  iconSize:[20,20],iconAnchor:[10,10]})})
-.addTo(map).bindPopup('<b style="color:#E8192C">Türkiye\'nin Coğrafi Merkezi</b><br>Eşrefpaşa/Çandır, Yozgat<br><span style="font-family:monospace">39.245472°N &nbsp;35.487361°E</span><br><small style="color:#aaa">Rakım: 1343 m</small>');
+  html:'<div style="width:22px;height:22px;background:#E8192C;border:3px solid #FFD700;border-radius:50%;box-shadow:0 0 16px rgba(232,25,44,.95)"></div>',
+  iconSize:[22,22],iconAnchor:[11,11]})})
+.addTo(map).bindPopup(
+  '<b style="color:#E8192C">Türkiye\'nin Coğrafi Merkezi</b><br>Eşrefpaşa/Çandır, Yozgat<br>'+
+  '<span style="font-family:monospace">39.245472°N &nbsp;35.487361°E</span><br>'+
+  '<small style="color:#888">Rakım: 1343 m</small>');
 
 
-var _curAd='', _curLat=0, _curLon=0, _curUrl='';
+var _curMrk = null;
+
+function kirmizıNokta(lat,lon){
+  if(_curMrk) map.removeLayer(_curMrk);
+  _curMrk = L.circleMarker([lat,lon],{
+    radius:8, color:'#fff', weight:2,
+    fillColor:'#E8192C', fillOpacity:1
+  }).addTo(map);
+}
 
 function setBar(ad, lat, lon, ilceUrl){
-  _curAd=ad; _curLat=lat; _curLon=lon;
-  _curUrl = ilceUrl ? window.location.origin+ilceUrl : window.location.href;
+  var latF = parseFloat(lat).toFixed(6);
+  var lonF = parseFloat(lon).toFixed(6);
+  var gm   = 'https://www.google.com/maps?q='+lat+','+lon;
+  var osm  = 'https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'&zoom=11';
+  var pgUrl= window.location.origin + window.location.pathname;
 
-  document.getElementById('bar').innerHTML = '';
-  // Ad + koordinat
-  var nm=document.createElement('span');
-  nm.id='bar-name'; nm.textContent=ad;
-  var co=document.createElement('span');
-  co.id='bar-coord';
-  co.textContent = parseFloat(lat).toFixed(6)+'°N, '+parseFloat(lon).toFixed(6)+'°E';
-
-  // Butonlar
-  var gm = 'https://www.google.com/maps?q='+lat+','+lon;
-  var osm= 'https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'&zoom=11';
-
-  var btns=document.createElement('div');
-  btns.className='bar-btns';
-  btns.innerHTML=
-    '<a class="btn btn-gm" href="'+gm+'" target="_blank" rel="noopener">📍 Google Maps</a>'+
-    '<a class="btn btn-osm" href="'+osm+'" target="_blank" rel="noopener">🗺 OSM</a>'+
-    (ilceUrl ? '<a class="btn btn-ilce" href="'+ilceUrl+'">İlçeleri Gör →</a>' : '')+
-    '<div style="position:relative">'+
-      '<button class="btn btn-share" onclick="toggleShare(event)">🔗 Paylaş ▾</button>'+
-      '<div class="share-menu" id="share-menu">'+
-        '<a href="'+encodeWA(ad,lat,lon)+'" target="_blank" rel="noopener">💬 WhatsApp</a>'+
-        '<a href="'+encodeMail(ad,lat,lon)+'" target="_blank" rel="noopener">✉️ E-posta</a>'+
-        '<a href="'+encodeTW(ad,lat,lon)+'" target="_blank" rel="noopener">🐦 Twitter/X</a>'+
-        '<button onclick="kopyalaLink()">🔗 Bağlantıyı Kopyala</button>'+
-        '<button onclick="kopyalaKoord()">📋 Koordinatı Kopyala</button>'+
+  var html =
+    '<span id="bar-name">'+ad+'</span>'+
+    '<span id="bar-coord">'+latF+'°N, '+lonF+'°E</span>'+
+    '<div class="bar-btns">'+
+      '<a class="btn btn-gm"  href="'+gm+'"  target="_blank" rel="noopener">📍 Google Maps</a>'+
+      '<a class="btn btn-osm" href="'+osm+'" target="_blank" rel="noopener">🗺 OSM</a>'+
+      (ilceUrl ? '<a class="btn btn-ilce" href="'+ilceUrl+'">İlçeleri Gör →</a>' : '')+
+      '<div class="share-wrap">'+
+        '<button class="btn btn-share" id="shareBtn" onclick="toggleShare(event)">🔗 Paylaş ▾</button>'+
+        '<div class="share-menu" id="shareMenu">'+
+          '<a href="https://wa.me/?text='+encodeURIComponent('📍 '+ad+' — '+latF+'°N, '+lonF+'°E
+'+pgUrl)+'" target="_blank">💬 WhatsApp</a>'+
+          '<a href="mailto:?subject='+encodeURIComponent('Coğrafi Merkez: '+ad)+'&body='+encodeURIComponent(ad+'
+'+latF+'°N, '+lonF+'°E
+'+pgUrl)+'" target="_blank">✉️ E-posta</a>'+
+          '<a href="https://twitter.com/intent/tweet?text='+encodeURIComponent(ad+' coğrafi merkezi: '+latF+'°N, '+lonF+'°E '+pgUrl)+'" target="_blank">🐦 Twitter/X</a>'+
+          '<button onclick="navigator.clipboard.writeText(''+pgUrl+'').then(function(){alert('Bağlantı kopyalandı!');})">🔗 Bağlantıyı Kopyala</button>'+
+          '<button onclick="navigator.clipboard.writeText(''+latF+', '+lonF+'').then(function(){alert('Koordinat kopyalandı!');})">📋 Koordinatı Kopyala</button>'+
+        '</div>'+
       '</div>'+
     '</div>';
 
-  document.getElementById('bar').appendChild(nm);
-  document.getElementById('bar').appendChild(co);
-  document.getElementById('bar').appendChild(btns);
-}
-
-function encodeWA(ad,lat,lon){
-  var t='📍 '+ad+' — '+parseFloat(lat).toFixed(6)+'°N, '+parseFloat(lon).toFixed(6)+'°E\n'+window.location.href;
-  return 'https://wa.me/?text='+encodeURIComponent(t);
-}
-function encodeMail(ad,lat,lon){
-  var s=encodeURIComponent('Coğrafi Merkez: '+ad);
-  var b=encodeURIComponent(ad+' koordinatları:\n'+parseFloat(lat).toFixed(6)+'°N, '+parseFloat(lon).toFixed(6)+'°E\n'+window.location.href);
-  return 'mailto:?subject='+s+'&body='+b;
-}
-function encodeTW(ad,lat,lon){
-  var t=ad+' coğrafi merkezi: '+parseFloat(lat).toFixed(6)+'°N, '+parseFloat(lon).toFixed(6)+'°E '+window.location.href;
-  return 'https://twitter.com/intent/tweet?text='+encodeURIComponent(t);
+  document.getElementById('bar').innerHTML = html;
 }
 
 function toggleShare(e){
   e.stopPropagation();
-  var m=document.getElementById('share-menu');
+  var m = document.getElementById('shareMenu');
   if(m) m.classList.toggle('open');
 }
-document.addEventListener('click',function(){
-  var m=document.getElementById('share-menu');
+document.addEventListener('click', function(){
+  var m = document.getElementById('shareMenu');
   if(m) m.classList.remove('open');
 });
-
-function kopyalaLink(){
-  navigator.clipboard.writeText(_curUrl).then(function(){alert('Bağlantı kopyalandı!');});
-}
-function kopyalaKoord(){
-  var t=parseFloat(_curLat).toFixed(6)+', '+parseFloat(_curLon).toFixed(6);
-  navigator.clipboard.writeText(t).then(function(){alert('Koordinat kopyalandı: '+t);});
-}
-
 
 var aktif=null;
 fetch('/data/il_sinirlar.json')
   .then(function(r){return r.json();})
   .then(function(gj){
     L.geoJSON(gj,{
-      style:{color:'#E8192C',weight:1.5,fillColor:'#F5C842',fillOpacity:0.08},
+      style:function(){return {color:'#E8192C',weight:1.5,fillColor:'#F5C842',fillOpacity:0.08};},
       onEachFeature:function(feat,lyr){
-        var ad=feat.properties.il||feat.properties.NAME_1||feat.properties.name||'?';
-        var c=lyr.getBounds().getCenter();
-        var lat=feat.properties.latitude||c.lat.toFixed(5);
-        var lon=feat.properties.longitude||c.lng.toFixed(5);
-
+        var ad  = feat.properties.il||feat.properties.NAME_1||'?';
+        var c   = lyr.getBounds().getCenter();
+        var lat = feat.properties.latitude  || c.lat.toFixed(5);
+        var lon = feat.properties.longitude || c.lng.toFixed(5);
         lyr.bindTooltip(
           '<b>'+ad+'</b><br><span style="font-family:monospace;font-size:.82em">'+
-          parseFloat(lat).toFixed(5)+'°N '+parseFloat(lon).toFixed(5)+'°E</span>',
-          {direction:'top',sticky:true,opacity:.95});
-
-        lyr.on('mouseover',function(){
-          lyr.setStyle({fillOpacity:0.28});
-        });
-        lyr.on('mouseout',function(){
-          if(aktif!==lyr) lyr.setStyle({fillOpacity:0.08});
-        });
+          parseFloat(lat).toFixed(5)+'°N &nbsp;'+parseFloat(lon).toFixed(5)+'°E</span>',
+          {direction:'top',sticky:true,opacity:1,className:'leaflet-tooltip'});
+        lyr.on('mouseover',function(){lyr.setStyle({fillOpacity:0.28});});
+        lyr.on('mouseout', function(){if(aktif!==lyr)lyr.setStyle({fillOpacity:0.08});});
         lyr.on('click',function(){
-          if(aktif&&aktif!==lyr) aktif.setStyle({fillColor:'#F5C842',fillOpacity:0.08,weight:1.5});
-          lyr.setStyle({fillColor:'#E8192C',fillOpacity:0.4,weight:2.5});
+          if(aktif&&aktif!==lyr)aktif.setStyle({fillColor:'#F5C842',fillOpacity:0.08,weight:1.5});
+          lyr.setStyle({fillColor:'#E8192C',fillOpacity:0.38,weight:2});
           aktif=lyr;
           map.fitBounds(lyr.getBounds(),{padding:[40,40]});
+          kirmizıNokta(lat,lon);
           setBar(ad,lat,lon,'/ilceler.html?il='+encodeURIComponent(ad));
         });
       }
     }).addTo(map);
   })
   .catch(function(e){document.getElementById('bar').textContent='Hata: '+e.message;});
-
 document.getElementById('nl-il').classList.add('on');
 </script>
 </body></html>
