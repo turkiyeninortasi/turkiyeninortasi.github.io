@@ -58,22 +58,22 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
   attribution:'© OpenStreetMap',maxZoom:18}).addTo(map);
 
 
-// Türkiye coğrafi merkezi — sabit büyük daire
+// Türkiye coğrafi merkezi — Eşrefpaşa/Çandır, Yozgat — 1343 m
 var merkezLat=39.245472, merkezLon=35.487361;
 L.circle([merkezLat, merkezLon], {
-  radius: 25000,
-  color: '#E8192C', weight: 3,
-  fillColor: '#E8192C', fillOpacity: 0.25
-}).addTo(map).bindTooltip('Türkiye\'nin Coğrafi Merkezi<br>39.245472°N 35.487361°E', {permanent:false,direction:'top'});
-
-// Merkez ikonu
+  radius: 25000, color: '#E8192C', weight: 3,
+  fillColor: '#E8192C', fillOpacity: 0.2
+}).addTo(map).bindTooltip(
+  'Türkiye\'nin Coğrafi Merkezi<br>Eşrefpaşa/Çandır, Yozgat<br>39.245472°N 35.487361°E<br>Rakım: 1343 m',
+  {permanent:false,direction:'top'});
 L.marker([merkezLat, merkezLon], {
   icon: L.divIcon({
     className:'',
-    html:'<div style="width:18px;height:18px;background:#E8192C;border:3px solid #FFD700;border-radius:50%;box-shadow:0 0 12px rgba(232,25,44,.8)"></div>',
-    iconSize:[18,18], iconAnchor:[9,9]
+    html:'<div style="width:20px;height:20px;background:#E8192C;border:3px solid #FFD700;border-radius:50%;box-shadow:0 0 14px rgba(232,25,44,.9)"></div>',
+    iconSize:[20,20], iconAnchor:[10,10]
   })
-}).addTo(map).bindPopup('<b style="color:#E8192C">Türkiye\'nin Coğrafi Merkezi</b><br>Eşrefpaşa, Yozgat<br><span style="font-family:monospace">39.245472°N 35.487361°E</span>');
+}).addTo(map).bindPopup(
+  '<b style="color:#E8192C">Türkiye\'nin Coğrafi Merkezi</b><br>Eşrefpaşa/Çandır, Yozgat<br><span style="font-family:monospace;font-size:.85em">39.245472°N &nbsp;35.487361°E</span><br><small style="color:#aaa">Rakım: 1343 m</small>');
 
 
 function kopyala(txt){
