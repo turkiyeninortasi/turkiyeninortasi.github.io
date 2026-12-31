@@ -143,16 +143,24 @@ h1.hero-h1 em{color:var(--a);font-style:normal}
   .mob-menu{display:none!important}
 }
 
+
+/* Hero harita arkada metin önde */
+.hero-section, .hero, section.hero { position: relative; }
+.hero-content, .hero-text, .hero-inner { position: relative; z-index: 10 !important; }
+#hero-map, .hero-map { z-index: 1 !important; }
+.leaflet-container { z-index: 1 !important; }
+.leaflet-popup-pane { z-index: 700 !important; }
+
 </style>
 
 <style id="hero-css">
 /* Hero Leaflet */
 .hero{position:relative;height:calc(100vh - 52px);min-height:520px;max-height:900px;overflow:hidden}
-#hero-map{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+#hero-map{z-index:1;position:absolute;inset:0;width:100%;height:100%;z-index:0}
 .hero-overlay{position:absolute;inset:0;z-index:1;
   background:linear-gradient(to bottom,rgba(8,3,3,.55) 0%,rgba(8,3,3,.3) 40%,rgba(8,3,3,.65) 100%);
   pointer-events:none}
-.hero-content{position:absolute;inset:0;z-index:2;display:flex;align-items:center;
+.hero-content{position:relative;z-index:10;position:absolute;inset:0;z-index:2;display:flex;align-items:center;
   justify-content:center;padding:1.5rem;text-align:center}
 .hero-inner{max-width:720px;width:100%}
 .htag{display:inline-block;background:rgba(232,25,44,.18);border:1px solid rgba(232,25,44,.45);
@@ -184,9 +192,9 @@ h1.hh1 em{color:#F5C842;font-style:normal}
 .pulse-ring{animation:pulse-r 2s ease-out infinite}
 @keyframes pulse-r{0%{transform:scale(.8);opacity:1}100%{transform:scale(2.5);opacity:0}}
 /* Leaflet dark */
-#hero-map .leaflet-tile-pane{filter:brightness(.9) saturate(.8)}
-#hero-map .leaflet-control-zoom a{background:#160808!important;color:#F5C842!important;border-color:#281010!important}
-#hero-map .leaflet-control-attribution{background:rgba(8,3,3,.7)!important;color:#555!important;font-size:.58rem}
+#hero-map .leaflet-tile-pane{z-index:1;filter:brightness(.9) saturate(.8)}
+#hero-map .leaflet-control-zoom a{z-index:1;background:#160808!important;color:#F5C842!important;border-color:#281010!important}
+#hero-map .leaflet-control-attribution{z-index:1;background:rgba(8,3,3,.7)!important;color:#555!important;font-size:.58rem}
 /* Stats */
 .stats{background:#100505;border-top:1px solid #281010;border-bottom:1px solid #281010;padding:1.5rem 2rem}
 .sg{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.8rem;text-align:center}
@@ -361,7 +369,7 @@ window._dilSec=_ds;
       zoomAnimation: true,
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com">CARTO</a>',
       subdomains: 'abcd',
       maxZoom: 19,
