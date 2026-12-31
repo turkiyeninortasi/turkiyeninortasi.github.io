@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>81 Il Cografi Merkezi | Turkiyenin Ortasi</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="/lib/leaflet.css">
+<script src="/lib/leaflet.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--k:#E8192C;--a:#F5C842;--bg:#0a0404;--txt:#ede8de;--mu:#9a8878;--bd:#281010}
@@ -24,7 +24,6 @@ h1{text-align:center;padding:.8rem 1rem .15rem;font-size:clamp(1.1rem,2.5vw,1.7r
 p.sub{text-align:center;color:var(--mu);font-size:.75rem;margin-bottom:.3rem}
 #bar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;
   padding:.45rem 1rem;background:#110606;border-bottom:1px solid var(--bd);min-height:46px}
-#bar-hint{color:var(--mu);font-size:.78rem;font-style:italic}
 .bname{font-weight:700;color:var(--a);font-size:.9rem;white-space:nowrap}
 .bcoord{font-family:'Courier New',monospace;font-size:.76rem;color:#ccc}
 .bar-btns{display:flex;gap:.4rem;margin-left:auto;flex-wrap:wrap;align-items:center}
@@ -32,11 +31,11 @@ p.sub{text-align:center;color:var(--mu);font-size:.75rem;margin-bottom:.3rem}
   text-decoration:none;cursor:pointer;border:none;white-space:nowrap;
   transition:opacity .15s;display:inline-flex;align-items:center;gap:.25rem;line-height:1.4}
 .btn:hover{opacity:.82}
-.bgm {background:#4285f4;color:#fff}
+.bgm{background:#4285f4;color:#fff}
 .bosm{background:#7ebc6f;color:#fff}
 .bilce{background:var(--a);color:#000}
-.bsh {background:var(--k);color:#fff}
-.share-wrap{position:relative}
+.bsh{background:var(--k);color:#fff}
+.swrap{position:relative}
 .smenu{display:none;position:absolute;top:calc(100% + 5px);right:0;
   background:#1a0808;border:1px solid var(--bd);border-radius:7px;
   min-width:178px;z-index:1000;overflow:hidden;
@@ -54,19 +53,19 @@ p.sub{text-align:center;color:var(--mu);font-size:.75rem;margin-bottom:.3rem}
   border-radius:7px!important;color:#ede8de!important;
   font-size:.8rem!important;padding:.35rem .65rem!important}
 .leaflet-tooltip::before{border-top-color:rgba(10,4,4,.88)!important}
-#map{margin:0;height:calc(100vh - 120px);min-height:400px}
+#map{width:100%;height:520px;border-radius:0;border:none}
 </style>
 </head>
 <body>
 <nav>
-  <a class="logo" href="/"><b>Türkiye'nin</b> Ortası</a>
-  <a href="/iller.html" id="nl-il">81 İl</a>
-  <a href="/ilceler.html" id="nl-ilc">İlçeler</a>
-  <a href="/yontem.html">Yöntem</a>
+  <a class="logo" href="/"><b>T&#252;rkiye'nin</b> Ortas&#305;</a>
+  <a href="/iller.html" id="nl-il">81 &#304;l</a>
+  <a href="/ilceler.html" id="nl-ilc">&#304;l&#231;eler</a>
+  <a href="/yontem.html">Y&#246;ntem</a>
 </nav>
 <h1>81 &#304;l Co&#287;rafi Merkezi</h1>
 <p class="sub">GADM 4.1 &middot; Poligon Centroid &middot; WGS84</p>
-<div id="bar"><span id="bar-hint">Harita uzerinde gez &mdash; tiklayarak detay gor</span></div>
+<div id="bar"><span style="color:var(--mu);font-style:italic;font-size:.78rem">Harita uzerinde gez &mdash; tiklayarak detay gor</span></div>
 <div id="map"></div>
 <script>
 var map = L.map('map').setView([39.1, 35.5], 6);
@@ -78,9 +77,10 @@ L.circle([39.245472, 35.487361], {
   radius: 22000, color: '#E8192C', weight: 3,
   fillColor: '#E8192C', fillOpacity: 0.18
 }).addTo(map).bindTooltip(
-  '<b>Turkiye Cografi Merkezi</b><br>Esrefpasa/Candir, Yozgat<br>39.245472N 35.487361E - Rakim 1343 m',
-  {direction: 'top', sticky: false, className: 'leaflet-tooltip'});
-
+  '<b>T&#252;rkiye Co&#287;rafi Merkezi</b><br>E&#351;refpa&#351;a/&#199;and&#305;r, Yozgat<br>' +
+  '<span style="font-family:monospace">39.245472N 35.487361E</span><br>' +
+  '<small>Rak&#305;m: 1343 m</small>',
+  { direction: 'top', className: 'leaflet-tooltip' });
 L.marker([39.245472, 35.487361], {
   icon: L.divIcon({
     className: '',
@@ -88,18 +88,18 @@ L.marker([39.245472, 35.487361], {
     iconSize: [22, 22], iconAnchor: [11, 11]
   })
 }).addTo(map).bindPopup(
-  '<b style="color:#E8192C">T&uuml;rkiye Co&#287;rafi Merkezi</b><br>' +
-  'E&#351;refpa&#351;a/&Ccedil;and&#305;r, Yozgat<br>' +
-  '<span style="font-family:monospace">39.245472&deg;N &nbsp;35.487361&deg;E</span><br>' +
+  '<b style="color:#E8192C">T&#252;rkiye Co&#287;rafi Merkezi</b><br>' +
+  'E&#351;refpa&#351;a/&#199;and&#305;r, Yozgat<br>' +
+  '<span style="font-family:monospace">39.245472N 35.487361E</span><br>' +
   '<small style="color:#888">Rak&#305;m: 1343 m</small>');
 
 
-var curMrk = null;
+var curDot = null;
 
 function addDot(lat, lon) {
-  if (curMrk) map.removeLayer(curMrk);
-  curMrk = L.circleMarker([lat, lon], {
-    radius: 8, color: '#fff', weight: 2,
+  if (curDot) { map.removeLayer(curDot); }
+  curDot = L.circleMarker([parseFloat(lat), parseFloat(lon)], {
+    radius: 8, color: '#fff', weight: 2.5,
     fillColor: '#E8192C', fillOpacity: 1
   }).addTo(map);
 }
@@ -107,50 +107,47 @@ function addDot(lat, lon) {
 function setBar(ad, lat, lon, ilceUrl) {
   var latF = parseFloat(lat).toFixed(6);
   var lonF = parseFloat(lon).toFixed(6);
-  var gm   = 'https://www.google.com/maps?q=' + lat + ',' + lon;
-  var osm  = 'https://www.openstreetmap.org/?mlat=' + lat + '&mlon=' + lon + '&zoom=11';
-  var pgUrl = window.location.href.split('?')[0];
-  var txt  = ad + ' - ' + latF + 'N, ' + lonF + 'E ' + pgUrl;
+  var gm   = 'https://www.google.com/maps?q=' + latF + ',' + lonF;
+  var osm  = 'https://www.openstreetmap.org/?mlat=' + latF + '&mlon=' + lonF + '&zoom=11';
+  var pg   = window.location.origin + window.location.pathname;
+  var txt  = ad + ' - ' + latF + 'N, ' + lonF + 'E ' + pg;
 
-  var html =
-    '<span class="bname">' + ad + '</span>' +
-    '<span class="bcoord">' + latF + '&deg;N, ' + lonF + '&deg;E</span>' +
-    '<div class="bar-btns">' +
-      '<a class="btn bgm"  href="' + gm  + '" target="_blank" rel="noopener">&#128205; Google Maps</a>' +
-      '<a class="btn bosm" href="' + osm + '" target="_blank" rel="noopener">&#128506; OSM</a>' +
-      (ilceUrl ? '<a class="btn bilce" href="' + ilceUrl + '">&#304;l&ccedil;eleri G&ouml;r &rarr;</a>' : '') +
-      '<div class="share-wrap">' +
-        '<button class="btn bsh" onclick="toggleShare(event)">&#128279; Payla&#351; &#9660;</button>' +
-        '<div class="smenu" id="smenu">' +
-          '<a href="https://wa.me/?text=' + encodeURIComponent(txt) + '" target="_blank">&#128172; WhatsApp</a>' +
-          '<a href="mailto:?subject=' + encodeURIComponent('Koordinat: ' + ad) + '&body=' + encodeURIComponent(txt) + '">&#9993;&#65039; E-posta</a>' +
-          '<a href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt) + '" target="_blank">&#128038; Twitter/X</a>' +
-          '<button onclick="cpLink('' + pgUrl + '')">&#128279; Ba&#287;lant&#305;y&#305; Kopyala</button>' +
-          '<button onclick="cpCoord('' + latF + '','' + lonF + '')">&#128203; Koordinat&#305; Kopyala</button>' +
-        '</div>' +
+  var btns =
+    '<a class="btn bgm"  href="' + gm  + '" target="_blank" rel="noopener">&#128205; Google Maps</a>' +
+    '<a class="btn bosm" href="' + osm + '" target="_blank" rel="noopener">&#128506; OSM</a>' +
+    (ilceUrl ? '<a class="btn bilce" href="' + ilceUrl + '">&#304;l&#231;eleri G&#246;r &rarr;</a>' : '') +
+    '<div class="swrap">' +
+      '<button class="btn bsh" onclick="toggleSM(event)">&#128279; Payla&#351; &#9660;</button>' +
+      '<div class="smenu" id="smenu">' +
+        '<a href="https://wa.me/?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">&#128172; WhatsApp</a>' +
+        '<a href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">&#128038; Twitter/X</a>' +
+        '<a href="mailto:?subject=Koordinat&body=' + encodeURIComponent(txt) + '" target="_blank">&#9993; E-posta</a>' +
+        '<button onclick="cpTxt('' + pg + '')">&#128279; Ba&#287;lant&#305;y&#305; Kopyala</button>' +
+        '<button onclick="cpTxt('' + latF + ', ' + lonF + '')">&#128203; Koordinat&#305; Kopyala</button>' +
       '</div>' +
     '</div>';
 
-  document.getElementById('bar').innerHTML = html;
+  document.getElementById('bar').innerHTML =
+    '<span class="bname">' + ad + '</span>' +
+    '<span class="bcoord">' + latF + '&deg;N ' + lonF + '&deg;E</span>' +
+    '<div class="bar-btns">' + btns + '</div>';
 }
 
-function toggleShare(e) {
+function toggleSM(e) {
   e.stopPropagation();
   var m = document.getElementById('smenu');
   if (m) m.classList.toggle('open');
 }
-
 document.addEventListener('click', function() {
   var m = document.getElementById('smenu');
   if (m) m.classList.remove('open');
 });
-
-function cpLink(url) {
-  navigator.clipboard.writeText(url).then(function() { alert('Baglantu kopyalandi!'); });
-}
-
-function cpCoord(lat, lon) {
-  navigator.clipboard.writeText(lat + ', ' + lon).then(function() { alert('Koordinat kopyalandi: ' + lat + ', ' + lon); });
+function cpTxt(t) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(t).then(function() { alert('Kopyalandi!'); });
+  } else {
+    prompt('Kopyala:', t);
+  }
 }
 
 var aktif = null;
@@ -166,8 +163,8 @@ fetch('/data/il_sinirlar.json')
         var lon = feat.properties.longitude || c.lng.toFixed(5);
         lyr.bindTooltip(
           '<b>' + ad + '</b><br><span style="font-family:monospace;font-size:.82em">' +
-          parseFloat(lat).toFixed(5) + '&deg;N &nbsp;' + parseFloat(lon).toFixed(5) + '&deg;E</span>',
-          { direction: 'top', sticky: true, opacity: 1, className: 'leaflet-tooltip' });
+          parseFloat(lat).toFixed(5) + '&deg;N ' + parseFloat(lon).toFixed(5) + '&deg;E</span>',
+          { direction: 'top', sticky: true, className: 'leaflet-tooltip' });
         lyr.on('mouseover', function() { lyr.setStyle({ fillOpacity:0.28 }); });
         lyr.on('mouseout',  function() { if (aktif !== lyr) lyr.setStyle({ fillOpacity:0.08 }); });
         lyr.on('click', function() {
