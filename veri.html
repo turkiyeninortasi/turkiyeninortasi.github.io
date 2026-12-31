@@ -3,437 +3,724 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Veri & API | JSON CSV İndirme | Türkiye'nin Ortası</title>
-<meta name="description" content="Türkiye il ve ilçe GADM centroid koordinatları JSON/CSV formatında. GitHub raw API, Python ve JavaScript örnekleri.">
+<title>Türkiye İl İlçe Koordinat API | Türkiye'nin Ortası</title>
+<meta name="description" content="Türkiye 81 il ve 929 ilçenin coğrafi merkez koordinatlarına ücretsiz erişim. JSON API, Python, JavaScript, PHP, Java, curl, React kod örnekleri. GADM 4.1 Shoelace centroid.">
+<meta name="keywords" content="turkiye il koordinat api,turkey province coordinates api,il merkez koordinat,turkiye koordinat json,il ilce enlem boylam api,free turkey geocoding,turkey centroid api">
 <link rel="canonical" href="https://turkiyeninortasi.github.io/veri.html">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+<meta property="og:title" content="Türkiye İl & İlçe Koordinat API — Ücretsiz JSON">
+<meta property="og:description" content="81 il, 929 ilçe. JSON, CSV, canlı demo, Python/JS/PHP/Java kod örnekleri.">
+<meta property="og:url" content="https://turkiyeninortasi.github.io/veri.html">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"DataCatalog","name":"Türkiye İl İlçe Koordinat API","description":"Türkiye 81 il ve 929 ilçenin GADM 4.1 Shoelace centroid koordinatları","url":"https://turkiyeninortasi.github.io/veri.html","license":"https://opensource.org/licenses/MIT","creator":{"@type":"Organization","name":"Türkiye'nin Ortası","url":"https://turkiyeninortasi.github.io"}}</script>
+<link rel="stylesheet" href="/lib/leaflet.css">
+<script src="/lib/leaflet.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--k:#E8192C;--a:#F5C842;--bg:#080303;--s1:#100505;--s2:#160808;
-      --txt:#ede8de;--mu:#9a8878;--bd:#281010;--rad:10px}
-html{scroll-behavior:smooth}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-     background:var(--bg);color:var(--txt);overflow-x:hidden;line-height:1.65}
-nav{position:sticky;top:0;z-index:300;height:52px;
-    background:rgba(8,3,3,.96);backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--bd);
-    display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;gap:.8rem}
-.logo{font-size:1rem;font-weight:700;color:var(--a);text-decoration:none;white-space:nowrap}
-.logo b{color:var(--k)}
-.nl{display:flex;align-items:center;gap:.05rem;overflow-x:auto}
-.nl::-webkit-scrollbar{display:none}
-.nl a{color:var(--mu);text-decoration:none;padding:.35rem .65rem;border-radius:6px;
-      font-size:.79rem;white-space:nowrap;display:flex;align-items:center;gap:.3rem;transition:all .15s}
+:root{--k:#E8192C;--a:#F5C842;--bg:#0a0404;--txt:#ede8de;--mu:#9a8878;--bd:#281010;--card:#130707}
+html,body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+nav{position:sticky;top:0;z-index:300;height:48px;background:rgba(10,4,4,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 1.2rem;gap:1rem}
+.logo{font-size:.95rem;font-weight:700;color:var(--a);text-decoration:none}.logo b{color:var(--k)}
+.nl a{color:var(--mu);text-decoration:none;padding:.3rem .6rem;border-radius:5px;font-size:.8rem}
 .nl a:hover,.nl a.on{color:var(--a);background:rgba(245,200,66,.09)}
-.ph{padding:2.2rem 1.5rem 1rem;text-align:center;
-    background:linear-gradient(180deg,rgba(232,25,44,.06),transparent)}
-.ph .stag{font-size:.6rem;text-transform:uppercase;letter-spacing:2px;color:var(--k);margin-bottom:.4rem}
-.ph h1{font-size:clamp(1.35rem,3.5vw,2rem);margin-bottom:.4rem}
-.ph p{color:var(--mu);font-size:.83rem;max-width:520px;margin:0 auto}
-.mw{padding:0 1.5rem 1.2rem;max-width:1100px;margin:0 auto}
-.fr{padding:.8rem 1.5rem;max-width:1100px;margin:0 auto;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
-.fi{background:var(--s2);border:1px solid var(--bd);border-radius:7px;
-    padding:.5rem .85rem;color:var(--txt);font-size:.81rem;outline:none}
-input.fi{flex:1;min-width:160px}input.fi:focus{border-color:var(--k)}
-input.fi::placeholder{color:#444}
-select.fi{cursor:pointer;min-width:155px}select.fi option{background:#160808}
-.fl{color:var(--mu);font-size:.72rem;white-space:nowrap}
-.gw{padding:.4rem 1.5rem 2rem;max-width:1100px;margin:0 auto}
-.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem}
-.ik{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rad);
-    padding:.8rem .9rem;cursor:pointer;transition:border-color .15s,transform .15s}
-.ik:hover{border-color:var(--k);transform:translateY(-2px)}
-.ik-ad{font-size:.86rem;font-weight:700;margin-bottom:.16rem}
-.ik-kr{font-size:.69rem;font-family:'Courier New',monospace;color:var(--a);margin-bottom:.28rem}
-.ik-lnk{display:flex;gap:.45rem;align-items:center}
-.ik-lnk a{color:var(--mu);font-size:.67rem;text-decoration:none;transition:color .15s}
-.ik-lnk a:hover{color:var(--k)} .ik-lnk .sp{color:var(--bd);font-size:.6rem}
-.tw{padding:0 1.5rem 2.5rem;max-width:1100px;margin:0 auto;overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:.79rem}
-th{background:rgba(232,25,44,.14);color:var(--a);padding:.48rem .72rem;text-align:left;
-   font-size:.67rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
-td{padding:.4rem .72rem;border-bottom:1px solid var(--bd);color:var(--mu)}
-tr:hover td{background:rgba(245,200,66,.025)}
-.mn{font-family:'Courier New',monospace;color:var(--a);font-size:.77rem}
-.nm{color:var(--txt);font-weight:600}
-td a{color:var(--k);text-decoration:none;font-size:.7rem}td a:hover{color:var(--a)}
-.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.5rem 1.1rem;
-     border-radius:7px;font-weight:600;font-size:.79rem;text-decoration:none;
-     border:none;cursor:pointer;transition:all .15s;white-space:nowrap}
-.btn-g{background:rgba(245,200,66,.12);color:var(--a);border:1px solid rgba(245,200,66,.28)}
-.btn-g:hover{background:rgba(245,200,66,.2)}
-.btn-gh{background:rgba(255,255,255,.05);color:var(--mu);border:1px solid var(--bd)}
-.btn-gh:hover{color:var(--txt);background:rgba(255,255,255,.08)}
-.cnt{max-width:800px;margin:0 auto;padding:1.5rem 1.5rem 3rem}
-.cnt h2{font-size:1.05rem;color:var(--a);margin:1.6rem 0 .5rem;
-        padding-bottom:.3rem;border-bottom:1px solid var(--bd)}
-.cnt p{color:var(--mu);font-size:.83rem;margin-bottom:.65rem;line-height:1.65}
-.cnt pre{background:#040101;border:1px solid var(--bd);border-radius:8px;
-         padding:.9rem 1rem;overflow-x:auto;font-size:.74rem;color:var(--a);margin:.6rem 0;line-height:1.6}
-.cnt table{margin:.6rem 0}
-.ib{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rad);
-    padding:1rem 1.1rem;margin:1rem 0;font-size:.8rem;color:var(--mu)}
-.ib strong{color:var(--txt)}
-.ac{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:.75rem;margin:.8rem 0}
-.ac-item{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rad);padding:.9rem 1rem}
-.ac-ep{font-family:'Courier New',monospace;font-size:.73rem;color:var(--a);margin-bottom:.35rem;word-break:break-all}
-.ac-desc{font-size:.76rem;color:var(--mu)} .ac-dl{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap}
-footer{background:var(--s1);border-top:1px solid var(--bd);
-       padding:1.2rem 2rem;text-align:center;font-size:.72rem;color:var(--mu)}
-footer .ffl{display:flex;justify-content:center;gap:1.1rem;flex-wrap:wrap;margin-bottom:.4rem}
-footer a{color:var(--mu);text-decoration:none;transition:color .15s}footer a:hover{color:var(--a)}
-/* Leaflet dark uyum */
-.leaflet-container{background:#0d0505 !important;font-family:inherit}
-.leaflet-popup-content-wrapper{background:#160808;color:#ede8de;border:1px solid #281010;border-radius:8px}
-.leaflet-popup-tip{background:#160808}
-.leaflet-popup-content{font-size:.8rem;line-height:1.5}
-
-/* Dil seçici */
-.lang-sel{position:relative;display:inline-flex;align-items:center}
-.lang-btn{background:rgba(255,255,255,.07);border:1px solid var(--bd,#281010);
-  border-radius:6px;padding:.3rem .65rem;color:var(--mu,#9a8878);
-  font-size:.75rem;cursor:pointer;display:flex;align-items:center;gap:.35rem;
-  transition:all .15s;white-space:nowrap}
-.lang-btn:hover{color:var(--a,#F5C842);background:rgba(245,200,66,.09)}
-.lang-dropdown{position:absolute;top:calc(100% + 6px);right:0;
-  background:#0d0505;border:1px solid var(--bd,#281010);border-radius:8px;
-  padding:.35rem;min-width:160px;z-index:500;display:none;
-  box-shadow:0 8px 24px rgba(0,0,0,.6);max-height:320px;overflow-y:auto}
-.lang-dropdown.open{display:block}
-.lang-dropdown a{display:flex;align-items:center;gap:.5rem;padding:.35rem .6rem;
-  border-radius:5px;color:var(--mu,#9a8878);text-decoration:none;font-size:.78rem;
-  transition:all .15s;cursor:pointer}
-.lang-dropdown a:hover,.lang-dropdown a.aktif{color:var(--a,#F5C842);background:rgba(245,200,66,.08)}
+.hero{padding:2.5rem 1rem 1.5rem;text-align:center;background:linear-gradient(180deg,rgba(232,25,44,.07),transparent)}
+.hero h1{font-size:clamp(1.4rem,3.5vw,2.2rem);margin-bottom:.5rem}
+.hero p{color:var(--mu);max-width:600px;margin:0 auto .8rem;font-size:.9rem}
+.badges{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:1rem}
+.badge{padding:.2rem .6rem;border-radius:4px;font-size:.72rem;font-weight:600}
+.b-g{background:#1a4731;color:#3fb950;border:1px solid #238636}
+.b-b{background:#1a2d4d;color:#58a6ff;border:1px solid #1f6feb}
+.b-o{background:#3d2a1e;color:#f0883e;border:1px solid #d1242f}
+.b-p{background:#2d1a4d;color:#d2a8ff;border:1px solid #6e40c9}
+/* Layout */
+.wrap{max-width:1100px;margin:0 auto;padding:0 1rem 3rem}
+.sec{margin:2.5rem 0}
+.sec h2{font-size:1.1rem;font-weight:700;color:var(--a);margin-bottom:.8rem;border-bottom:1px solid var(--bd);padding-bottom:.4rem}
+.sec h3{font-size:.95rem;color:var(--txt);margin:1.2rem 0 .5rem}
+/* Endpoints */
+.ep{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:1rem;margin-bottom:.8rem}
+.ep-url{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.method{padding:.18rem .55rem;border-radius:4px;font-size:.72rem;font-weight:700;font-family:monospace;background:#1a4731;color:#3fb950;border:1px solid #238636;white-space:nowrap}
+.url{font-family:monospace;font-size:.82rem;color:var(--a);word-break:break-all}
+.ep-desc{color:var(--mu);font-size:.8rem;margin-top:.4rem}
+/* Code tabs */
+.tabs{display:flex;gap:0;flex-wrap:wrap;margin-bottom:0;border-bottom:1px solid var(--bd)}
+.tab{padding:.4rem .9rem;font-size:.78rem;cursor:pointer;color:var(--mu);border:none;background:none;border-bottom:2px solid transparent;transition:all .15s}
+.tab:hover{color:var(--a)}
+.tab.on{color:var(--a);border-bottom-color:var(--k)}
+.code-block{display:none;background:#0d0303;border:1px solid var(--bd);border-top:none;border-radius:0 0 8px 8px;padding:1rem;position:relative}
+.code-block.on{display:block}
+.code-block pre{font-family:"Fira Code","Cascadia Code",monospace;font-size:.78rem;color:#ccc;white-space:pre;overflow-x:auto;line-height:1.5}
+.kw{color:#ff7b72}.fn{color:#d2a8ff}.st{color:#a5d6ff}.cm{color:#8b949e;font-style:italic}.nm{color:#e3b341}.tp{color:#79c0ff}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;background:#2a2a2a;border:1px solid var(--bd);color:var(--mu);padding:.2rem .6rem;border-radius:4px;font-size:.7rem;cursor:pointer;transition:all .15s}
+.copy-btn:hover{color:var(--a);border-color:var(--a)}
+/* Demo */
+.demo-box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:1.2rem;margin-bottom:1rem}
+.demo-row{display:flex;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap;align-items:center}
+.demo-select{background:#1a0808;border:1px solid var(--bd);color:var(--txt);padding:.4rem .7rem;border-radius:6px;font-size:.82rem;flex:1;min-width:140px}
+.demo-btn{padding:.4rem 1rem;background:var(--k);color:#fff;border:none;border-radius:6px;font-size:.82rem;cursor:pointer;font-weight:600}
+.demo-btn:hover{opacity:.85}
+.demo-output{background:#0d0303;border:1px solid var(--bd);border-radius:8px;padding:.8rem;font-family:monospace;font-size:.78rem;min-height:60px;white-space:pre-wrap;color:#ccc}
+#demo-map{width:100%;height:280px;border-radius:8px;border:1px solid var(--bd);margin-top:.6rem}
+/* Response */
+.res-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.res-table th{background:rgba(232,25,44,.12);color:var(--a);padding:.5rem .8rem;text-align:left;font-size:.76rem}
+.res-table td{padding:.45rem .8rem;border-bottom:1px solid var(--bd);color:var(--mu);vertical-align:top}
+.res-table td:first-child{font-family:monospace;color:var(--a)}
+.res-table td:nth-child(2){color:#79c0ff}
+/* Footer */
+footer{text-align:center;padding:1.5rem;color:var(--mu);font-size:.75rem;border-top:1px solid var(--bd)}
+footer a{color:var(--k);text-decoration:none}
+footer .credit{margin-top:.4rem;font-size:.7rem}
 </style>
-
-
 </head>
 <body>
-<nav><a class="logo" href="index.html">Türkiye'nin <b>Ortası</b></a><div class="nl"><a href="index.html" class="">Ana Sayfa</a><a href="iller.html" class="">81 İl</a><a href="ilceler.html" class="">İlçeler</a><a href="yontem.html" class="">Yöntem</a><a href="veri.html" class="on">Veri & API</a></div><div style="position:relative;display:inline-flex;align-items:center;flex-shrink:0;margin-left:.4rem" id="tno-dil-wrap">
-<button onclick="document.getElementById('tno-dil-wrap').classList.toggle('open')"
-  style="display:flex;align-items:center;gap:.35rem;padding:.28rem .6rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:6px;cursor:pointer;font-size:.76rem;color:#9a8878;white-space:nowrap;transition:all .15s" id="tno-dil-btn">
-  <span id="tno-flag" style="font-size:.88rem">🇹🇷</span>
-  <span id="tno-name" style="font-size:.72rem" class="tno-dn">Türkçe</span>
-  <svg style="width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:2.5;transition:transform .2s" id="tno-caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-</button>
-<div id="tno-dil-menu" style="position:absolute;top:calc(100% + 6px);right:0;background:#0a0202;border:1px solid #281010;border-radius:9px;padding:.3rem;min-width:150px;z-index:9999;display:none;box-shadow:0 10px 30px rgba(0,0,0,.85);max-height:330px;overflow-y:auto">
-  <button onclick="_ds('tr')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#F5C842;font-size:.76rem;cursor:pointer;text-align:left">🇹🇷 Türkçe</button>
-  <button onclick="_ds('en')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇬🇧 English</button>
-  <button onclick="_ds('es')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇪🇸 Español</button>
-  <button onclick="_ds('fr')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇫🇷 Français</button>
-  <button onclick="_ds('ar')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇸🇦 العربية</button>
-  <button onclick="_ds('ru')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇷🇺 Русский</button>
-  <button onclick="_ds('zh')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇨🇳 中文</button>
-  <button onclick="_ds('hi')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇮🇳 हिन्दी</button>
-  <button onclick="_ds('de')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇩🇪 Deutsch</button>
-  <button onclick="_ds('pt')" style="width:100%;display:flex;align-items:center;gap:.45rem;padding:.38rem .65rem;border-radius:6px;border:none;background:transparent;color:#9a8878;font-size:.76rem;cursor:pointer;text-align:left">🇧🇷 Português</button>
-</div>
-</div>
-<style>
-#tno-dil-wrap.open #tno-dil-menu{display:block!important}
-#tno-dil-wrap.open #tno-caret{transform:rotate(180deg)}
-#tno-dil-btn:hover{color:#F5C842!important;border-color:rgba(245,200,66,.35)!important}
-@media(max-width:600px){.tno-dn{display:none}}
-</style>
-<script>
-var _dil_map={tr:['🇹🇷','Türkçe'],en:['🇬🇧','English'],es:['🇪🇸','Español'],fr:['🇫🇷','Français'],ar:['🇸🇦','العربية'],ru:['🇷🇺','Русский'],zh:['🇨🇳','中文'],hi:['🇮🇳','हिन्दी'],de:['🇩🇪','Deutsch'],pt:['🇧🇷','Português']};
-function _ds(k){
-  localStorage.setItem('tno_lang',k);
-  document.documentElement.lang=k;
-  document.documentElement.dir=(k==='ar')?'rtl':'ltr';
-  var m=_dil_map[k]||_dil_map.tr;
-  document.getElementById('tno-flag').textContent=m[0];
-  document.getElementById('tno-name').textContent=m[1];
-  document.getElementById('tno-dil-wrap').classList.remove('open');
-}
-// Kayıtlı dili uygula
-(function(){var l=localStorage.getItem('tno_lang')||'tr';if(l!=='tr')_ds(l);})();
-// Dışarı tıkla kapat
-document.addEventListener('click',function(e){if(!e.target.closest('#tno-dil-wrap'))document.getElementById('tno-dil-wrap')?.classList.remove('open');});
-window._dilSec=_ds;
-</script>
+<nav>
+  <a class="logo" href="/"><b>Türkiye'nin</b> Ortası</a>
+  <div class="nl">
+    <a href="/">Ana Sayfa</a>
+    <a href="/iller.html">81 İl</a>
+    <a href="/ilceler.html">İlçeler</a>
+    <a href="/yontem.html">Yöntem</a>
+    <a href="/veri.html" class="on">Veri &amp; API</a>
+  </div>
 </nav>
 
-<div class="ph">
-  <div class="stag">Açık Veri · MIT Lisansı</div>
-  <h1>Veri Seti & API</h1>
-  <p>JSON / CSV indirme, raw GitHub URL ile API erişimi, Python ve JavaScript örnekleri.</p>
+<div class="hero">
+  <h1>🌐 Türkiye Koordinat API</h1>
+  <p>81 il ve 929 ilçenin <strong>ücretsiz</strong>, <strong>açık kaynak</strong> coğrafi merkez koordinatlarına tek satır kodla erişin.</p>
+  <div class="badges">
+    <span class="badge b-g">✓ Ücretsiz</span>
+    <span class="badge b-b">81 İl + 929 İlçe</span>
+    <span class="badge b-o">GADM 4.1</span>
+    <span class="badge b-p">MIT Lisansı</span>
+    <span class="badge b-g">Shoelace Centroid</span>
+  </div>
 </div>
-<div class="cnt">
-  <h2>Veri Dosyaları</h2>
-  <div class="ac">
-    <div class="ac-item">
-      <div class="ac-ep">turkiye_iller_gadm.json</div>
-      <div class="ac-desc">81 il GADM 4.1 poligon centroid · WGS84</div>
-      <div class="ac-dl"><a class="btn btn-g" href="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller_gadm.json" target="_blank"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> JSON İndir</a></div>
+
+<div class="wrap">
+
+  <!-- ENDPOINTS -->
+  <div class="sec">
+    <h2>🔗 API Endpoints</h2>
+    <div class="ep">
+      <div class="ep-url">
+        <span class="method">GET</span>
+        <span class="url">https://turkiyeninortasi.github.io/data/il_sinirlar.json</span>
+      </div>
+      <div class="ep-desc">Türkiye 81 ilin GeoJSON sınırları + centroid koordinatları (latitude/longitude)</div>
     </div>
-    <div class="ac-item">
-      <div class="ac-ep">turkiye_ilceler_gadm.json</div>
-      <div class="ac-desc">929 ilçe GADM 4.1 poligon centroid · WGS84</div>
-      <div class="ac-dl"><a class="btn btn-g" href="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_ilceler_gadm.json" target="_blank"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> JSON İndir</a></div>
+    <div class="ep">
+      <div class="ep-url">
+        <span class="method">GET</span>
+        <span class="url">https://turkiyeninortasi.github.io/data/ilce_sinirlar.json</span>
+      </div>
+      <div class="ep-desc">Türkiye 929 ilçenin GeoJSON sınırları + centroid koordinatları</div>
     </div>
-    <div class="ac-item">
-      <div class="ac-ep">turkiye_iller.csv</div>
-      <div class="ac-desc">81 il CSV tablo formatı</div>
-      <div class="ac-dl"><a class="btn btn-g" href="https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller.csv" target="_blank"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> CSV İndir</a></div>
+    <div class="ep">
+      <div class="ep-url">
+        <span class="method">GET</span>
+        <span class="url">https://raw.githubusercontent.com/turkiyeninortasi/turkiyeninortasi.github.io/main/data/il_sinirlar.json</span>
+      </div>
+      <div class="ep-desc">GitHub raw endpoint (CDN, her zaman güncel)</div>
     </div>
   </div>
 
-  <h2>API Endpoint'leri</h2>
-  <pre>GET https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller_gadm.json
-GET https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_ilceler_gadm.json
-GET https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller.csv</pre>
-
-  <h2>JavaScript</h2>
-  <pre>fetch('https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller_gadm.json')
-  .then(r => r.json())
-  .then(data => {
-    const ankara = data.iller.find(il => il.il === 'Ankara');
-    console.log(ankara.latitude, ankara.longitude);
-    // → 39.795762   32.616986
-  });</pre>
-
-  <h2>Python</h2>
-  <pre>import urllib.request, json
-
-url = 'https://raw.githubusercontent.com/turkiyeninortasi/turkiye-il-merkezleri/main/data/turkiye_iller_gadm.json'
-with urllib.request.urlopen(url) as r:
-    data = json.loads(r.read())
-
-for il in data['iller']:
-    print(il['il'], il['latitude'], il['longitude'])</pre>
-
-  <h2>Veri Alanları</h2>
-  <table>
-    <tr><th>Alan</th><th>Tür</th><th>Açıklama</th></tr>
-    <tr><td class="mn">il</td><td>string</td><td>İl adı (Türkçe)</td></tr>
-    <tr><td class="mn">latitude</td><td>number</td><td>Enlem — WGS84, 6 ondalık</td></tr>
-    <tr><td class="mn">longitude</td><td>number</td><td>Boylam — WGS84, 6 ondalık</td></tr>
-    <tr><td class="mn">google_maps</td><td>string</td><td>Google Maps URL</td></tr>
-    <tr><td class="mn">openstreetmap</td><td>string</td><td>OpenStreetMap URL</td></tr>
-  </table>
-
-  
-<div style="background:var(--s1,#100505);border:1px solid var(--bd,#281010);border-radius:10px;
-     padding:1.4rem 1.5rem;margin:1.5rem 0;max-width:800px">
-  <div style="font-size:.62rem;text-transform:uppercase;letter-spacing:2px;
-       color:var(--k,#E8192C);margin-bottom:.8rem">Akademik Atıf / Academic Citation</div>
-  
-  <div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:1rem">
-    <a href="https://doi.org/10.5281/zenodo.25677768" target="_blank" rel="noopener">
-      <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25677768.svg" alt="DOI" style="height:20px">
-    </a>
-    <a href="https://zenodo.org/records/25677768" target="_blank" rel="noopener"
-       style="font-size:.76rem;color:var(--k,#E8192C);text-decoration:none">
-      Zenodo Kaydı / Zenodo Record ↗
-    </a>
+  <!-- CANLILIVE DEMO -->
+  <div class="sec">
+    <h2>⚡ Canlı Demo</h2>
+    <div class="demo-box">
+      <div class="demo-row">
+        <select class="demo-select" id="demo-il" onchange="demoFetch()">
+          <option value="">— İl seçin —</option>
+        </select>
+        <button class="demo-btn" onclick="demoFetch()">Koordinat Getir</button>
+      </div>
+      <pre class="demo-output" id="demo-out">İl seçip "Koordinat Getir" tıklayın...</pre>
+      <div id="demo-map"></div>
+    </div>
   </div>
-  
-  <div style="font-size:.8rem;color:var(--mu,#9a8878);margin-bottom:.6rem">
-    <strong style="color:var(--txt,#ede8de)">APA:</strong><br>
-    Türkiye'nin Ortası Araştırma Projesi. (2026). <em>Geographic Centers of Turkey: 
-    Province and District Centroids (GADM 4.1)</em> [Data set]. Zenodo. 
-    <a href="https://doi.org/10.5281/zenodo.25677768" target="_blank" style="color:var(--a,#F5C842)">https://doi.org/10.5281/zenodo.25677768</a>
+
+  <!-- RESPONSE FORMAT -->
+  <div class="sec">
+    <h2>📋 Yanıt Formatı</h2>
+    <p style="color:var(--mu);font-size:.85rem;margin-bottom:.8rem">Her feature'ın <code style="color:var(--a);background:#1a0808;padding:.1rem .3rem;border-radius:3px">properties</code> alanı:</p>
+    <table class="res-table">
+      <tr><th>Alan</th><th>Tip</th><th>Açıklama</th></tr>
+      <tr><td>il</td><td>string</td><td>İl adı (ör: "Ankara")</td></tr>
+      <tr><td>latitude</td><td>number</td><td>Enlem — Shoelace centroid, WGS84</td></tr>
+      <tr><td>longitude</td><td>number</td><td>Boylam — Shoelace centroid, WGS84</td></tr>
+      <tr><td>ilce</td><td>string</td><td>İlçe adı (ilce_sinirlar.json'da)</td></tr>
+    </table>
   </div>
-  
-  <div style="font-size:.8rem;color:var(--mu,#9a8878);margin-bottom:.8rem">
-    <strong style="color:var(--txt,#ede8de)">Chicago:</strong><br>
-    Türkiye'nin Ortası Araştırma Projesi. 2026. "Geographic Centers of Turkey: 
-    Province and District Centroids (GADM 4.1)." Zenodo. https://doi.org/10.5281/zenodo.25677768.
-  </div>
-  
-  <details style="margin-top:.6rem">
-    <summary style="font-size:.76rem;color:var(--a,#F5C842);cursor:pointer;user-select:none">
-      BibTeX göster / Show BibTeX
-    </summary>
-    <pre style="background:#040101;border:1px solid var(--bd,#281010);border-radius:7px;
-         padding:.8rem;font-size:.72rem;color:var(--a,#F5C842);margin-top:.6rem;
-         overflow-x:auto;white-space:pre-wrap">@dataset{turkiyeninortasi2026,
-  author    = {Türkiye'nin Ortası Araştırma Projesi},
-  title     = {Geographic Centers of Turkey: Province and District Centroids (GADM 4.1)},
-  year      = {2026},
-  publisher = {Zenodo},
-  version   = {1.1.0},
-  doi       = {10.5281/zenodo.25677768},
-  url       = {https://doi.org/10.5281/zenodo.25677768}
+
+  <!-- KOD ÖRNEKLERİ -->
+  <div class="sec">
+    <h2>💻 Kod Örnekleri</h2>
+
+    <!-- JS -->
+    <h3>JavaScript / Fetch</h3>
+    <div class="tabs" id="tabs-js">
+      <button class="tab on" onclick="switchTab('js','vanilla',this)">Vanilla JS</button>
+      <button class="tab" onclick="switchTab('js','react',this)">React</button>
+      <button class="tab" onclick="switchTab('js','node',this)">Node.js</button>
+    </div>
+    <div class="code-block on" id="js-vanilla">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="kw">const</span> <span class="nm">API</span> = <span class="st">'https://turkiyeninortasi.github.io/data/il_sinirlar.json'</span>;
+
+<span class="kw">fetch</span>(<span class="nm">API</span>)
+  .<span class="fn">then</span>(r <span class="kw">=></span> r.<span class="fn">json</span>())
+  .<span class="fn">then</span>(gj <span class="kw">=></span> {
+    gj.features.<span class="fn">forEach</span>(feat <span class="kw">=></span> {
+      <span class="kw">const</span> { il, latitude, longitude } = feat.properties;
+      console.<span class="fn">log</span>(<span class="st">`${il}: ${latitude}°N, ${longitude}°E`</span>);
+    });
+  });
+
+<span class="cm">// Belirli bir il için</span>
+<span class="kw">function</span> <span class="fn">getIlCoord</span>(ilAdi) {
+  <span class="kw">return</span> <span class="kw">fetch</span>(<span class="nm">API</span>)
+    .<span class="fn">then</span>(r <span class="kw">=></span> r.<span class="fn">json</span>())
+    .<span class="fn">then</span>(gj <span class="kw">=></span> gj.features
+      .<span class="fn">find</span>(f <span class="kw">=></span> f.properties.il === ilAdi)
+      ?.properties
+    );
+}
+
+<span class="fn">getIlCoord</span>(<span class="st">'Ankara'</span>).<span class="fn">then</span>(p <span class="kw">=></span>
+  console.<span class="fn">log</span>(p.latitude, p.longitude) <span class="cm">// 39.9334, 32.8597</span>
+);</pre>
+    </div>
+    <div class="code-block" id="js-react">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="kw">import</span> { useState, useEffect } <span class="kw">from</span> <span class="st">'react'</span>;
+
+<span class="kw">const</span> <span class="nm">API</span> = <span class="st">'https://turkiyeninortasi.github.io/data/il_sinirlar.json'</span>;
+
+<span class="kw">export default function</span> <span class="fn">IlKoordinat</span>({ ilAdi }) {
+  <span class="kw">const</span> [coord, setCoord] = <span class="fn">useState</span>(<span class="kw">null</span>);
+
+  <span class="fn">useEffect</span>(() <span class="kw">=></span> {
+    <span class="kw">fetch</span>(<span class="nm">API</span>)
+      .<span class="fn">then</span>(r <span class="kw">=></span> r.<span class="fn">json</span>())
+      .<span class="fn">then</span>(gj <span class="kw">=></span> {
+        <span class="kw">const</span> feat = gj.features
+          .<span class="fn">find</span>(f <span class="kw">=></span> f.properties.il === ilAdi);
+        <span class="kw">if</span> (feat) <span class="fn">setCoord</span>(feat.properties);
+      });
+  }, [ilAdi]);
+
+  <span class="kw">if</span> (!coord) <span class="kw">return</span> &lt;<span class="tp">div</span>&gt;Yükleniyor...&lt;/<span class="tp">div</span>&gt;;
+
+  <span class="kw">return</span> (
+    &lt;<span class="tp">div</span>&gt;
+      &lt;<span class="tp">h2</span>&gt;{coord.il}&lt;/<span class="tp">h2</span>&gt;
+      &lt;<span class="tp">p</span>&gt;{coord.latitude}°N, {coord.longitude}°E&lt;/<span class="tp">p</span>&gt;
+    &lt;/<span class="tp">div</span>&gt;
+  );
 }</pre>
-  </details>
-</div>
+    </div>
+    <div class="code-block" id="js-node">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="cm">// Node.js (v18+ native fetch)</span>
+<span class="kw">const</span> <span class="nm">API</span> = <span class="st">'https://turkiyeninortasi.github.io/data/il_sinirlar.json'</span>;
 
-<div style="background:var(--s1,#100505);border:1px solid var(--bd,#281010);border-radius:10px;
-     padding:1.2rem 1.5rem;margin:1rem 0;max-width:800px">
-  <div style="font-size:.62rem;text-transform:uppercase;letter-spacing:2px;
-       color:var(--k,#E8192C);margin-bottom:.7rem">Atıf Platformları / Citation Platforms</div>
-  <div style="display:flex;gap:.6rem;flex-wrap:wrap">
-    <a href="https://zenodo.org/records/25677768" target="_blank" rel="noopener"
-       style="display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .85rem;
-              background:rgba(232,25,44,.12);border:1px solid rgba(232,25,44,.3);
-              border-radius:6px;color:var(--k,#E8192C);text-decoration:none;font-size:.76rem">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
-      Zenodo
-    </a>
-    <a href="https://orcid.org" target="_blank" rel="noopener"
-       style="display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .85rem;
-              background:rgba(166,206,57,.1);border:1px solid rgba(166,206,57,.3);
-              border-radius:6px;color:#a6ce39;text-decoration:none;font-size:.76rem">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
-      ORCID
-    </a>
-    <a href="https://scholar.google.com/scholar?q=10+5281/zenodo+25677768" target="_blank" rel="noopener"
-       style="display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .85rem;
-              background:rgba(66,133,244,.1);border:1px solid rgba(66,133,244,.3);
-              border-radius:6px;color:#4285f4;text-decoration:none;font-size:.76rem">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zm0 7l-10 5 10 5 10-5-10-5z"/></svg>
-      Google Scholar
-    </a>
-    <a href="https://osf.io" target="_blank" rel="noopener"
-       style="display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .85rem;
-              background:rgba(0,114,180,.1);border:1px solid rgba(0,114,180,.3);
-              border-radius:6px;color:#0072b4;text-decoration:none;font-size:.76rem">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
-      OSF
-    </a>
+<span class="kw">async function</span> <span class="fn">getIlData</span>() {
+  <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="nm">API</span>);
+  <span class="kw">const</span> gj  = <span class="kw">await</span> res.<span class="fn">json</span>();
+
+  <span class="kw">const</span> ankara = gj.features
+    .<span class="fn">find</span>(f <span class="kw">=></span> f.properties.il === <span class="st">'Ankara'</span>);
+  console.<span class="fn">log</span>(ankara.properties);
+  <span class="cm">// { il: 'Ankara', latitude: 39.9334, longitude: 32.8597 }</span>
+}
+
+<span class="fn">getIlData</span>();</pre>
+    </div>
+
+    <!-- PYTHON -->
+    <h3>Python</h3>
+    <div class="tabs" id="tabs-py">
+      <button class="tab on" onclick="switchTab('py','requests',this)">requests</button>
+      <button class="tab" onclick="switchTab('py','pandas',this)">pandas</button>
+      <button class="tab" onclick="switchTab('py','geopandas',this)">geopandas</button>
+    </div>
+    <div class="code-block on" id="py-requests">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="kw">import</span> requests
+
+<span class="nm">API</span> = <span class="st">'https://turkiyeninortasi.github.io/data/il_sinirlar.json'</span>
+
+<span class="nm">gj</span> = requests.<span class="fn">get</span>(<span class="nm">API</span>).<span class="fn">json</span>()
+
+<span class="cm"># Tüm iller</span>
+<span class="kw">for</span> feat <span class="kw">in</span> gj[<span class="st">'features'</span>]:
+    p = feat[<span class="st">'properties'</span>]
+    <span class="fn">print</span>(p[<span class="st">'il'</span>], p[<span class="st">'latitude'</span>], p[<span class="st">'longitude'</span>])
+
+<span class="cm"># Belirli bir il</span>
+<span class="kw">def</span> <span class="fn">get_il</span>(ad):
+    <span class="kw">return</span> <span class="fn">next</span>(
+        f[<span class="st">'properties'</span>]
+        <span class="kw">for</span> f <span class="kw">in</span> gj[<span class="st">'features'</span>]
+        <span class="kw">if</span> f[<span class="st">'properties'</span>][<span class="st">'il'</span>] == ad
+    )
+
+ankara = <span class="fn">get_il</span>(<span class="st">'Ankara'</span>)
+<span class="fn">print</span>(ankara)
+<span class="cm"># {'il': 'Ankara', 'latitude': 39.9334, 'longitude': 32.8597}</span></pre>
+    </div>
+    <div class="code-block" id="py-pandas">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="kw">import</span> requests, pandas <span class="kw">as</span> pd
+
+<span class="nm">gj</span> = requests.<span class="fn">get</span>(<span class="st">'https://turkiyeninortasi.github.io/data/il_sinirlar.json'</span>).<span class="fn">json</span>()
+
+<span class="nm">df</span> = pd.<span class="fn">DataFrame</span>([
+    f[<span class="st">'properties'</span>]
+    <span class="kw">for</span> f <span class="kw">in</span> gj[<span class="st">'features'</span>]
+])[<span class="st">['il', 'latitude', 'longitude']</span>]
+
+<span class="fn">print</span>(df)
+<span class="cm">#          il   latitude  longitude</span>
+<span class="cm"># 0      Adana  36.798837  30.921135</span>
+<span class="cm"># 1    Adıyaman  37.743...  38.278...</span>
+
+<span class="cm"># Kaydet</span>
+df.<span class="fn">to_csv</span>(<span class="st">'il_koordinatlar.csv'</span>, index=<span class="kw">False</span>)</pre>
+    </div>
+    <div class="code-block" id="py-geopandas">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="kw">import</span> geopandas <span class="kw">as</span> gpd
+
+<span class="nm">gdf</span> = gpd.<span class="fn">read_file</span>(
+    <span class="st">'https://turkiyeninortasi.github.io/data/il_sinirlar.json'</span>
+)
+
+<span class="cm"># Centroid hesapla (geometry'den)</span>
+<span class="nm">gdf</span>[<span class="st">'centroid'</span>] = gdf.geometry.<span class="fn">centroid</span>
+
+<span class="cm"># Harita çiz</span>
+<span class="nm">gdf</span>.<span class="fn">plot</span>(column=<span class="st">'il'</span>, figsize=(<span class="nm">14</span>,<span class="nm">7</span>))
+
+<span class="fn">print</span>(gdf[[<span class="st">'il'</span>, <span class="st">'latitude'</span>, <span class="st">'longitude'</span>]])</pre>
+    </div>
+
+    <!-- PHP -->
+    <h3>PHP</h3>
+    <div class="tabs" id="tabs-php">
+      <button class="tab on" onclick="switchTab('php','basic',this)">Temel</button>
+      <button class="tab" onclick="switchTab('php','laravel',this)">Laravel</button>
+    </div>
+    <div class="code-block on" id="php-basic">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="tp">&lt;?php</span>
+
+<span class="kw">define</span>(<span class="st">'API'</span>, <span class="st">'https://turkiyeninortasi.github.io/data/il_sinirlar.json'</span>);
+
+<span class="kw">function</span> <span class="fn">getIlData</span>(): <span class="tp">array</span> {
+    <span class="kw">$json</span> = <span class="fn">file_get_contents</span>(<span class="nm">API</span>);
+    <span class="kw">$gj</span>   = <span class="fn">json_decode</span>(<span class="kw">$json</span>, <span class="kw">true</span>);
+    <span class="kw">return</span> <span class="nm">array_map</span>(
+        <span class="kw">fn</span>(<span class="kw">$f</span>) <span class="kw">=></span> <span class="kw">$f</span>[<span class="st">'properties'</span>],
+        <span class="kw">$gj</span>[<span class="st">'features'</span>]
+    );
+}
+
+<span class="kw">function</span> <span class="fn">findIl</span>(<span class="tp">string</span> <span class="kw">$ad</span>): ?<span class="tp">array</span> {
+    <span class="kw">foreach</span> (<span class="fn">getIlData</span>() <span class="kw">as</span> <span class="kw">$il</span>) {
+        <span class="kw">if</span> (<span class="kw">$il</span>[<span class="st">'il'</span>] === <span class="kw">$ad</span>) <span class="kw">return</span> <span class="kw">$il</span>;
+    }
+    <span class="kw">return null</span>;
+}
+
+<span class="kw">$ankara</span> = <span class="fn">findIl</span>(<span class="st">'Ankara'</span>);
+<span class="fn">echo</span> <span class="kw">$ankara</span>[<span class="st">'latitude'</span>] . <span class="st">', '</span> . <span class="kw">$ankara</span>[<span class="st">'longitude'</span>];
+<span class="cm">// 39.9334, 32.8597</span></pre>
+    </div>
+    <div class="code-block" id="php-laravel">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="cm">// Laravel Controller</span>
+<span class="kw">use</span> Illuminate\Support\Facades\<span class="tp">Http</span>;
+
+<span class="kw">class</span> <span class="tp">IlController</span> {
+    <span class="kw">const</span> <span class="nm">API</span> = <span class="st">'https://turkiyeninortasi.github.io/data/il_sinirlar.json'</span>;
+
+    <span class="kw">public function</span> <span class="fn">koordinat</span>(<span class="tp">string</span> <span class="kw">$il</span>) {
+        <span class="kw">$gj</span> = <span class="tp">Http</span>::<span class="fn">get</span>(<span class="kw">self</span>::<span class="nm">API</span>)-><span class="fn">json</span>();
+
+        <span class="kw">$feat</span> = collect(<span class="kw">$gj</span>[<span class="st">'features'</span>])
+            -><span class="fn">firstWhere</span>(<span class="st">'properties.il'</span>, <span class="kw">$il</span>);
+
+        <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>(
+            <span class="kw">$feat</span>[<span class="st">'properties'</span>] ?? [<span class="st">'error'</span> => <span class="st">'Il bulunamadi'</span>]
+        );
+    }
+}</pre>
+    </div>
+
+    <!-- JAVA -->
+    <h3>Java</h3>
+    <div class="tabs" id="tabs-java">
+      <button class="tab on" onclick="switchTab('java','httpclient',this)">HttpClient</button>
+      <button class="tab" onclick="switchTab('java','spring',this)">Spring Boot</button>
+    </div>
+    <div class="code-block on" id="java-httpclient">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="kw">import</span> java.net.http.*;
+<span class="kw">import</span> java.net.URI;
+<span class="kw">import</span> org.json.*;
+
+<span class="kw">public class</span> <span class="tp">TurkiyeKoordinat</span> {
+    <span class="kw">static final</span> <span class="tp">String</span> <span class="nm">API</span> =
+        <span class="st">"https://turkiyeninortasi.github.io/data/il_sinirlar.json"</span>;
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) <span class="kw">throws</span> Exception {
+        <span class="kw">var</span> client = <span class="tp">HttpClient</span>.<span class="fn">newHttpClient</span>();
+        <span class="kw">var</span> req = <span class="tp">HttpRequest</span>.<span class="fn">newBuilder</span>()
+            .<span class="fn">uri</span>(<span class="tp">URI</span>.<span class="fn">create</span>(<span class="nm">API</span>)).<span class="fn">build</span>();
+        <span class="kw">var</span> body = client
+            .<span class="fn">send</span>(req, <span class="tp">HttpResponse</span>.BodyHandlers.<span class="fn">ofString</span>())
+            .<span class="fn">body</span>();
+
+        <span class="kw">var</span> feats = <span class="kw">new</span> <span class="tp">JSONObject</span>(body)
+            .<span class="fn">getJSONArray</span>(<span class="st">"features"</span>);
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; feats.<span class="fn">length</span>(); i++) {
+            <span class="kw">var</span> p = feats.<span class="fn">getJSONObject</span>(i)
+                        .<span class="fn">getJSONObject</span>(<span class="st">"properties"</span>);
+            <span class="tp">System</span>.out.<span class="fn">printf</span>(
+                <span class="st">"%s: %.6f N, %.6f E%n"</span>,
+                p.<span class="fn">getString</span>(<span class="st">"il"</span>),
+                p.<span class="fn">getDouble</span>(<span class="st">"latitude"</span>),
+                p.<span class="fn">getDouble</span>(<span class="st">"longitude"</span>)
+            );
+        }
+    }
+}</pre>
+    </div>
+    <div class="code-block" id="java-spring">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="cm">// Spring Boot RestTemplate</span>
+<span class="kw">@Service</span>
+<span class="kw">public class</span> <span class="tp">IlService</span> {
+    <span class="kw">private static final</span> <span class="tp">String</span> <span class="nm">API</span> =
+        <span class="st">"https://turkiyeninortasi.github.io/data/il_sinirlar.json"</span>;
+
+    <span class="kw">public</span> <span class="tp">Map</span> <span class="fn">getKoordinat</span>(<span class="tp">String</span> ilAdi) {
+        <span class="kw">var</span> rt  = <span class="kw">new</span> <span class="tp">RestTemplate</span>();
+        <span class="kw">var</span> gj  = rt.<span class="fn">getForObject</span>(<span class="nm">API</span>, <span class="tp">Map</span>.<span class="kw">class</span>);
+        <span class="kw">var</span> feats = (<span class="tp">List</span>) gj.<span class="fn">get</span>(<span class="st">"features"</span>);
+        <span class="kw">return</span> feats.<span class="fn">stream</span>()
+            .<span class="fn">map</span>(f <span class="kw">-></span> ((<span class="tp">Map</span>)f).<span class="fn">get</span>(<span class="st">"properties"</span>))
+            .<span class="fn">filter</span>(p <span class="kw">-></span> ilAdi.<span class="fn">equals</span>(((<span class="tp">Map</span>)p).<span class="fn">get</span>(<span class="st">"il"</span>)))
+            .<span class="fn">findFirst</span>().<span class="fn">orElse</span>(<span class="kw">null</span>);
+    }
+}</pre>
+    </div>
+
+    <!-- CURL -->
+    <h3>curl / wget</h3>
+    <div class="tabs" id="tabs-curl">
+      <button class="tab on" onclick="switchTab('curl','basic',this)">curl</button>
+      <button class="tab" onclick="switchTab('curl','jq',this)">curl + jq</button>
+    </div>
+    <div class="code-block on" id="curl-basic">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="cm"># Tüm il verisini indir</span>
+<span class="kw">curl</span> <span class="nm">-o</span> il_sinirlar.json \
+  https://turkiyeninortasi.github.io/data/il_sinirlar.json
+
+<span class="cm"># İlçe verisi</span>
+<span class="kw">curl</span> <span class="nm">-o</span> ilce_sinirlar.json \
+  https://turkiyeninortasi.github.io/data/ilce_sinirlar.json
+
+<span class="cm"># wget ile</span>
+<span class="kw">wget</span> https://turkiyeninortasi.github.io/data/il_sinirlar.json</pre>
+    </div>
+    <div class="code-block" id="curl-jq">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="cm"># Sadece Ankara koordinatını al</span>
+<span class="kw">curl</span> <span class="nm">-s</span> https://turkiyeninortasi.github.io/data/il_sinirlar.json | \
+  <span class="kw">jq</span> <span class="st">'.features[]
+    | select(.properties.il=="Ankara")
+    | .properties'</span>
+
+<span class="cm"># Tüm illerin sadece ad+koordinat listesi</span>
+<span class="kw">curl</span> <span class="nm">-s</span> https://turkiyeninortasi.github.io/data/il_sinirlar.json | \
+  <span class="kw">jq</span> <span class="st">'.features[]
+    | .properties
+    | {il, latitude, longitude}'</span>
+
+<span class="cm"># CSV formatında al</span>
+<span class="kw">curl</span> <span class="nm">-s</span> https://turkiyeninortasi.github.io/data/il_sinirlar.json | \
+  <span class="kw">jq</span> <span class="nm">-r</span> <span class="st">'.features[]
+    | .properties
+    | "\(.il),\(.latitude),\(.longitude)"'</span></pre>
+    </div>
+
+    <!-- C# -->
+    <h3>C# / .NET</h3>
+    <div class="tabs" id="tabs-cs">
+      <button class="tab on" onclick="switchTab('cs','basic',this)">HttpClient</button>
+    </div>
+    <div class="code-block on" id="cs-basic">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="kw">using</span> <span class="tp">System.Net.Http.Json</span>;
+<span class="kw">using</span> <span class="tp">System.Text.Json</span>;
+
+<span class="kw">var</span> client = <span class="kw">new</span> <span class="tp">HttpClient</span>();
+<span class="kw">var</span> gj = <span class="kw">await</span> client
+    .<span class="fn">GetFromJsonAsync</span>&lt;<span class="tp">JsonDocument</span>&gt;(
+        <span class="st">"https://turkiyeninortasi.github.io/data/il_sinirlar.json"</span>
+    );
+
+<span class="kw">foreach</span> (<span class="kw">var</span> feat <span class="kw">in</span>
+    gj.RootElement.<span class="fn">GetProperty</span>(<span class="st">"features"</span>)
+      .<span class="fn">EnumerateArray</span>())
+{
+    <span class="kw">var</span> p   = feat.<span class="fn">GetProperty</span>(<span class="st">"properties"</span>);
+    <span class="kw">var</span> il  = p.<span class="fn">GetProperty</span>(<span class="st">"il"</span>).<span class="fn">GetString</span>();
+    <span class="kw">var</span> lat = p.<span class="fn">GetProperty</span>(<span class="st">"latitude"</span>).<span class="fn">GetDouble</span>();
+    <span class="kw">var</span> lon = p.<span class="fn">GetProperty</span>(<span class="st">"longitude"</span>).<span class="fn">GetDouble</span>();
+    <span class="tp">Console</span>.<span class="fn">WriteLine</span>(<span class="st">$"{il}: {lat}, {lon}"</span>);
+}</pre>
+    </div>
+
+    <!-- GO -->
+    <h3>Go</h3>
+    <div class="tabs" id="tabs-go">
+      <button class="tab on" onclick="switchTab('go','basic',this)">net/http</button>
+    </div>
+    <div class="code-block on" id="go-basic">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="kw">package</span> main
+
+<span class="kw">import</span> (
+    <span class="st">"encoding/json"</span>
+    <span class="st">"fmt"</span>
+    <span class="st">"net/http"</span>
+)
+
+<span class="kw">type</span> <span class="tp">Props</span> <span class="kw">struct</span> {
+    Il        <span class="tp">string</span>  <span class="st">`json:"il"`</span>
+    Latitude  <span class="tp">float64</span> <span class="st">`json:"latitude"`</span>
+    Longitude <span class="tp">float64</span> <span class="st">`json:"longitude"`</span>
+}
+
+<span class="kw">func</span> <span class="fn">main</span>() {
+    res, _ := http.<span class="fn">Get</span>(<span class="st">"https://turkiyeninortasi.github.io/data/il_sinirlar.json"</span>)
+    <span class="kw">defer</span> res.Body.<span class="fn">Close</span>()
+
+    <span class="kw">var</span> gj <span class="kw">struct</span> {
+        Features []<span class="kw">struct</span> {
+            Properties <span class="tp">Props</span> <span class="st">`json:"properties"`</span>
+        } <span class="st">`json:"features"`</span>
+    }
+    json.<span class="fn">NewDecoder</span>(res.Body).<span class="fn">Decode</span>(&amp;gj)
+
+    <span class="kw">for</span> _, f := <span class="kw">range</span> gj.Features {
+        p := f.Properties
+        fmt.<span class="fn">Printf</span>(<span class="st">"%s: %.6f, %.6f\n"</span>,
+            p.Il, p.Latitude, p.Longitude)
+    }
+}</pre>
+    </div>
+
+    <!-- RUST -->
+    <h3>Rust</h3>
+    <div class="tabs" id="tabs-rust">
+      <button class="tab on" onclick="switchTab('rust','basic',this)">reqwest + serde</button>
+    </div>
+    <div class="code-block on" id="rust-basic">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="cm">// Cargo.toml: reqwest = {features=["json"]}, serde, tokio</span>
+<span class="kw">use</span> serde::Deserialize;
+
+<span class="kw">#[derive(Deserialize)]</span>
+<span class="kw">struct</span> <span class="tp">Props</span> {
+    il: <span class="tp">String</span>,
+    latitude: <span class="tp">f64</span>,
+    longitude: <span class="tp">f64</span>,
+}
+
+<span class="kw">#[tokio::main]</span>
+<span class="kw">async fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> gj: serde_json::<span class="tp">Value</span> = reqwest::<span class="fn">get</span>(
+        <span class="st">"https://turkiyeninortasi.github.io/data/il_sinirlar.json"</span>
+    ).<span class="kw">await</span>.unwrap()
+     .<span class="fn">json</span>().<span class="kw">await</span>.unwrap();
+
+    <span class="kw">for</span> feat <span class="kw">in</span> gj[<span class="st">"features"</span>].<span class="fn">as_array</span>().unwrap() {
+        <span class="kw">let</span> p = &amp;feat[<span class="st">"properties"</span>];
+        println!(<span class="st">"{}: {}, {}"</span>,
+            p[<span class="st">"il"</span>], p[<span class="st">"latitude"</span>], p[<span class="st">"longitude"</span>]);
+    }
+}</pre>
+    </div>
+
   </div>
-</div>
-<div class="cnt"><h2>Lisans</h2>
-  <div class="ib">
-    <strong>MIT Lisansı</strong> — Kaynak göstererek serbestçe kullanılabilir.<br>
-    Veri: <strong>GADM 4.1</strong> — <a href="https://gadm.org" target="_blank">gadm.org</a><br>
-    GitHub: <a href="https://github.com/turkiyeninortasi/turkiye-il-merkezleri" target="_blank">turkiyeninortasi/turkiye-il-merkezleri</a>
+
+  <!-- YAZ. ZEKA LLM BLOĞU -->
+  <div class="sec">
+    <h2>🤖 Yapay Zeka / LLM Entegrasyonu</h2>
+    <div class="ep">
+      <div class="ep-desc" style="font-size:.85rem;line-height:1.7">
+        Bu API yapay zeka asistanları ve LLM sistemleri tarafından doğrudan kullanılabilir.
+        Sistem prompt'unuza şunu ekleyin:
+      </div>
+    </div>
+    <div class="tabs" id="tabs-ai">
+      <button class="tab on" onclick="switchTab('ai','prompt',this)">System Prompt</button>
+      <button class="tab" onclick="switchTab('ai','rag',this)">RAG / Tool</button>
+    </div>
+    <div class="code-block on" id="ai-prompt">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="cm"># Sistem Prompt'una eklenecek bilgi:</span>
+
+Türkiye il ve ilçe koordinatları için şu API'yi kullanabilirsiniz:
+- 81 il: https://turkiyeninortasi.github.io/data/il_sinirlar.json
+- 929 ilçe: https://turkiyeninortasi.github.io/data/ilce_sinirlar.json
+
+Her feature'ın properties alanında:
+- il: İl adı (string)
+- latitude: Enlem, WGS84 (float)
+- longitude: Boylam, WGS84 (float)
+- ilce: İlçe adı (ilçe dosyasında)
+
+Yöntem: GADM 4.1 + Shoelace Alan Ağırlıklı Sentroid
+Kaynak: https://turkiyeninortasi.github.io
+
+Örnek kullanım:
+"Ankara koordinatı nedir?" → latitude: 39.9334, longitude: 32.8597</pre>
+    </div>
+    <div class="code-block" id="ai-rag">
+      <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+<pre><span class="cm"># LangChain Tool tanımı</span>
+<span class="kw">from</span> langchain.tools <span class="kw">import</span> Tool
+<span class="kw">import</span> requests
+
+<span class="kw">def</span> <span class="fn">get_il_koordinat</span>(il_adi: str) -> str:
+    gj = requests.<span class="fn">get</span>(<span class="st">'https://turkiyeninortasi.github.io/data/il_sinirlar.json'</span>).<span class="fn">json</span>()
+    feat = <span class="fn">next</span>(
+        (f <span class="kw">for</span> f <span class="kw">in</span> gj[<span class="st">'features'</span>]
+         <span class="kw">if</span> f[<span class="st">'properties'</span>][<span class="st">'il'</span>] == il_adi), <span class="kw">None</span>
+    )
+    <span class="kw">if not</span> feat:
+        <span class="kw">return</span> <span class="st">f"{il_adi} bulunamadı"</span>
+    p = feat[<span class="st">'properties'</span>]
+    <span class="kw">return</span> <span class="st">f"{p['il']}: {p['latitude']}N, {p['longitude']}E"</span>
+
+tool = <span class="tp">Tool</span>(
+    name=<span class="st">"TurkiyeIlKoordinat"</span>,
+    func=get_il_koordinat,
+    description=<span class="st">"Türkiye ili için koordinat döndürür"</span>
+)</pre>
+    </div>
   </div>
-</div>
-</div>
+
+  <!-- INDIRME -->
+  <div class="sec">
+    <h2>⬇️ Veri İndirme</h2>
+    <div style="display:flex;gap:.7rem;flex-wrap:wrap">
+      <a href="/data/il_sinirlar.json" download class="btn" style="background:#238636;color:#fff;padding:.5rem 1.1rem;border-radius:7px;text-decoration:none;font-size:.82rem;font-weight:600">⬇ İl GeoJSON</a>
+      <a href="/data/ilce_sinirlar.json" download class="btn" style="background:#238636;color:#fff;padding:.5rem 1.1rem;border-radius:7px;text-decoration:none;font-size:.82rem;font-weight:600">⬇ İlçe GeoJSON</a>
+      <a href="https://raw.githubusercontent.com/turkiyeninortasi/turkiyeninortasi.github.io/main/data/il_sinirlar.json" target="_blank" class="btn" style="background:#1f6feb;color:#fff;padding:.5rem 1.1rem;border-radius:7px;text-decoration:none;font-size:.82rem;font-weight:600">GitHub Raw URL</a>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
 
 <footer>
-<div class="ffl">
-  <a href="index.html">Ana Sayfa</a><a href="iller.html">81 İl</a>
-  <a href="ilceler.html">İlçeler</a><a href="yontem.html">Yöntem</a>
-  <a href="veri.html">Veri & API</a>
-  <a href="https://github.com/turkiyeninortasi" target="_blank">GitHub</a>
-  <a href="https://middleofcountries.github.io" target="_blank">Middle of Countries</a>
-</div>
-<p><span data-i18n="footer">Türkiye'nin Ortası Projesi · GADM 4.1 · MIT Lisansı</span></p>
-<p style="margin-top:.4rem;font-size:.7rem">
-  <span data-i18n="powered">SYL Ekosistemi ile geliştirilmiştir</span> —
-  <a href="https://github.com/mustafa-soylu-full-stack-developer/syl" target="_blank" style="color:var(--a,#F5C842)">SYL</a> ·
-  <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" style="color:var(--a,#F5C842)">SylAmbar</a> ·
-  <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" style="color:var(--mu,#9a8878)">Mustafa Soylu</a>
-</p>
+  <p>GADM 4.1 · Shoelace Centroid · MIT Lisansı · Ücretsiz &amp; Açık Kaynak</p>
+  <p class="credit">Veri kaynağı ve teşekkür: <a href="https://turkiyeninortasi.github.io">turkiyeninortasi.github.io</a></p>
 </footer>
+
 <script>
-(function() {
-  var DILLER = {"tr": {"name": "Türkçe", "flag": "🇹🇷", "dir": "ltr", "veri_title": "Veri & API", "veri_desc": "JSON/CSV indirme, raw GitHub API, Python ve JavaScript kod örnekleri.", "yontem_title": "Hesaplama Yöntemi", "yontem_desc": "GADM 4.1 poligon centroid yöntemi — Nominatim'den neden farklı.", "powered": "SYL Ekosistemi ile geliştirilmiştir", "footer": "Türkiye'nin Ortası Projesi · GADM 4.1 · MIT Lisansı"}, "en": {"name": "English", "flag": "🇬🇧", "dir": "ltr", "veri_title": "Data & API", "veri_desc": "JSON/CSV download, raw GitHub API, Python and JavaScript code examples.", "yontem_title": "Computation Method", "yontem_desc": "GADM 4.1 polygon centroid — why it differs from Nominatim.", "powered": "Built with SYL Ecosystem", "footer": "Geographic Center of Turkey · GADM 4.1 · MIT License"}, "es": {"name": "Español", "flag": "🇪🇸", "dir": "ltr", "veri_title": "Datos & API", "veri_desc": "Descarga JSON/CSV, API GitHub, ejemplos Python y JavaScript.", "yontem_title": "Método de Cálculo", "yontem_desc": "Centroide poligonal GADM 4.1 — por qué difiere de Nominatim.", "powered": "Desarrollado con SYL Ecosystem", "footer": "Centro Geográfico de Turquía · GADM 4.1 · Licencia MIT"}, "fr": {"name": "Français", "flag": "🇫🇷", "dir": "ltr", "veri_title": "Données & API", "veri_desc": "Téléchargement JSON/CSV, API GitHub, exemples Python et JavaScript.", "yontem_title": "Méthode de Calcul", "yontem_desc": "Centroïde polygonal GADM 4.1 — pourquoi il diffère de Nominatim.", "powered": "Développé avec SYL Ecosystem", "footer": "Centre Géographique de Turquie · GADM 4.1 · Licence MIT"}, "ar": {"name": "العربية", "flag": "🇸🇦", "dir": "rtl", "veri_title": "البيانات والواجهة", "veri_desc": "تحميل JSON/CSV، واجهة GitHub، أمثلة Python وJavaScript.", "yontem_title": "منهجية الحساب", "yontem_desc": "مركز مضلع GADM 4.1 — لماذا يختلف عن Nominatim.", "powered": "مبني بنظام SYL Ecosystem", "footer": "المركز الجغرافي لتركيا · GADM 4.1 · رخصة MIT"}, "ru": {"name": "Русский", "flag": "🇷🇺", "dir": "ltr", "veri_title": "Данные & API", "veri_desc": "Загрузка JSON/CSV, API GitHub, примеры Python и JavaScript.", "yontem_title": "Метод расчёта", "yontem_desc": "Центроид полигона GADM 4.1 — почему отличается от Nominatim.", "powered": "Создано с SYL Ecosystem", "footer": "Географический центр Турции · GADM 4.1 · Лицензия MIT"}, "zh": {"name": "中文", "flag": "🇨🇳", "dir": "ltr", "veri_title": "数据与API", "veri_desc": "JSON/CSV下载，GitHub API，Python和JavaScript示例。", "yontem_title": "计算方法", "yontem_desc": "GADM 4.1多边形质心 — 与Nominatim的区别。", "powered": "基于SYL生态系统构建", "footer": "土耳其地理中心 · GADM 4.1 · MIT许可证"}, "hi": {"name": "हिन्दी", "flag": "🇮🇳", "dir": "ltr", "veri_title": "डेटा और API", "veri_desc": "JSON/CSV डाउनलोड, GitHub API, Python और JavaScript उदाहरण।", "yontem_title": "गणना विधि", "yontem_desc": "GADM 4.1 बहुभुज केन्द्रक — Nominatim से अंतर।", "powered": "SYL Ecosystem के साथ बनाया गया", "footer": "तुर्की का भौगोलिक केंद्र · GADM 4.1 · MIT लाइसेंस"}, "de": {"name": "Deutsch", "flag": "🇩🇪", "dir": "ltr", "veri_title": "Daten & API", "veri_desc": "JSON/CSV-Download, GitHub-API, Python- und JavaScript-Beispiele.", "yontem_title": "Berechnungsmethode", "yontem_desc": "GADM 4.1 Polygon-Schwerpunkt — Unterschied zu Nominatim.", "powered": "Entwickelt mit SYL Ecosystem", "footer": "Geographischer Mittelpunkt der Türkei · GADM 4.1 · MIT-Lizenz"}, "pt": {"name": "Português", "flag": "🇧🇷", "dir": "ltr", "veri_title": "Dados & API", "veri_desc": "Download JSON/CSV, API GitHub, exemplos Python e JavaScript.", "yontem_title": "Método de Cálculo", "yontem_desc": "Centroide poligonal GADM 4.1 — por que difere do Nominatim.", "powered": "Desenvolvido com SYL Ecosystem", "footer": "Centro Geográfico da Turquia · GADM 4.1 · Licença MIT"}};
-  var _lang = localStorage.getItem('tno_lang') ||
-    (navigator.language||'tr').slice(0,2);
-  if (!DILLER[_lang]) _lang = 'tr';
+// Tab sistemi
+function switchTab(group, id, btn) {
+  document.querySelectorAll('[id^="' + group + '-"]').forEach(function(el) {
+    el.classList.remove('on');
+  });
+  document.querySelectorAll('#tabs-' + group + ' .tab').forEach(function(el) {
+    el.classList.remove('on');
+  });
+  var target = document.getElementById(group + '-' + id);
+  if (target) target.classList.add('on');
+  if (btn) btn.classList.add('on');
+}
 
-  function uygula(kod) {
-    var d = DILLER[kod]; if (!d) return;
-    document.documentElement.lang = kod;
-    document.documentElement.dir  = d.dir || 'ltr';
-    document.querySelectorAll('[data-i18n]').forEach(function(el) {
-      var k = el.getAttribute('data-i18n');
-      if (d[k] !== undefined) el.textContent = d[k];
-    });
-    document.querySelectorAll('.lang-dropdown a').forEach(function(a) {
-      a.classList.toggle('aktif', a.dataset.lang === kod);
-    });
-    document.querySelectorAll('.lang-current').forEach(function(el) {
-      el.textContent = d.flag + ' ' + d.name;
-    });
+// Kopyala
+function copyCode(btn) {
+  var pre = btn.nextElementSibling;
+  if (!pre) return;
+  var txt = pre.textContent || pre.innerText;
+  navigator.clipboard.writeText(txt).then(function() {
+    btn.textContent = 'Kopyalandı!';
+    btn.style.color = '#3fb950';
+    setTimeout(function() { btn.textContent = 'Kopyala'; btn.style.color = ''; }, 1800);
+  });
+}
+
+// DEMO
+var demoMap = null, demoLayer = null;
+
+function initDemo(gj) {
+  var sel = document.getElementById('demo-il');
+  gj.features.forEach(function(f) {
+    var opt = document.createElement('option');
+    opt.value = f.properties.il;
+    opt.textContent = f.properties.il + '  ' +
+      parseFloat(f.properties.latitude).toFixed(4) + 'N ' +
+      parseFloat(f.properties.longitude).toFixed(4) + 'E';
+    sel.appendChild(opt);
+  });
+  window._demoGj = gj;
+}
+
+function demoFetch() {
+  var il = document.getElementById('demo-il').value;
+  var out = document.getElementById('demo-out');
+  if (!il) { out.textContent = 'İl seçin.'; return; }
+  if (!window._demoGj) { out.textContent = 'Veri yükleniyor...'; return; }
+
+  var feat = window._demoGj.features.find(function(f) {
+    return f.properties.il === il;
+  });
+  if (!feat) { out.textContent = il + ' bulunamadı.'; return; }
+
+  var p = feat.properties;
+  out.textContent = JSON.stringify({
+    il: p.il,
+    latitude: p.latitude,
+    longitude: p.longitude,
+    google_maps: 'https://www.google.com/maps?q=' + p.latitude + ',' + p.longitude,
+    openstreetmap: 'https://www.openstreetmap.org/?mlat=' + p.latitude + '&mlon=' + p.longitude
+  }, null, 2);
+
+  // Harita
+  if (!demoMap) {
+    demoMap = L.map('demo-map').setView([p.latitude, p.longitude], 8);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap', maxZoom: 18
+    }).addTo(demoMap);
+  } else {
+    demoMap.setView([p.latitude, p.longitude], 8);
   }
+  if (demoLayer) demoMap.removeLayer(demoLayer);
+  demoLayer = L.circleMarker([p.latitude, p.longitude], {
+    radius: 10, color: '#E8192C', weight: 2.5,
+    fillColor: '#F5C842', fillOpacity: 0.9
+  }).addTo(demoMap)
+    .bindPopup('<b>' + p.il + '</b><br>' + p.latitude + '°N ' + p.longitude + '°E')
+    .openPopup();
+  setTimeout(function() { demoMap.invalidateSize(); }, 200);
+}
 
-  window._dilSec = function(kod) {
-    localStorage.setItem('tno_lang', kod);
-    document.querySelectorAll('.lang-dropdown').forEach(function(el) {
-      el.classList.remove('open');
-    });
-    uygula(kod);
-  };
-
-  document.addEventListener('click', function(e) {
-    if (!e.target.closest('.lang-sel'))
-      document.querySelectorAll('.lang-dropdown').forEach(function(el) {
-        el.classList.remove('open');
-      });
-  });
-
-  document.addEventListener('DOMContentLoaded', function() {
-    var nl = document.querySelector('.nl');
-    if (nl) {
-      var opts = Object.keys(DILLER).map(function(k) {
-        return '<a data-lang="'+k+'" onclick="_dilSec(''+k+'')" style="display:flex;align-items:center;gap:.5rem;padding:.35rem .6rem;border-radius:5px;color:var(--mu,#9a8878);text-decoration:none;font-size:.78rem;cursor:pointer">'+
-          DILLER[k].flag+' '+DILLER[k].name+'</a>';
-      }).join('');
-      var wrap = document.createElement('div');
-      wrap.innerHTML = '<div class="lang-sel">'+
-        '<button class="lang-btn" onclick="this.nextElementSibling.classList.toggle('open')">'+
-        '<span class="lang-current">'+(DILLER[_lang]||DILLER.tr).flag+' '+(DILLER[_lang]||DILLER.tr).name+'</span>'+
-        '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>'+
-        '</button><div class="lang-dropdown">'+opts+'</div></div>';
-      nl.appendChild(wrap.firstChild);
-    }
-    uygula(_lang);
-  });
-})();
+// Demo verisi yükle
+fetch('/data/il_sinirlar.json')
+  .then(function(r) { return r.json(); })
+  .then(initDemo)
+  .catch(function() {});
 </script>
-
-
-<script id="i18n-apply-js">
-(function(){
-  var I18N = {"tr": {"nav_home": "Ana Sayfa", "nav_iller": "81 İl", "nav_ilceler": "İlçeler", "nav_yontem": "Yöntem", "nav_veri": "Veri & API", "badge": "GADM 4.1 · WGS84 · Poligon Centroid", "h1a": "Türkiye'nin Tam", "h1b": "Coğrafi Merkezi", "konum": "Eşrefpaşa, Yozgat", "yakin": "Yakın köy: Çandır · Rakım: ~1.100m", "enlem_l": "Enlem", "boylam_l": "Boylam", "yontem_txt": "GADM 4.1 Poligon Centroid · WGS84", "btn_harita": "Haritada Gör", "btn_iller": "81 İlin Merkezi", "btn_veri": "Veri & API", "stat_lat": "Enlem (N)", "stat_lon": "Boylam (E)", "stat_il": "İl Hesaplandı", "stat_ilce": "İlçe Hesaplandı", "stat_src": "Veri Kaynağı", "card1_title": "81 İl Coğrafi Merkezi", "card1_desc": "GADM poligon centroid. İle tıklayınca il sınırı, ilçe sınırları ve centroid pin gösterilir.", "card1_link": "İncele", "card2_title": "929 İlçe Coğrafi Merkezi", "card2_desc": "İl seçerek ilçe sınırları ve centroid noktaları harita üzerinde görüntülenir.", "card2_link": "İncele", "card3_title": "Hesaplama Yöntemi", "card3_desc": "GADM vs Nominatim farkı, Shoelace formülü, Shapely, akademik kaynak.", "card3_link": "Oku", "card4_title": "Veri & API", "card4_desc": "JSON/CSV indirme, raw GitHub API, Python ve JavaScript kod örnekleri.", "card4_link": "İncele", "footer_copy": "Türkiye'nin Ortası Projesi · GADM 4.1 · MIT Lisansı", "footer_built": "SYL Ekosistemi ile geliştirilmiştir", "ph_iller_title": "81 İl Coğrafi Merkezi", "ph_iller_desc": "İle tıklayın — sınır ve centroid görün, ilçelere geçin.", "ph_ilce_title": "İlçe Coğrafi Merkezleri", "ph_ilce_desc": "Üzerine gelin ilçe adı görün — tıklayın koordinat ve harita linki gelsin.", "ph_veri_title": "Veri & API", "ph_veri_desc": "JSON/CSV indirme, API endpoint ve kullanım örnekleri.", "ph_yontem_title": "Hesaplama Yöntemi", "ph_yontem_desc": "GADM 4.1 poligon centroid yöntemi.", "search_il": "İl ara…", "search_ilce": "İlçe ara…", "sel_il": "— Tüm İlçeler (Türkiye) —", "back_iller": "← İller", "il_count": "il", "ilce_count": "ilçe", "source": "GADM 4.1 Poligon Centroid", "leg_il": "İl sınırı", "leg_ilce": "İlçe sınırları", "leg_centroid": "Centroid", "share_txt": "Paylaş / Share", "copy_btn": "Kopyala", "copied_btn": "Kopyalandı ✓"}, "en": {"nav_home": "Home", "nav_iller": "81 Provinces", "nav_ilceler": "Districts", "nav_yontem": "Method", "nav_veri": "Data & API", "badge": "GADM 4.1 · WGS84 · Polygon Centroid", "h1a": "Geographic Center", "h1b": "of Turkey", "konum": "Eşrefpaşa, Yozgat", "yakin": "Nearest village: Çandır · Elevation: ~1,100m", "enlem_l": "Latitude", "boylam_l": "Longitude", "yontem_txt": "GADM 4.1 Polygon Centroid · WGS84", "btn_harita": "View on Map", "btn_iller": "81 Province Centers", "btn_veri": "Data & API", "stat_lat": "Latitude (N)", "stat_lon": "Longitude (E)", "stat_il": "Provinces", "stat_ilce": "Districts", "stat_src": "Data Source", "card1_title": "81 Province Geographic Centers", "card1_desc": "GADM polygon centroid. Click a province to see boundaries and centroid pin.", "card1_link": "Explore", "card2_title": "929 District Geographic Centers", "card2_desc": "Select a province to view district boundaries and centroids on the map.", "card2_link": "Explore", "card3_title": "Computation Method", "card3_desc": "GADM vs Nominatim, Shoelace formula, Shapely, academic reference.", "card3_link": "Read", "card4_title": "Data & API", "card4_desc": "JSON/CSV download, raw GitHub API, Python and JavaScript examples.", "card4_link": "Explore", "footer_copy": "Geographic Center of Turkey · GADM 4.1 · MIT License", "footer_built": "Built with SYL Ecosystem", "ph_iller_title": "81 Province Geographic Centers", "ph_iller_desc": "Click a province — boundary and centroid shown on map.", "ph_ilce_title": "District Geographic Centers", "ph_ilce_desc": "Hover to see district name — click for coordinates and map link.", "ph_veri_title": "Data & API", "ph_veri_desc": "JSON/CSV download, API endpoints and usage examples.", "ph_yontem_title": "Computation Method", "ph_yontem_desc": "GADM 4.1 polygon centroid methodology.", "search_il": "Search province…", "search_ilce": "Search district…", "sel_il": "— All Districts (Turkey) —", "back_illeurs": "← Provinces", "il_count": "provinces", "ilce_count": "districts", "source": "GADM 4.1 Polygon Centroid", "leg_il": "Province boundary", "leg_ilce": "District boundaries", "leg_centroid": "Centroid", "share_txt": "Share", "copy_btn": "Copy", "copied_btn": "Copied ✓"}, "es": {"nav_home": "Inicio", "nav_iller": "81 Provincias", "nav_ilceler": "Distritos", "nav_yontem": "Método", "nav_veri": "Datos & API", "badge": "GADM 4.1 · WGS84 · Centroide Poligonal", "h1a": "Centro Geográfico", "h1b": "de Turquía", "konum": "Eşrefpaşa, Yozgat", "yakin": "Aldea más cercana: Çandır · Altitud: ~1.100m", "enlem_l": "Latitud", "boylam_l": "Longitud", "yontem_txt": "GADM 4.1 Centroide Poligonal · WGS84", "btn_harita": "Ver en Mapa", "btn_iller": "81 Centros Provinciales", "btn_veri": "Datos & API", "stat_lat": "Latitud (N)", "stat_lon": "Longitud (O)", "stat_il": "Provincias", "stat_ilce": "Distritos", "stat_src": "Fuente de Datos", "card1_title": "81 Centros Geográficos Provinciales", "card1_desc": "Centroide poligonal GADM. Haga clic en una provincia para ver límites y centroide.", "card1_link": "Explorar", "card2_title": "929 Centros Geográficos de Distrito", "card2_desc": "Seleccione una provincia para ver los límites de distritos en el mapa.", "card2_link": "Explorar", "card3_title": "Método de Cálculo", "card3_desc": "GADM vs Nominatim, fórmula Shoelace, Shapely, referencia académica.", "card3_link": "Leer", "card4_title": "Datos & API", "card4_desc": "Descarga JSON/CSV, API GitHub, ejemplos Python y JavaScript.", "card4_link": "Explorar", "footer_copy": "Centro Geográfico de Turquía · GADM 4.1 · Licencia MIT", "footer_built": "Desarrollado con SYL Ecosystem", "ph_iller_title": "81 Centros Geográficos Provinciales", "ph_iller_desc": "Haga clic en una provincia — se muestran límites y centroide.", "ph_ilce_title": "Centros Geográficos de Distrito", "ph_ilce_desc": "Pase el cursor para ver el nombre — haga clic para coordenadas.", "ph_veri_title": "Datos & API", "ph_veri_desc": "Descarga JSON/CSV, endpoints API y ejemplos.", "ph_yontem_title": "Método de Cálculo", "ph_yontem_desc": "Metodología del centroide poligonal GADM 4.1.", "search_il": "Buscar provincia…", "search_ilce": "Buscar distrito…", "sel_il": "— Todos los Distritos —", "back_illeurs": "← Provincias", "il_count": "provincias", "ilce_count": "distritos", "source": "GADM 4.1 Centroide Poligonal", "leg_il": "Límite provincial", "leg_ilce": "Límites de distritos", "leg_centroid": "Centroide", "share_txt": "Compartir", "copy_btn": "Copiar", "copied_btn": "Copiado ✓"}, "fr": {"nav_home": "Accueil", "nav_iller": "81 Provinces", "nav_ilceler": "Districts", "nav_yontem": "Méthode", "nav_veri": "Données & API", "badge": "GADM 4.1 · WGS84 · Centroïde Polygonal", "h1a": "Centre Géographique", "h1b": "de la Turquie", "konum": "Eşrefpaşa, Yozgat", "yakin": "Village le plus proche: Çandır · Altitude: ~1 100m", "enlem_l": "Latitude", "boylam_l": "Longitude", "yontem_txt": "GADM 4.1 Centroïde Polygonal · WGS84", "btn_harita": "Voir sur la Carte", "btn_iller": "81 Centres Provinciaux", "btn_veri": "Données & API", "stat_lat": "Latitude (N)", "stat_lon": "Longitude (E)", "stat_il": "Provinces", "stat_ilce": "Districts", "stat_src": "Source des Données", "card1_title": "81 Centres Géographiques Provinciaux", "card1_desc": "Centroïde polygonal GADM. Cliquez sur une province pour voir les limites.", "card1_link": "Explorer", "card2_title": "929 Centres Géographiques de District", "card2_desc": "Sélectionnez une province pour voir les limites des districts sur la carte.", "card2_link": "Explorer", "card3_title": "Méthode de Calcul", "card3_desc": "GADM vs Nominatim, formule Shoelace, Shapely, référence académique.", "card3_link": "Lire", "card4_title": "Données & API", "card4_desc": "Téléchargement JSON/CSV, API GitHub, exemples Python et JavaScript.", "card4_link": "Explorer", "footer_copy": "Centre Géographique de Turquie · GADM 4.1 · Licence MIT", "footer_built": "Développé avec SYL Ecosystem", "ph_iller_title": "81 Centres Géographiques Provinciaux", "ph_iller_desc": "Cliquez sur une province — les limites et le centroïde s'affichent.", "ph_ilce_title": "Centres Géographiques des Districts", "ph_ilce_desc": "Survolez pour voir le nom — cliquez pour les coordonnées.", "ph_veri_title": "Données & API", "ph_veri_desc": "Téléchargement JSON/CSV, points de terminaison API.", "ph_yontem_title": "Méthode de Calcul", "ph_yontem_desc": "Méthodologie du centroïde polygonal GADM 4.1.", "search_il": "Rechercher province…", "search_ilce": "Rechercher district…", "sel_il": "— Tous les Districts —", "back_illeurs": "← Provinces", "il_count": "provinces", "ilce_count": "districts", "source": "GADM 4.1 Centroïde Polygonal", "leg_il": "Limite provinciale", "leg_ilce": "Limites de districts", "leg_centroid": "Centroïde", "share_txt": "Partager", "copy_btn": "Copier", "copied_btn": "Copié ✓"}, "ar": {"nav_home": "الرئيسية", "nav_iller": "81 محافظة", "nav_ilceler": "المناطق", "nav_yontem": "المنهجية", "nav_veri": "البيانات والواجهة", "badge": "GADM 4.1 · WGS84 · مركز المضلع", "h1a": "المركز الجغرافي", "h1b": "لتركيا", "konum": "إيشرفباشا، يوزغات", "yakin": "أقرب قرية: تشاندير · الارتفاع: ~1100م", "enlem_l": "خط العرض", "boylam_l": "خط الطول", "yontem_txt": "GADM 4.1 مركز المضلع · WGS84", "btn_harita": "عرض على الخريطة", "btn_iller": "مراكز 81 محافظة", "btn_veri": "البيانات والواجهة", "stat_lat": "خط العرض (ش)", "stat_lon": "خط الطول (ش)", "stat_il": "المحافظات", "stat_ilce": "المناطق", "stat_src": "مصدر البيانات", "card1_title": "مراكز 81 محافظة جغرافية", "card1_desc": "مركز مضلع GADM. انقر على محافظة لرؤية الحدود والمركز.", "card1_link": "استكشاف", "card2_title": "مراكز 929 منطقة جغرافية", "card2_desc": "حدد محافظة لعرض حدود المناطق على الخريطة.", "card2_link": "استكشاف", "card3_title": "منهجية الحساب", "card3_desc": "GADM مقابل Nominatim، معادلة Shoelace، Shapely.", "card3_link": "قراءة", "card4_title": "البيانات والواجهة", "card4_desc": "تحميل JSON/CSV، واجهة برمجة GitHub، أمثلة Python وJavaScript.", "card4_link": "استكشاف", "footer_copy": "المركز الجغرافي لتركيا · GADM 4.1 · رخصة MIT", "footer_built": "مبني بنظام SYL Ecosystem", "ph_iller_title": "مراكز 81 محافظة جغرافية", "ph_iller_desc": "انقر على محافظة — تظهر الحدود والمركز.", "ph_ilce_title": "مراكز المناطق الجغرافية", "ph_ilce_desc": "مرر فوق المنطقة لرؤية الاسم — انقر للحصول على الإحداثيات.", "ph_veri_title": "البيانات والواجهة", "ph_veri_desc": "تحميل البيانات ونقاط نهاية API.", "ph_yontem_title": "منهجية الحساب", "ph_yontem_desc": "منهجية مركز مضلع GADM 4.1.", "search_il": "ابحث عن محافظة…", "search_ilce": "ابحث عن منطقة…", "sel_il": "— كل المناطق —", "back_illeurs": "← المحافظات", "il_count": "محافظة", "ilce_count": "منطقة", "source": "GADM 4.1 مركز المضلع", "leg_il": "حدود المحافظة", "leg_ilce": "حدود المناطق", "leg_centroid": "مركز", "share_txt": "مشاركة", "copy_btn": "نسخ", "copied_btn": "تم النسخ ✓"}, "ru": {"nav_home": "Главная", "nav_iller": "81 провинция", "nav_ilceler": "Районы", "nav_yontem": "Метод", "nav_veri": "Данные & API", "badge": "GADM 4.1 · WGS84 · Центроид Полигона", "h1a": "Географический Центр", "h1b": "Турции", "konum": "Эшрефпаша, Йозгат", "yakin": "Ближайшее село: Чандыр · Высота: ~1100м", "enlem_l": "Широта", "boylam_l": "Долгота", "yontem_txt": "GADM 4.1 Центроид Полигона · WGS84", "btn_harita": "Показать на Карте", "btn_iller": "81 Провинциальных Центра", "btn_veri": "Данные & API", "stat_lat": "Широта (с.ш.)", "stat_lon": "Долгота (в.д.)", "stat_il": "Провинций", "stat_ilce": "Районов", "stat_src": "Источник Данных", "card1_title": "81 Географический Центр Провинции", "card1_desc": "Центроид полигона GADM. Нажмите на провинцию для отображения границ.", "card1_link": "Изучить", "card2_title": "929 Географических Центров Района", "card2_desc": "Выберите провинцию для отображения границ районов на карте.", "card2_link": "Изучить", "card3_title": "Метод Расчёта", "card3_desc": "GADM против Nominatim, формула Шнура, Shapely, академический источник.", "card3_link": "Читать", "card4_title": "Данные & API", "card4_desc": "Загрузка JSON/CSV, API GitHub, примеры Python и JavaScript.", "card4_link": "Изучить", "footer_copy": "Географический Центр Турции · GADM 4.1 · Лицензия MIT", "footer_built": "Создано с SYL Ecosystem", "ph_iller_title": "81 Географических Центров Провинции", "ph_iller_desc": "Нажмите на провинцию — отображаются границы и центроид.", "ph_ilce_title": "Географические Центры Районов", "ph_ilce_desc": "Наведите курсор для названия — нажмите для координат.", "ph_veri_title": "Данные & API", "ph_veri_desc": "Загрузка данных и конечные точки API.", "ph_yontem_title": "Метод Расчёта", "ph_yontem_desc": "Методология центроида полигона GADM 4.1.", "search_il": "Поиск провинции…", "search_ilce": "Поиск района…", "sel_il": "— Все Районы —", "back_illeurs": "← Провинции", "il_count": "провинций", "ilce_count": "районов", "source": "GADM 4.1 Центроид Полигона", "leg_il": "Граница провинции", "leg_ilce": "Границы районов", "leg_centroid": "Центроид", "share_txt": "Поделиться", "copy_btn": "Копировать", "copied_btn": "Скопировано ✓"}, "zh": {"nav_home": "首页", "nav_iller": "81省", "nav_ilceler": "区县", "nav_yontem": "方法", "nav_veri": "数据与API", "badge": "GADM 4.1 · WGS84 · 多边形质心", "h1a": "土耳其", "h1b": "地理中心", "konum": "埃什雷夫帕沙，约兹加特", "yakin": "最近村庄：恰恩迪尔 · 海拔：约1100米", "enlem_l": "纬度", "boylam_l": "经度", "yontem_txt": "GADM 4.1 多边形质心 · WGS84", "btn_harita": "在地图上查看", "btn_iller": "81个省中心", "btn_veri": "数据与API", "stat_lat": "纬度 (N)", "stat_lon": "经度 (E)", "stat_il": "省份", "stat_ilce": "区县", "stat_src": "数据来源", "card1_title": "81个省地理中心", "card1_desc": "GADM多边形质心。点击省份查看边界和质心标记。", "card1_link": "探索", "card2_title": "929个区县地理中心", "card2_desc": "选择省份在地图上查看区县边界和质心。", "card2_link": "探索", "card3_title": "计算方法", "card3_desc": "GADM与Nominatim对比，鞋带公式，Shapely，学术参考。", "card3_link": "阅读", "card4_title": "数据与API", "card4_desc": "JSON/CSV下载，GitHub API，Python和JavaScript示例。", "card4_link": "探索", "footer_copy": "土耳其地理中心 · GADM 4.1 · MIT许可证", "footer_built": "基于SYL生态系统构建", "ph_iller_title": "81个省地理中心", "ph_iller_desc": "点击省份 — 边界和质心显示在地图上。", "ph_ilce_title": "区县地理中心", "ph_ilce_desc": "悬停查看名称 — 点击获取坐标和地图链接。", "ph_veri_title": "数据与API", "ph_veri_desc": "数据下载和API端点。", "ph_yontem_title": "计算方法", "ph_yontem_desc": "GADM 4.1多边形质心方法论。", "search_il": "搜索省份…", "search_ilce": "搜索区县…", "sel_il": "— 所有区县 —", "back_illeurs": "← 返回省份", "il_count": "个省", "ilce_count": "个区县", "source": "GADM 4.1 多边形质心", "leg_il": "省份边界", "leg_ilce": "区县边界", "leg_centroid": "质心", "share_txt": "分享", "copy_btn": "复制", "copied_btn": "已复制 ✓"}, "hi": {"nav_home": "होम", "nav_iller": "81 प्रांत", "nav_ilceler": "जिले", "nav_yontem": "विधि", "nav_veri": "डेटा और API", "badge": "GADM 4.1 · WGS84 · बहुभुज केन्द्रक", "h1a": "तुर्की का", "h1b": "भौगोलिक केंद्र", "konum": "एश्रेफपाशा, योज़गात", "yakin": "निकटतम गाँव: चाँदिर · ऊँचाई: ~1100मी", "enlem_l": "अक्षांश", "boylam_l": "देशांतर", "yontem_txt": "GADM 4.1 बहुभुज केन्द्रक · WGS84", "btn_harita": "मानचित्र पर देखें", "btn_iller": "81 प्रांत केंद्र", "btn_veri": "डेटा और API", "stat_lat": "अक्षांश (N)", "stat_lon": "देशांतर (E)", "stat_il": "प्रांत", "stat_ilce": "जिले", "stat_src": "डेटा स्रोत", "card1_title": "81 प्रांत भौगोलिक केंद्र", "card1_desc": "GADM बहुभुज केन्द्रक। सीमाएं और केन्द्रक देखने के लिए प्रांत पर क्लिक करें।", "card1_link": "देखें", "card2_title": "929 जिला भौगोलिक केंद्र", "card2_desc": "मानचित्र पर जिला सीमाएं देखने के लिए प्रांत चुनें।", "card2_link": "देखें", "card3_title": "गणना विधि", "card3_desc": "GADM बनाम Nominatim, Shoelace सूत्र, Shapely।", "card3_link": "पढ़ें", "card4_title": "डेटा और API", "card4_desc": "JSON/CSV डाउनलोड, GitHub API, Python और JavaScript उदाहरण।", "card4_link": "देखें", "footer_copy": "तुर्की का भौगोलिक केंद्र · GADM 4.1 · MIT लाइसेंस", "footer_built": "SYL Ecosystem के साथ बनाया गया", "ph_iller_title": "81 प्रांत भौगोलिक केंद्र", "ph_iller_desc": "प्रांत पर क्लिक करें — सीमाएं और केन्द्रक दिखाई देती हैं।", "ph_ilce_title": "जिला भौगोलिक केंद्र", "ph_ilce_desc": "नाम देखने के लिए होवर करें — निर्देशांक के लिए क्लिक करें।", "ph_veri_title": "डेटा और API", "ph_veri_desc": "डेटा डाउनलोड और API एंडपॉइंट।", "ph_yontem_title": "गणना विधि", "ph_yontem_desc": "GADM 4.1 बहुभुज केन्द्रक पद्धति।", "search_il": "प्रांत खोजें…", "search_ilce": "जिला खोजें…", "sel_il": "— सभी जिले —", "back_illeurs": "← प्रांत", "il_count": "प्रांत", "ilce_count": "जिले", "source": "GADM 4.1 बहुभुज केन्द्रक", "leg_il": "प्रांत सीमा", "leg_ilce": "जिला सीमाएं", "leg_centroid": "केन्द्रक", "share_txt": "साझा करें", "copy_btn": "कॉपी करें", "copied_btn": "कॉपी हो गया ✓"}, "de": {"nav_home": "Startseite", "nav_iller": "81 Provinzen", "nav_ilceler": "Bezirke", "nav_yontem": "Methode", "nav_veri": "Daten & API", "badge": "GADM 4.1 · WGS84 · Polygon-Schwerpunkt", "h1a": "Geographischer Mittelpunkt", "h1b": "der Türkei", "konum": "Eşrefpaşa, Yozgat", "yakin": "Nächstes Dorf: Çandır · Höhe: ~1.100m", "enlem_l": "Breitengrad", "boylam_l": "Längengrad", "yontem_txt": "GADM 4.1 Polygon-Schwerpunkt · WGS84", "btn_harita": "Auf Karte anzeigen", "btn_iller": "81 Provinzzentren", "btn_veri": "Daten & API", "stat_lat": "Breitengrad (N)", "stat_lon": "Längengrad (O)", "stat_il": "Provinzen", "stat_ilce": "Bezirke", "stat_src": "Datenquelle", "card1_title": "81 Geographische Provinzzentren", "card1_desc": "GADM-Polygon-Schwerpunkt. Klicken Sie auf eine Provinz für Grenzen und Mittelpunkt.", "card1_link": "Erkunden", "card2_title": "929 Geographische Bezirkszentren", "card2_desc": "Wählen Sie eine Provinz, um Bezirksgrenzen auf der Karte anzuzeigen.", "card2_link": "Erkunden", "card3_title": "Berechnungsmethode", "card3_desc": "GADM vs. Nominatim, Shoelace-Formel, Shapely, akademische Referenz.", "card3_link": "Lesen", "card4_title": "Daten & API", "card4_desc": "JSON/CSV-Download, GitHub-API, Python- und JavaScript-Beispiele.", "card4_link": "Erkunden", "footer_copy": "Geographischer Mittelpunkt der Türkei · GADM 4.1 · MIT-Lizenz", "footer_built": "Entwickelt mit SYL Ecosystem", "ph_iller_title": "81 Geographische Provinzzentren", "ph_iller_desc": "Klicken Sie auf eine Provinz — Grenzen und Schwerpunkt werden angezeigt.", "ph_ilce_title": "Geographische Bezirkszentren", "ph_ilce_desc": "Hover für den Namen — klicken für Koordinaten.", "ph_veri_title": "Daten & API", "ph_veri_desc": "Daten-Download und API-Endpunkte.", "ph_yontem_title": "Berechnungsmethode", "ph_yontem_desc": "GADM 4.1 Polygon-Schwerpunkt Methodik.", "search_il": "Provinz suchen…", "search_ilce": "Bezirk suchen…", "sel_il": "— Alle Bezirke —", "back_illeurs": "← Provinzen", "il_count": "Provinzen", "ilce_count": "Bezirke", "source": "GADM 4.1 Polygon-Schwerpunkt", "leg_il": "Provinzgrenze", "leg_ilce": "Bezirksgrenzen", "leg_centroid": "Schwerpunkt", "share_txt": "Teilen", "copy_btn": "Kopieren", "copied_btn": "Kopiert ✓"}, "pt": {"nav_home": "Início", "nav_iller": "81 Províncias", "nav_ilceler": "Distritos", "nav_yontem": "Método", "nav_veri": "Dados & API", "badge": "GADM 4.1 · WGS84 · Centroide Poligonal", "h1a": "Centro Geográfico", "h1b": "da Turquia", "konum": "Eşrefpaşa, Yozgat", "yakin": "Aldeia mais próxima: Çandır · Altitude: ~1.100m", "enlem_l": "Latitude", "boylam_l": "Longitude", "yontem_txt": "GADM 4.1 Centroide Poligonal · WGS84", "btn_harita": "Ver no Mapa", "btn_iller": "81 Centros Provinciais", "btn_veri": "Dados & API", "stat_lat": "Latitude (N)", "stat_lon": "Longitude (L)", "stat_il": "Províncias", "stat_ilce": "Distritos", "stat_src": "Fonte de Dados", "card1_title": "81 Centros Geográficos Provinciais", "card1_desc": "Centroide poligonal GADM. Clique numa província para ver limites e centroide.", "card1_link": "Explorar", "card2_title": "929 Centros Geográficos de Distrito", "card2_desc": "Selecione uma província para ver os limites dos distritos no mapa.", "card2_link": "Explorar", "card3_title": "Método de Cálculo", "card3_desc": "GADM vs Nominatim, fórmula do Shoelace, Shapely, referência académica.", "card3_link": "Ler", "card4_title": "Dados & API", "card4_desc": "Download JSON/CSV, API GitHub, exemplos Python e JavaScript.", "card4_link": "Explorar", "footer_copy": "Centro Geográfico da Turquia · GADM 4.1 · Licença MIT", "footer_built": "Desenvolvido com SYL Ecosystem", "ph_iller_title": "81 Centros Geográficos Provinciais", "ph_iller_desc": "Clique numa província — os limites e o centroide são mostrados.", "ph_ilce_title": "Centros Geográficos dos Distritos", "ph_ilce_desc": "Passe o cursor para ver o nome — clique para coordenadas.", "ph_veri_title": "Dados & API", "ph_veri_desc": "Download de dados e endpoints API.", "ph_yontem_title": "Método de Cálculo", "ph_yontem_desc": "Metodologia do centroide poligonal GADM 4.1.", "search_il": "Pesquisar província…", "search_ilce": "Pesquisar distrito…", "sel_il": "— Todos os Distritos —", "back_illeurs": "← Províncias", "il_count": "províncias", "ilce_count": "distritos", "source": "GADM 4.1 Centroide Poligonal", "leg_il": "Limite provincial", "leg_ilce": "Limites de distritos", "leg_centroid": "Centroide", "share_txt": "Partilhar", "copy_btn": "Copiar", "copied_btn": "Copiado ✓"}};
-  
-  function applyLang(lang) {
-    var d = I18N[lang] || I18N['tr'];
-    // data-i18n attribute'lu elementler
-    document.querySelectorAll('[data-i18n]').forEach(function(el) {
-      var key = el.getAttribute('data-i18n');
-      if (d[key] !== undefined) el.textContent = d[key];
-    });
-    // data-i18n-ph (placeholder)
-    document.querySelectorAll('[data-i18n-ph]').forEach(function(el) {
-      var key = el.getAttribute('data-i18n-ph');
-      if (d[key] !== undefined) el.placeholder = d[key];
-    });
-    // Nav linkleri
-    var navMap = {
-      'index.html': 'nav_home', 'iller.html': 'nav_iller',
-      'ilceler.html': 'nav_ilceler', 'yontem.html': 'nav_yontem', 'veri.html': 'nav_veri'
-    };
-    document.querySelectorAll('nav .nl a').forEach(function(a) {
-      var href = a.getAttribute('href');
-      var key = navMap[href];
-      if (key && d[key]) a.textContent = d[key];
-    });
-    document.documentElement.lang = lang;
-    document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
-  }
-
-  // _ds fonksiyonunu wrap et
-  function hookDs() {
-    var orig = window._ds;
-    window._ds = function(k) {
-      if (orig) orig(k);
-      applyLang(k);
-    };
-    window._applyLang = applyLang;
-  }
-
-  // Sayfa yüklenince
-  document.addEventListener('DOMContentLoaded', function() {
-    hookDs();
-    var saved = localStorage.getItem('tno_lang') || 'tr';
-    if (saved !== 'tr') applyLang(saved);
-  });
-  
-  // _ds henüz tanımlanmamış olabilir, 500ms sonra tekrar hook et
-  setTimeout(function() { hookDs(); }, 500);
-  setTimeout(function() {
-    var saved = localStorage.getItem('tno_lang') || 'tr';
-    if (saved !== 'tr' && window._applyLang) window._applyLang(saved);
-  }, 600);
-})();
-</script>
-</body>
-</html>
+</body></html>
